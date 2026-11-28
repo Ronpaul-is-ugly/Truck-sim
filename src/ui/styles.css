@@ -245,13 +245,14 @@ a{color:var(--cyan)}
 .small{font-size:13px}
 
 /* page navigation: one page per system, tools grouped */
-.pnav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 14px}
+.pnav{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:4px 0 14px}
 .pnav button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;background:#141516;border:1px solid var(--line2);border-top:3px solid #2a2a31;text-transform:none;letter-spacing:0}
 .pnav button b{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:400;color:#c9c8c3}
 .pnav button span{font-size:12px;color:var(--muted);font-weight:400}
 .pnav button:hover{background:#18191b}
 .pnav button.on{border-top-color:var(--ink);background:#1c1d1f}
 .pnav button.on b{color:#fff}
+@media(max-width:1100px){.pnav{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:900px){.pnav{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:560px){.pnav{grid-template-columns:repeat(2,1fr)}.pnav button span{display:none}}
 .subnav{margin-top:0}
