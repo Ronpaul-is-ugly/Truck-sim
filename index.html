@@ -7,13 +7,13 @@
 <title>J1939 Network &amp; Fault Code Simulator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Titillium+Web:wght@300;400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="blocks"><i style="background:#ff3b30"></i><i style="background:#f5a623"></i><i style="background:#3b8fd9"></i><i style="background:#e6e6e9"></i><i style="background:#69db7c"></i></div>
+      <div class="blocks"><i style="background:#ff3b30"></i><i style="background:#f5a623"></i><i style="background:#3b8fd9"></i><i style="background:#f4f3ef"></i><i style="background:#69db7c"></i></div>
       <h1 id="pageTitle">Tek Simulator</h1>
       <p class="sub" id="pageSub">One virtual truck · engine · air brakes · electrical · J1939 network</p>
     </div>
@@ -63,19 +63,19 @@
       </ul>
       </div><div>
       <h3>What the voltages do</h3>
-      <svg viewBox="0 0 460 200" style="width:100%;max-width:460px;background:#0b0b0e;border:1px solid #2a2a30">
-        <g font-family="IBM Plex Mono,monospace" font-size="11" fill="#8a8a93">
+      <svg viewBox="0 0 460 200" style="width:100%;max-width:460px;background:#111213;border:1px solid #2c2d2f">
+        <g font-family="IBM Plex Mono,monospace" font-size="11" fill="#a9a7a0">
           <text x="8" y="44">3.5 V</text><text x="8" y="94">2.5 V</text><text x="8" y="144">1.5 V</text>
         </g>
-        <g stroke="#2a2a30"><line x1="50" y1="40" x2="450" y2="40"/><line x1="50" y1="90" x2="450" y2="90"/><line x1="50" y1="140" x2="450" y2="140"/></g>
+        <g stroke="#2c2d2f"><line x1="50" y1="40" x2="450" y2="40"/><line x1="50" y1="90" x2="450" y2="90"/><line x1="50" y1="140" x2="450" y2="140"/></g>
         <path d="M50 88 H130 V40 H230 V88 H290 V40 H350 V88 H450" fill="none" stroke="#e0b000" stroke-width="3"/>
         <path d="M50 92 H130 V140 H230 V92 H290 V140 H350 V92 H450" fill="none" stroke="#2f9e44" stroke-width="3"/>
-        <g font-family="Titillium Web,sans-serif" font-size="12" fill="#d9d9de" text-anchor="middle">
+        <g font-family="Inter Tight, sans-serif" font-size="12" fill="#d9d9de" text-anchor="middle">
           <text x="90" y="118">recessive (1)</text><text x="180" y="170">dominant (0)</text><text x="260" y="118">recessive</text><text x="320" y="170">dominant</text>
         </g>
-        <text x="440" y="34" text-anchor="end" font-size="11" fill="#e0b000" font-family="Titillium Web,sans-serif">CAN-H</text>
-        <text x="440" y="158" text-anchor="end" font-size="11" fill="#2f9e44" font-family="Titillium Web,sans-serif">CAN-L</text>
-        <text x="230" y="194" text-anchor="middle" font-size="11" fill="#8a8a93" font-family="Titillium Web,sans-serif">Idle: both ≈ 2.5 V. Dominant: about 2 V apart. A module reads the difference.</text>
+        <text x="440" y="34" text-anchor="end" font-size="11" fill="#e0b000" font-family="Inter Tight, sans-serif">CAN-H</text>
+        <text x="440" y="158" text-anchor="end" font-size="11" fill="#2f9e44" font-family="Inter Tight, sans-serif">CAN-L</text>
+        <text x="230" y="194" text-anchor="middle" font-size="11" fill="#a9a7a0" font-family="Inter Tight, sans-serif">Idle: both ≈ 2.5 V. Dominant: about 2 V apart. A module reads the difference.</text>
       </svg>
       <ul>
         <li><b>Recessive (logic 1, bus idle):</b> CAN-H and CAN-L both sit near 2.5 V. Difference about 0 V.</li>
@@ -302,7 +302,7 @@
   </div>
 
   <div class="tabsec" id="sec-reference">
-    <section class="panel" style="--c:#e6e6e9">
+    <section class="panel" style="--c:#f4f3ef">
       <h2>FMI reference · SAE J1939-73</h2>
       <table class="fmi" id="fmiTable"></table>
       <p class="note">A J1939 fault code is <b>SA + SPN + FMI</b> (plus an occurrence count). SA is the module that set it, SPN is the part or parameter, and FMI is how it failed. FMIs 3, 4, 5 and 6 usually point to a <b>circuit</b> problem. FMIs 0, 1 and 15–18 usually mean the sensor is reading correctly and the <b>real condition</b> is out of range, so verify it mechanically (for example, with an oil pressure gauge).</p>
@@ -344,7 +344,7 @@
       </table>
       <p class="note">Real OEM coolant sensor curves differ from part to part. Compare the resistance with an actual temperature from an IR thermometer or a second gauge.</p>
     </section>
-    <section class="panel" style="--c:#8a8a93">
+    <section class="panel" style="--c:#a9a7a0">
       <h2>Accuracy notes</h2>
       <ul class="note" style="margin:0;padding-left:18px">
         <li>Message layouts follow SAE J1939-71/-73 (J1939DA): EEC1 61444, EEC2 61443, ET1 65262, EFL/P1 65263, IC1 65270, EGF1 61450, LFE1 65266, CCVS 65265, Dash Display 65276, ETC1 61442, ETC2 61445, EBC1 61441, EBC2 65215, DEF tank 65110, DM1 65226, DM2 65227, DM3 65228, DM11 65235, Request 59904, Acknowledgment 59392, TP.CM 60416, TP.DT 60160. Bytes not used here are sent as 0xFF ("not available"); a real module fills many of them.</li>

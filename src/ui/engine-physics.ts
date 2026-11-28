@@ -34,16 +34,16 @@ const TOPICS: Topic[] = [
     html: () => `
       <svg viewBox="0 0 760 150" class="phSvg">
         ${['Fuel + air', 'Heat', 'Gas pressure', 'Force on piston', 'Torque at crank'].map((t, i) => `
-          <rect x="${8 + i * 152}" y="30" width="126" height="56" rx="6" fill="#111115" stroke="${['#f5a623', '#ff3b30', '#ff6b6b', '#6fd3ff', '#69db7c'][i]}"/>
-          <text x="${71 + i * 152}" y="63" text-anchor="middle" fill="#e6e6e9" font-size="13" font-family="IBM Plex Mono">${t}</text>
-          ${i < 4 ? `<path d="M${136 + i * 152} 58 h14" stroke="#8a8a93" stroke-width="2" marker-end="url(#phA)"/>` : ''}`).join('')}
-        <defs><marker id="phA" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#8a8a93"/></marker></defs>
-        ${['burning', 'gas expands', 'P × A', 'F × lever'].map((t, i) => `<text x="${143 + i * 152}" y="108" text-anchor="middle" fill="#8a8a93" font-size="11" font-family="IBM Plex Mono">${t}</text>`).join('')}
+          <rect x="${8 + i * 152}" y="30" width="126" height="56" rx="6" fill="#18191b" stroke="${['#f5a623', '#ff3b30', '#ff6b6b', '#6fd3ff', '#69db7c'][i]}"/>
+          <text x="${71 + i * 152}" y="63" text-anchor="middle" fill="#f4f3ef" font-size="13" font-family="IBM Plex Mono">${t}</text>
+          ${i < 4 ? `<path d="M${136 + i * 152} 58 h14" stroke="#a9a7a0" stroke-width="2" marker-end="url(#phA)"/>` : ''}`).join('')}
+        <defs><marker id="phA" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#a9a7a0"/></marker></defs>
+        ${['burning', 'gas expands', 'P × A', 'F × lever'].map((t, i) => `<text x="${143 + i * 152}" y="108" text-anchor="middle" fill="#a9a7a0" font-size="11" font-family="IBM Plex Mono">${t}</text>`).join('')}
       </svg>
       <p>The word <b>internal</b> matters: the fuel burns <i>inside</i> the cylinder, so the hot gas pushes directly on the piston. (A steam engine is external combustion: fire boils water in a separate boiler.)</p>
       <p>No engine turns all of the fuel's energy into work. A modern heavy-duty diesel at its best point delivers a bit over 40%:</p>
       <div class="phBal">
-        <i style="flex:43;background:#69db7c">43% work at the flywheel</i><i style="flex:29;background:#ff6b6b">29% hot exhaust</i><i style="flex:20;background:#6fd3ff">20% coolant &amp; oil</i><i style="flex:8;background:#8a8a93">8%</i>
+        <i style="flex:43;background:#69db7c">43% work at the flywheel</i><i style="flex:29;background:#ff6b6b">29% hot exhaust</i><i style="flex:20;background:#6fd3ff">20% coolant &amp; oil</i><i style="flex:8;background:#a9a7a0">8%</i>
       </div>
       <p class="small muted">Typical full-load energy balance; the last 8% is friction, pumping and heat radiated from the block. The turbo recovers some exhaust energy; the radiator and charge air cooler throw the rest away.</p>`,
   },
@@ -72,12 +72,12 @@ const TOPICS: Topic[] = [
           read('Volume left', `${fmt(100 / CR, 1)}%`) + read('Will it light?', c > 500 ? '<span class="ok">Yes, quickly</span>' : c > 350 ? '<span style="color:var(--amber)">Slowly: hard start</span>' : '<span class="bad">No</span>');
         const x = (t: number) => 20 + Math.min(1, Math.max(0, t / 900)) * 600;
         (r.querySelector('#phCompBar') as SVGSVGElement).innerHTML = `
-          <rect x="20" y="20" width="600" height="18" fill="#111115" stroke="#2a2a31"/>
+          <rect x="20" y="20" width="600" height="18" fill="#18191b" stroke="#2a2a31"/>
           <rect x="${x(250)}" y="20" width="${x(900) - x(250)}" height="18" fill="#ff3b30" opacity=".18"/>
           <rect x="20" y="20" width="${x(c) - 20}" height="18" fill="#f5a623" opacity=".85"/>
           <line x1="${x(250)}" y1="14" x2="${x(250)}" y2="44" stroke="#ff6b6b"/><text x="${x(250)}" y="58" fill="#ff6b6b" font-size="11" text-anchor="middle" font-family="IBM Plex Mono">diesel self-ignites ~250 °C</text>
           <line x1="${x(500)}" y1="14" x2="${x(500)}" y2="44" stroke="#69db7c"/><text x="${x(500)}" y="10" fill="#69db7c" font-size="11" text-anchor="middle" font-family="IBM Plex Mono">fast, clean ignition</text>
-          ${[0, 300, 600, 900].map((t) => `<text x="${x(t)}" y="68" fill="#8a8a93" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">${t}°C</text>`).join('')}`;
+          ${[0, 300, 600, 900].map((t) => `<text x="${x(t)}" y="68" fill="#a9a7a0" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">${t}°C</text>`).join('')}`;
       };
       cr.oninput = up;
       t1.oninput = up;
@@ -163,13 +163,13 @@ const TOPICS: Topic[] = [
         const px = cx + Math.sin(a) * THROW * S, py = cy - Math.cos(a) * THROW * S;
         const wy = py - Math.sqrt(ROD * ROD - (Math.sin(a) * THROW) ** 2) * S;
         (r.querySelector('#phCrank') as SVGSVGElement).innerHTML = `
-          <rect x="${cx - 34}" y="10" width="68" height="${wy - 2}" fill="none" stroke="#33333b"/>
+          <rect x="${cx - 34}" y="10" width="68" height="${wy - 2}" fill="none" stroke="#3a3b3e"/>
           <rect x="${cx - 32}" y="${wy - 30}" width="64" height="40" fill="#b9bec5"/>
           <path d="M${cx} ${wy - 64} v28" stroke="#ff6b6b" stroke-width="3" marker-end="url(#phA2)"/><text x="${cx + 6}" y="${wy - 56}" fill="#ff6b6b" font-size="11" font-family="IBM Plex Mono">F</text>
           <line x1="${cx}" y1="${wy}" x2="${px}" y2="${py}" stroke="#8f949b" stroke-width="9" stroke-linecap="round"/>
           <circle cx="${cx}" cy="${cy}" r="${THROW * S + 16}" fill="none" stroke="#2a2a31" stroke-dasharray="3 4"/>
           <line x1="${cx}" y1="${cy}" x2="${px}" y2="${py}" stroke="#c9ced5" stroke-width="12" stroke-linecap="round"/>
-          <circle cx="${cx}" cy="${cy}" r="7" fill="#e6e6e9"/><circle cx="${px}" cy="${py}" r="6" fill="#f5a623"/>
+          <circle cx="${cx}" cy="${cy}" r="7" fill="#f4f3ef"/><circle cx="${px}" cy="${py}" r="6" fill="#f5a623"/>
           <line x1="${cx}" y1="${cy}" x2="${cx + arm * S}" y2="${cy}" stroke="#69db7c" stroke-width="3"/>
           <text x="${cx + 4}" y="${cy + 22}" fill="#69db7c" font-size="11" font-family="IBM Plex Mono">lever ${fmt(arm * 1000)} mm</text>
           <defs><marker id="phA2" viewBox="0 0 8 8" refX="4" refY="7" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 0 L4 8 Z" fill="#ff6b6b" transform="rotate(-90 4 4)"/></marker></defs>`;
@@ -192,7 +192,7 @@ const TOPICS: Topic[] = [
       ${slider('phBoost', 'Boost', 0, 40, 1, 25, 'psi')}
       ${slider('phRpm2', 'Engine speed', 600, 2100, 50, 1400, 'rpm')}
       <div class="egRead phRead" id="phPvOut"></div>
-      <p>Going around the loop: <b style="color:#6fd3ff">intake</b> fills the cylinder at boost pressure, <b style="color:#f5a623">compression</b> squeezes it (the work comes out of the crank), <b style="color:#ff3b30">power</b> pushes back far harder after the fuel burns, and <b style="color:#9a9aa3">exhaust</b> pushes the gas out. The power stroke gives back more than compression took: that difference is the net work. More fuel makes the loop taller; more boost lets more fuel burn cleanly.</p>
+      <p>Going around the loop: <b style="color:#6fd3ff">intake</b> fills the cylinder at boost pressure, <b style="color:#f5a623">compression</b> squeezes it (the work comes out of the crank), <b style="color:#ff3b30">power</b> pushes back far harder after the fuel burns, and <b style="color:#a9a7a0">exhaust</b> pushes the gas out. The power stroke gives back more than compression took: that difference is the net work. More fuel makes the loop taller; more boost lets more fuel burn cleanly.</p>
       <p class="small muted">Same pressure model as the four-stroke animation below. Indicated work is before friction, so it is higher than what reaches the flywheel.</p>`,
     wire: (r) => {
       const fu = r.querySelector('#phFuel') as HTMLInputElement, bo = r.querySelector('#phBoost') as HTMLInputElement, rp = r.querySelector('#phRpm2') as HTMLInputElement;
@@ -212,12 +212,12 @@ const TOPICS: Topic[] = [
         const seg = (a: number, b: number, col: string) => `<path d="${pts.filter((q) => q.t >= a && q.t <= b).map((q, i) => `${i ? 'L' : 'M'}${X(q.v).toFixed(1)} ${Y(q.p).toFixed(1)}`).join(' ')}" fill="none" stroke="${col}" stroke-width="2.5"/>`;
         const peak = Math.max(...pts.map((q) => q.p));
         (r.querySelector('#phPv') as SVGSVGElement).innerHTML = `
-          <line x1="60" y1="270" x2="625" y2="270" stroke="#33333b"/><line x1="60" y1="15" x2="60" y2="270" stroke="#33333b"/>
-          ${[0, 500, 1000, 1500, 2000, 2500].map((p) => `<text x="52" y="${Y(p) + 4}" fill="#8a8a93" font-size="10" text-anchor="end" font-family="IBM Plex Mono">${p}</text><line x1="60" x2="625" y1="${Y(p)}" y2="${Y(p)}" stroke="#16161b"/>`).join('')}
-          <text x="14" y="140" fill="#8a8a93" font-size="10" font-family="IBM Plex Mono" transform="rotate(-90 14 140)">pressure, psi abs</text>
-          <text x="340" y="292" fill="#8a8a93" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">cylinder volume → (TDC at left, BDC at right)</text>
+          <line x1="60" y1="270" x2="625" y2="270" stroke="#3a3b3e"/><line x1="60" y1="15" x2="60" y2="270" stroke="#3a3b3e"/>
+          ${[0, 500, 1000, 1500, 2000, 2500].map((p) => `<text x="52" y="${Y(p) + 4}" fill="#a9a7a0" font-size="10" text-anchor="end" font-family="IBM Plex Mono">${p}</text><line x1="60" x2="625" y1="${Y(p)}" y2="${Y(p)}" stroke="#1a1b1c"/>`).join('')}
+          <text x="14" y="140" fill="#a9a7a0" font-size="10" font-family="IBM Plex Mono" transform="rotate(-90 14 140)">pressure, psi abs</text>
+          <text x="340" y="292" fill="#a9a7a0" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">cylinder volume → (TDC at left, BDC at right)</text>
           <path d="${pts.map((q, i) => `${i ? 'L' : 'M'}${X(q.v).toFixed(1)} ${Y(q.p).toFixed(1)}`).join(' ')} Z" fill="#69db7c" opacity=".08"/>
-          ${seg(0, 180, '#6fd3ff')}${seg(180, 360, '#f5a623')}${seg(360, 540, '#ff3b30')}${seg(540, 720, '#9a9aa3')}
+          ${seg(0, 180, '#6fd3ff')}${seg(180, 360, '#f5a623')}${seg(360, 540, '#ff3b30')}${seg(540, 720, '#a9a7a0')}
           <text x="${X(vol(372)) + 8}" y="${Y(peak) + 4}" fill="#ff6b6b" font-size="11" font-family="IBM Plex Mono">peak ${fmt(peak - 14.7)} psi</text>`;
         const kw = (W * 6 * (+rp.value / 120)) / 1000;
         (r.querySelector('#phPvOut') as HTMLElement).innerHTML =
@@ -278,14 +278,14 @@ const TOPICS: Topic[] = [
         let d = '';
         for (let v = 4; v <= 26; v += 0.25) d += `${d ? 'L' : 'M'}${X(v).toFixed(1)} ${Y(eta(v)).toFixed(1)}`;
         (r.querySelector('#phEff') as SVGSVGElement).innerHTML = `
-          <line x1="50" y1="190" x2="625" y2="190" stroke="#33333b"/><line x1="50" y1="10" x2="50" y2="190" stroke="#33333b"/>
-          ${[0, 0.2, 0.4, 0.6].map((e) => `<text x="44" y="${Y(e) + 4}" fill="#8a8a93" font-size="10" text-anchor="end" font-family="IBM Plex Mono">${e * 100}%</text><line x1="50" x2="625" y1="${Y(e)}" y2="${Y(e)}" stroke="#16161b"/>`).join('')}
-          ${[4, 8, 12, 16, 20, 24].map((v) => `<text x="${X(v)}" y="206" fill="#8a8a93" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">${v}:1</text>`).join('')}
+          <line x1="50" y1="190" x2="625" y2="190" stroke="#3a3b3e"/><line x1="50" y1="10" x2="50" y2="190" stroke="#3a3b3e"/>
+          ${[0, 0.2, 0.4, 0.6].map((e) => `<text x="44" y="${Y(e) + 4}" fill="#a9a7a0" font-size="10" text-anchor="end" font-family="IBM Plex Mono">${e * 100}%</text><line x1="50" x2="625" y1="${Y(e)}" y2="${Y(e)}" stroke="#1a1b1c"/>`).join('')}
+          ${[4, 8, 12, 16, 20, 24].map((v) => `<text x="${X(v)}" y="206" fill="#a9a7a0" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">${v}:1</text>`).join('')}
           <rect x="${X(9)}" y="10" width="${X(12) - X(9)}" height="180" fill="#6fd3ff" opacity=".07"/><text x="${(X(9) + X(12)) / 2}" y="24" fill="#6fd3ff" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">gasoline</text>
           <rect x="${X(15)}" y="10" width="${X(20) - X(15)}" height="180" fill="#f5a623" opacity=".07"/><text x="${(X(15) + X(20)) / 2}" y="24" fill="#f5a623" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">diesel</text>
           <path d="${d}" fill="none" stroke="#69db7c" stroke-width="2.5"/>
           <circle cx="${X(CR)}" cy="${Y(eta(CR))}" r="6" fill="#69db7c"/>
-          <text x="${X(CR) + 10}" y="${Y(eta(CR)) + 18}" fill="#e6e6e9" font-size="12" font-family="IBM Plex Mono">${fmt(eta(CR) * 100)}% ideal</text>`;
+          <text x="${X(CR) + 10}" y="${Y(eta(CR)) + 18}" fill="#f4f3ef" font-size="12" font-family="IBM Plex Mono">${fmt(eta(CR) * 100)}% ideal</text>`;
       };
       c.oninput = up;
       up();
