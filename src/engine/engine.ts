@@ -10,6 +10,7 @@ import { MessageBus } from './j1939/bus';
 import { PowertrainSystem, computeVehicle } from './physics/powertrain';
 import { AirBrakeSystem, airInspect, canReleasePark } from './physics/airbrakes';
 import { EngineMechSystem, engineInspect } from './physics/enginemech';
+import { DrivetrainSystem, drivetrainInspect } from './physics/drivetrain';
 import { NoxSensors } from './devices/nox';
 import { defaultOutputs, type ModuleOutputs } from './modules/outputs';
 import { Ecm } from './modules/ecm';
@@ -82,6 +83,7 @@ export class SimEngine {
 
     const builtIn: System[] = [
       new PowertrainSystem(),
+      new DrivetrainSystem(),
       new EngineMechSystem(),
       new AirBrakeSystem(),
       { id: 'electrical', order: 300, step: () => this.electricalStep() },
@@ -196,6 +198,12 @@ export class SimEngine {
         return { ok: true };
       case 'airCheck':
         return { ok: true, text: airInspect(s, this.faults, a.check) };
+      case 'setLocks':
+        if (a.iad !== undefined) s.driver.iadLock = a.iad;
+        if (a.wheel !== undefined) s.driver.diffLock = a.wheel;
+        return { ok: true, text: a.wheel && s.speedMph > 25 ? 'Wheel differential lock engaged above 25 mph: the truck will push straight in turns. Only use it at low speed on slippery ground.' : undefined };
+      case 'drivetrainCheck':
+        return { ok: true, text: drivetrainInspect(s, this.faults, a.check) };
       case 'engineCheck':
         return { ok: true, text: engineInspect(s, this.faults, a.check) };
       case 'unplug':

@@ -10,6 +10,9 @@ export {
 } from './physics/enginemech';
 export { ENGINE_FAULTS, ENGINE_COMPONENTS, ENGINE_QUIZ, type EngineFault, type EngineComponent, type QuizItem } from './data/engine';
 export { AIR_FAULTS, AIR_TESTS, type AirFault, type AirTest } from './data/airbrakes';
+export { DRIVETRAIN_SPEC, DRIVETRAIN_PARTS, DRIVETRAIN_CHECKS, mphAtOss, type DrivetrainCheck, type DrivetrainState, type VibrationPeak } from './physics/drivetrain';
+export { DRIVETRAIN_FAULTS, DRIVETRAIN_COMPONENTS, type DrivetrainFault, type DrivetrainComponent } from './data/drivetrain';
+export { GEARS, AXLE, REVMI } from './physics/powertrain';
 export type { FaultSpec, FaultKind, Fault, Intermittent } from './faults';
 export { PRESETS, harnessFaultSpecs, type HarnessFault, type Preset } from './presets';
 export type { Action, ActionResult, LogEntry } from './actions';

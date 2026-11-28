@@ -5,6 +5,7 @@ import type { KeyPos, LoadCase, Road, Conditions } from './state';
 import type { RouteSpec } from './electrical/harness';
 import type { AirCheck } from './physics/airbrakes';
 import type { EngineCheck } from './physics/enginemech';
+import type { DrivetrainCheck } from './physics/drivetrain';
 
 export type Action =
   | { type: 'setKey'; key: KeyPos }
@@ -16,6 +17,8 @@ export type Action =
   | { type: 'setParkBrake'; applied: boolean }
   | { type: 'airCheck'; check: AirCheck }
   | { type: 'engineCheck'; check: EngineCheck }
+  | { type: 'setLocks'; iad?: boolean; wheel?: boolean }
+  | { type: 'drivetrainCheck'; check: DrivetrainCheck }
   | { type: 'unplug'; circuit: string; connector: number }
   | { type: 'plug'; circuit: string; connector: number }
   | { type: 'wiggle'; circuit: string; seg?: number; connector?: number; ms?: number }

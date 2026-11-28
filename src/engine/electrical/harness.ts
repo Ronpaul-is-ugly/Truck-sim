@@ -1,6 +1,7 @@
 // Harness netlists for every circuit type in simulator 5.5 (A–H), built from a route
 // (connectors + harness sections), the truck state and the fault modifiers on its parts.
 // Component and module values are the ones in 5.5's build()/hCircuit().
+import { wheelSensorGapFactor } from '../physics/drivetrain';
 import type { Element } from './solver';
 import type { FaultSet } from '../faults';
 import type { TruckState } from '../state';
@@ -215,7 +216,7 @@ export function buildCircuit(ctx: BuildCtx): Element[] {
       R(mu('a'), mu('b'), 20e3, { mod: true });
       R(mu('b'), 'gnd', 1e3, { mod: true });
       if (!compBad) {
-        Vs('cm', cd('b'), speedSensorAc(cid, s, ctx.spinning) * gain, 'ac');
+        Vs('cm', cd('b'), speedSensorAc(cid, s, ctx.spinning) * gain * wheelSensorGapFactor(cid, s), 'ac');
         R(cd('a'), 'cm', coilOhms(cid));
       }
       break;

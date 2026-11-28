@@ -1,7 +1,7 @@
 # Truck-sim
 
 Simulators for learning and diagnosing medium and heavy trucks. Every module runs on one shared engine, so it is always the same truck:
-the J1939 network and fault code simulator, the engine fundamentals module (the **Engine** tab), and the air brake simulator (the **Air brakes** tab).
+the J1939 network and fault code simulator, the engine fundamentals module (the **Engine** tab), the air brake simulator (the **Air brakes** tab), and the transmission and drive axle simulator (the **Drivetrain** tab).
 
 ## Engine fundamentals
 
@@ -39,6 +39,29 @@ How it ties into the rest of the truck:
 park valve pop-out, pushrod stroke) with specs, and 14 mystery faults, each a part modifier (`mech.airPrimary leak`, `mech.governor stuck`,
 `mech.slack.lr drift`…). `tests/air-brakes.test.ts` runs each check on a healthy truck and shows each fault failing the check that should catch it.
 
+## Transmission and drive axles
+
+`src/engine/physics/drivetrain.ts` (System id `drivetrain`, order 120, between the powertrain and the engine mechanics) models the twin-plate
+clutch, a 10-speed range-shift transmission (5-speed main box × 4.9:1 planetary range), the driveshaft with two U-joints and a carrier bearing,
+and tandem drive axles with an inter-axle differential (IAD) and lockout, wheel differentials with a diff lock, 3.36:1 ring and pinion and
+the drive wheel ends.
+
+How it ties into the rest of the truck:
+
+- The range shift uses supply-tank air from the air brake system: low air or a leaking range piston keeps the transmission in low range
+  (top speed about 21 mph) and the TCM sets SPN 768 FMI 7.
+- A worn clutch slips under heavy load; the TCM compares engine speed (EEC1) with input shaft speed and sets SPN 522 FMI 7. ETC1 now carries
+  SPN 161 input shaft speed and SPN 522 percent clutch slip.
+- Traction limits acceleration at low speed and on grades. On patchy ice an open diff spins one wheel; ATC (EBC1 SPN 561/562, the ATC lamp)
+  helps, and the IAD lock and wheel diff lock help more. A broken axle shaft stops the truck until the IAD is locked.
+- A loose wheel bearing pushes the ABS sensor away from the tone ring, so the ABS sets a wheel speed sensor code.
+- Vibration peaks follow shaft orders (driveshaft 1× for a U-joint or carrier bearing, 2× for phasing, gear mesh for a pinion bearing).
+- New actions: `setLocks` and `drivetrainCheck` (road test, vibration analyzer, IR thermometer, fluids, play checks, angles, pinion and
+  backlash, wheel-end endplay, range and clutch tests, lock tests). All logged and replayable.
+
+`src/engine/data/drivetrain.ts` holds the parts explorer text and 11 mystery faults. `tests/drivetrain.test.ts` checks the healthy driveline
+and shows each fault being found the way a technician would find it.
+
 ## J1939 Network & Fault Code Simulator (v6)
 
 The simulator 5.5 single-file app, split into a TypeScript + Vite project around a **headless simulation engine**.
@@ -63,7 +86,7 @@ src/engine/            no DOM, no wall clock, no unseeded randomness
   faults.ts            fault modifiers on parts
   presets.ts           every 5.5 catalog fault as part modifiers; 3D-job faults → modifiers
   electrical/          nodal solver + harness netlists (types A–H, CAN backbone, shared 5 V supplies)
-  physics/             powertrain (5.5 values()/stepVehicle()), air brakes (pressure/flow solver)
+  physics/             powertrain (5.5 values()/stepVehicle()), drivetrain (clutch, range, axles, traction, vibration), air brakes (pressure/flow solver)
   modules/             ECM, TCM, ABS, ACM, cluster: limit checks, debounce, DTC memory, DM1/DM2/DM4, PGNs
   devices/nox.ts       smart NOx sensors on the aftertreatment sub-network
   j1939/               frames, BAM transport, bus, CAN bit layout

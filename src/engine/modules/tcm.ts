@@ -7,6 +7,7 @@ import type { TruckState } from '../state';
 
 export class Tcm extends ControlModule {
   protected periodic: Periodic[];
+  private slipPct = 0;
   get outputs() {
     return this.env.outputs.tcm;
   }
@@ -26,6 +27,13 @@ export class Tcm extends ControlModule {
       const exp = expectedAc(cid, s);
       if (r.valid && ((r.dropouts ?? 0) > 0 || (exp > 0.5 && (r.acVolts ?? 0) < 0.4 * exp))) c.push(this.cond(cid, 2));
     }
+    // clutch slip: engine speed (EEC1 from the ECM) against this module's own input shaft speed sensor
+    const eec1 = this.heard(0x0cf00400, _now) ? this.rx.get(0x0cf00400)! : null;
+    const engRpm = eec1 && eec1.bytes[4] < 0xfe ? (eec1.bytes[3] | (eec1.bytes[4] << 8)) * 0.125 : null;
+    this.slipPct = engRpm !== null && this.input('iss').valid && s.gear > 0 && s.issRpm > 300 ? Math.max(0, (engRpm - s.issRpm) / engRpm) * 100 : 0;
+    if (this.slipPct > 5) c.push(this.cond('clutch', 7));
+    // range: high range commanded, the range sensor says it never got there
+    if (s.drivetrain.rangeMissed) c.push(this.cond('range', 7));
     const t = this.input('tot').value;
     if (t !== null && t > 120) c.push(this.cond('tot', 16));
     return c;
@@ -38,9 +46,9 @@ export class Tcm extends ControlModule {
     const s = this.env.state();
     const bad = !this.input('oss').valid;
     return this.frame({ id: 0x0cf00203, acr: 'ETC1', name: 'Electronic Transmission Controller 1', period: 10,
-      bytes: [0xff, ...(bad ? FE2 : le16(Math.round(s.ossRpm / 0.125))), 0xff, 0xff, 0xff, 0xff, 0xff],
-      labels: ['Status n/a', 'SPN 191 output shaft speed (lo)', 'SPN 191 output shaft speed (hi)', 'SPN 522 n/a', 'n/a', 'SPN 161 n/a', 'SPN 161 n/a', 'SPN 1482 n/a'], hl: [1, 2],
-      decode: bad ? 'Output shaft speed: ERROR indicator (0xFE00)' : `Output shaft ${s.ossRpm} rpm` });
+      bytes: [0xff, ...(bad ? FE2 : le16(Math.round(s.ossRpm / 0.125))), Math.round(Math.min(100, this.slipPct) / 0.4), 0xff, ...(this.input('iss').valid ? le16(Math.round(s.issRpm / 0.125)) : FE2), 0xff],
+      labels: ['Status n/a', 'SPN 191 output shaft speed (lo)', 'SPN 191 output shaft speed (hi)', 'SPN 522 percent clutch slip (0.4 %/bit)', 'n/a', 'SPN 161 input shaft speed (lo)', 'SPN 161 input shaft speed (hi)', 'SPN 1482 n/a'], hl: [1, 2, 3, 5, 6],
+      decode: (bad ? 'Output shaft speed: ERROR indicator (0xFE00)' : `Output shaft ${s.ossRpm} rpm`) + ` · input shaft ${s.issRpm} rpm · clutch slip ${this.slipPct.toFixed(0)}%` });
   }
   private etc2(): Frame {
     const s = this.env.state();

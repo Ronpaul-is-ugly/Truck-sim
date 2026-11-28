@@ -1,5 +1,6 @@
 // The single truck state object. Systems write it; everything else reads it. Nothing keeps its own copy.
 import { initialEngineMech, type EngineMechState } from './physics/enginemech';
+import { initialDrivetrain, type DrivetrainState } from './physics/drivetrain';
 
 export type KeyPos = 'off' | 'on' | 'run';
 export type LoadCase = 'bobtail' | 'loaded' | 'grade';
@@ -15,6 +16,10 @@ export interface DriverInputs {
   brakePedalPct: number;
   /** Park control knob (yellow diamond) pulled out: spring brakes applied. */
   parkBrake: boolean;
+  /** Inter-axle differential lock (power divider lockout) switch on the dash. */
+  iadLock: boolean;
+  /** Wheel differential (cross) lock switch. */
+  diffLock: boolean;
 }
 
 export type Wheel = 'lf' | 'rf' | 'lr' | 'rr';
@@ -112,6 +117,7 @@ export interface TruckState {
   air: AirBrakeState;
   /** The base engine: cylinders, compression, blow-by, coolant level (physics/enginemech.ts). */
   engineMech: EngineMechState;
+  drivetrain: DrivetrainState;
 }
 
 export interface InitialState {
@@ -125,7 +131,7 @@ export const DEFAULT_CONDITIONS: Conditions = { defLevelPct: 65, dpf: 'normal', 
 
 /** Simulator 5.5 start-up: key RUN, 62 mph, loaded, dry road. */
 export function createTruckState(init: InitialState = {}): TruckState {
-  const driver: DriverInputs = { setMph: 62, load: 'loaded', road: 'dry', brake: false, brakePedalPct: 0, parkBrake: false, ...init.driver };
+  const driver: DriverInputs = { setMph: 62, load: 'loaded', road: 'dry', brake: false, brakePedalPct: 0, parkBrake: false, iadLock: false, diffLock: false, ...init.driver };
   const conditions: Conditions = { ...DEFAULT_CONDITIONS, ...init.conditions };
   return {
     timeMs: 0,
@@ -190,5 +196,6 @@ export function createTruckState(init: InitialState = {}): TruckState {
       parkPopped: false,
     },
     engineMech: initialEngineMech(),
+    drivetrain: initialDrivetrain(),
   };
 }
