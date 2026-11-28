@@ -76,6 +76,9 @@ Object.assign(P, {
   // a big leak: the tank bleeds down until the compressor (at cruise rpm) holds it near 55 psi
   'airp/low': { faults: [f('mech.airPrimary', 'leak')], settleMs: 50000 },
   // the secondary tank is smaller, so the same hole is a faster psi/min there
+  // worn badly enough to slip at a loaded cruise
+  'clutch/slip': { faults: [f('mech.clutch', 'damaged', { value: 0.4 })] },
+  'range/stuck': { faults: [f('mech.rangeCylinder', 'leak')] },
   'airs/low': { faults: [f('mech.airSecondary', 'leak', { value: 540 })], settleMs: 50000 },
   'def/low': { faults: [], conditions: { defLevelPct: 8 } },
   'def/empty': { faults: [], conditions: { defLevelPct: 0 } },

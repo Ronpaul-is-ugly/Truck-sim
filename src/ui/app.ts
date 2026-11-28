@@ -286,6 +286,7 @@ function reading(c,v){
     case'abspwr':return`${v.absV} V`;case'fuel':return`${v.fuel}%`;
     case'airp':return`${V(v.airPri,150)} → ${v.airPri} psi`;case'airs':return`${V(v.airSec,150)} → ${v.airSec} psi`;
     case'amb':return`${v.ambC} °C / ${Math.round(v.ambC*1.8+32)} °F`;case'deft':return`${v.deftC} °C`;case'iss':return`${v.iss} rpm`;
+    case'clutch':return`slip ${eng.state.drivetrain.clutchSlipPct.toFixed(0)}% · engine ${Math.round(eng.state.rpm)} / input ${eng.state.issRpm} rpm`;case'range':return eng.state.drivetrain.rangeMissed?'stuck in LOW range':`${eng.state.drivetrain.range} range`;
   }
   if(c.cyl)return v.stalled?'not firing (engine stopped)':'firing, circuit OK';
   if(c.ecu==='abs')return`${(v.kmh).toFixed(0)} km/h · ≈ ${Math.round(v.kmh/3.6/3.2*100)} Hz (100-tooth ring)`;
@@ -327,7 +328,7 @@ function refreshPanelLive(){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dtc]');if(!b)return;const[ecu,spn,fmi]=b.dataset.dtc.split(':');S.sel={ecu,spn:+spn,fmi:+fmi};renderExplain();showTab('faults');});
 
 // ===================== cluster =====================
-const LAMPS=[['rsl','STOP','red'],['awl','CHECK','amb'],['mil','MIL','amb'],['pl','PROTECT','amb'],['abs','ABS','amb'],['regen','DPF','amb'],['def','DEF','amb'],['com','J1939','red'],['lowAir','LOW AIR','red'],['park','PARK','red']];
+const LAMPS=[['rsl','STOP','red'],['awl','CHECK','amb'],['mil','MIL','amb'],['pl','PROTECT','amb'],['abs','ABS','amb'],['regen','DPF','amb'],['def','DEF','amb'],['com','J1939','red'],['lowAir','LOW AIR','red'],['park','PARK','red'],['atc','ATC','amb']];
 function renderCluster(){
   const v=S.v,dead=busDead(),off=S.ctrl.key==='off';
   const D=eng.module('clu').display();
@@ -388,12 +389,13 @@ $('loadSel').addEventListener('change',e=>{eng.dispatch({type:'setLoad',load:e.t
 $('roadSel').addEventListener('change',e=>{eng.dispatch({type:'setRoad',road:e.target.value});});
 $('btnBrake').addEventListener('click',()=>{if(S.ctrl.key==='run'&&S.mphAct>1){eng.dispatch({type:'brake'});updateCtrlUI();}});
 // ===================== tab navigation =====================
-const TABNAMES=['learn','faults','engine','air','scan','meter','bus','codes','reference'];
+const TABNAMES=['learn','faults','engine','air','drive','scan','meter','bus','codes','reference'];
 // Each system is its own page; the tool tabs share the Diagnostic tools page. One SimEngine behind all of them.
-const PAGEOF={learn:'learn',engine:'engine',air:'air',meter:'meter',bus:'can',scan:'tools',faults:'tools',codes:'tools',reference:'tools'};
+const PAGEOF={learn:'learn',engine:'engine',air:'air',drive:'drive',meter:'meter',bus:'can',scan:'tools',faults:'tools',codes:'tools',reference:'tools'};
 const PAGES={learn:['Technician course','Diesel engine and truck systems, organized on the ASE medium/heavy truck test areas'],
   engine:['Diesel engine fundamentals','Construction, the four-stroke cycle, timing and mechanical diagnosis on the MX-13'],
   air:['Air brake system','Compressor, governor, dryer, tanks, foot valve, relay valve and chambers on the same truck'],
+  drive:['Transmission & drive axles','Clutch, 10-speed transmission, driveshaft, inter-axle and wheel differentials on the same truck'],
   meter:['Electrical · multimeter','Circuits, sensors and harness diagnosis on the 3D engine and chassis'],
   can:['CAN / J1939 network','How CAN works, the truck network, the instrument cluster and every frame on the bus'],
   tools:['Diagnostic tools & reference','Scan tool, fault injection, code library and J1939 reference']};

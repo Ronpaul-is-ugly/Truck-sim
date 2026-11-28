@@ -78,6 +78,7 @@ export const DRIVETRAIN: Lesson[] = [
       { q: 'Most Class 8 manual clutches are:', choices: ['Single-plate 12 in', 'Two-plate 15.5 in', 'Wet multi-plate', 'Cone clutches'], answer: 1, why: '15.5 in two-plate dry clutches are the standard.' },
     ],
     sources: ['oem-pub', 'tmc-rp', 'ase-el-truck'],
+    sim: [{ label: 'Transmission and drive axle simulator', href: '#drive' }],
   },
   {
     id: 'dt-manual',
@@ -139,6 +140,7 @@ export const DRIVETRAIN: Lesson[] = [
       { q: 'A truck slips out of high range under load. Check first:', choices: ['Clutch adjustment', 'Air supply and range cylinder', 'Axle oil', 'Engine timing'], answer: 1, why: 'Range shifts are air-operated; low air or leaks let it slip.' },
     ],
     sources: ['oem-pub', 'tmc-rp', 'ase-el-truck'],
+    sim: [{ label: 'Transmission and drive axle simulator', href: '#drive' }],
   },
   {
     id: 'dt-automated',
@@ -262,6 +264,7 @@ export const DRIVETRAIN: Lesson[] = [
       { q: 'Driveline angles are measured with:', choices: ['A dial indicator', 'An inclinometer', 'A feeler gauge', 'A straightedge'], answer: 1, why: 'An inclinometer reads angle from level.' },
     ],
     sources: ['oem-pub', 'tmc-rp', 'ase-el-truck'],
+    sim: [{ label: 'Transmission and drive axle simulator', href: '#drive' }],
   },
   {
     id: 'dt-axles',
@@ -337,5 +340,6 @@ export const DRIVETRAIN: Lesson[] = [
       { q: 'A plugged axle housing breather can cause:', choices: ['Low oil temperature', 'Oil pushed past seals onto brake linings', 'Better lubrication', 'IAD lockout'], answer: 1, why: 'Housing pressure forces oil out at the seals.' },
     ],
     sources: ['oem-pub', 'tmc-rp', 'ase-el-truck'],
+    sim: [{ label: 'Transmission and drive axle simulator', href: '#drive' }],
   },
 ];
