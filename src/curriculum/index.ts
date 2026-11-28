@@ -4,6 +4,7 @@ import { FOUNDATIONS } from './foundations';
 import { ENGINE_A } from './engine-a';
 import { ENGINE_B } from './engine-b';
 import { BRAKES } from './brakes';
+import { ELECTRICAL } from './electrical';
 
 export * from './types';
 export { SOURCES, sourceById } from './sources';
@@ -19,7 +20,7 @@ export const AREAS: Area[] = [
   { id: 'pmi', title: 'Preventive maintenance and inspection', ase: 'ASE Inspection, Maintenance & Minor Repair · T8', blurb: 'PM schedules, annual inspection, out-of-service criteria and DVIRs.', color: '#ffd43b' },
 ];
 
-export const LESSONS: Lesson[] = [...FOUNDATIONS, ...ENGINE_A, ...ENGINE_B, ...BRAKES];
+export const LESSONS: Lesson[] = [...FOUNDATIONS, ...ENGINE_A, ...ENGINE_B, ...ELECTRICAL, ...BRAKES];
 
 export const lessonById = new Map(LESSONS.map((l) => [l.id, l]));
 export const lessonsIn = (a: AreaId) => LESSONS.filter((l) => l.area === a);
