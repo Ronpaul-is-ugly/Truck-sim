@@ -8,7 +8,7 @@ import type { TruckState } from '../state';
 import { SA2ECU, type EcuKey } from '../data/catalog';
 
 export interface ClusterDisplay {
-  lamps: { rsl: boolean; awl: boolean; mil: boolean; pl: boolean; abs: boolean; regen: boolean; def: boolean; com: boolean; lowAir: boolean; park: boolean };
+  lamps: { rsl: boolean; awl: boolean; mil: boolean; pl: boolean; abs: boolean; regen: boolean; def: boolean; com: boolean; lowAir: boolean; park: boolean; atc: boolean };
   /** Dash air gauges, from the cluster's own pressure sensors. */
   air: { primaryPsi: number | 'ERR'; secondaryPsi: number | 'ERR' };
   /** null = dashes. 'ERR' = sender says its sensor is bad. */
@@ -122,9 +122,11 @@ export class Cluster extends ControlModule {
     const lowAir = [air.primaryPsi, air.secondaryPsi].some((v) => v !== 'ERR' && v < 60);
     const ccvs = fr(0x18fef100);
     const park = !!ccvs && (ccvs[0] & 0x0c) === 0x04;
+    const ebc1 = fr(0x18f0010b);
+    const atc = !!ebc1 && (ebc1[0] & 0x0f) !== 0 && (ebc1[0] & 0x0f) !== 0x0f;
     return {
       air,
-      lamps: { rsl: !!(lb & 0x10), awl: !!(lb & 0x04), mil: !!(lb & 0x40), pl: !!(lb & 0x01), abs: absLamp, regen, def: defLamp, com: noData.length > 0, lowAir, park },
+      lamps: { rsl: !!(lb & 0x10), awl: !!(lb & 0x04), mil: !!(lb & 0x40), pl: !!(lb & 0x01), abs: absLamp, regen, def: defLamp, com: noData.length > 0, lowAir, park, atc },
       gauges: {
         rpm: g(0x0cf00400, (b) => rb2(b, 3, (r) => Math.round(r * 0.125))),
         mph: g(0x18fef100, (b) => rb2(b, 1, (r) => Math.round(r / 256 / 1.609344))),

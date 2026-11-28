@@ -46,7 +46,9 @@ export function computeVehicle(s: TruckState, F: FaultSet | null, out: ModuleOut
     if (out.tcm.holdGear && s.heldGear) gear = s.heldGear;
     else {
       gear = 1;
-      for (let g = 10; g >= 1; g--) if (oss * GEARS[g - 1] >= 1050) { gear = g; break; }
+      // a missed range shift leaves the transmission in low range (gears 1–5)
+      const top = s.drivetrain.rangeMissed ? 5 : 10;
+      for (let g = top; g >= 1; g--) if (oss * GEARS[g - 1] >= 1050) { gear = g; break; }
     }
     if (!out.tcm.holdGear) s.heldGear = gear;
   } else if (!out.tcm.holdGear) s.heldGear = null;
@@ -131,20 +133,29 @@ export function stepSpeed(s: TruckState, out: ModuleOutputs, dtMs: number): void
   const cap = s.running ? Math.min(out.ecm.speedCapMph, out.acm.inducementCapMph) : 0;
   // dragging spring brakes (parked, or air too low to hold them off) stop the truck
   const springs = s.air.springApply;
-  const target = s.key === 'run' && !s.stalled ? (c.brake || springs > 0.5 ? 0 : Math.min(c.setMph, cap)) : 0;
+  const dl = s.drivetrain;
+  const target = s.key === 'run' && !s.stalled ? (c.brake || springs > 0.5 ? 0 : Math.min(c.setMph, cap, dl.speedCapMph)) : 0;
   const dts = dtMs / 1000;
   // full braking on each surface (5.5 values) scaled by what the air brakes actually deliver
   const full = { dry: 9, wet: 6.5, ice: out.abs.absEnabled ? 3.5 : 2.5 }[c.road];
   const brakeRate = full * Math.max(s.air.brakeEffort, 0.6 * springs);
-  const rate = target > s.speedMph ? 2.2 : Math.max(c.brake ? 1 : 3.5, brakeRate);
+  // the drive wheels can only push as hard as their grip and the differentials allow
+  const tf = dl.tractionFactor;
+  // short of grip on a grade, the truck can only crawl up it
+  const climb = c.load === 'grade' && tf < 1 ? Math.min(target, 30 * tf) : target;
+  const rate = target > s.speedMph ? 2.2 * tf : Math.max(c.brake ? 1 : 3.5, brakeRate);
   if (brakeRate > 0.2 && s.speedMph > 0) {
     s.speedMph = Math.max(0, s.speedMph - rate * dts);
     s.accelerating = false;
-  } else if (s.speedMph < target - 0.01) {
-    s.speedMph = Math.min(target, s.speedMph + rate * dts);
+  } else if (s.speedMph > 0 && target > 0 && (tf < 0.05 || (c.load === 'grade' && tf < 0.3))) {
+    // can't hold speed: up a grade on ice, or nothing driving the wheels (broken axle shaft)
+    s.speedMph = Math.max(0, s.speedMph - (0.6 - tf) * 2.5 * dts);
+    s.accelerating = tf > 0.05;
+  } else if (s.speedMph < climb - 0.01) {
+    s.speedMph = Math.min(climb, s.speedMph + rate * dts);
     s.accelerating = true;
   } else {
-    s.speedMph = Math.max(target, s.speedMph - rate * dts);
+    s.speedMph = Math.max(climb, s.speedMph - rate * dts);
     s.accelerating = false;
   }
   if (c.brake && s.speedMph <= 0.05) {
