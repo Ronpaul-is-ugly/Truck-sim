@@ -26,7 +26,7 @@ const eng = () => window.simEngine;
 const NS = 'http://www.w3.org/2000/svg';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const fToC = (c: number) => Math.round(c * 1.8 + 32);
-const STROKE_COL: Record<Stroke, string> = { intake: '#6fd3ff', compression: '#f5a623', power: '#ff3b30', exhaust: '#9a9aa3' };
+const STROKE_COL: Record<Stroke, string> = { intake: '#6fd3ff', compression: '#f5a623', power: '#ff3b30', exhaust: '#a9a7a0' };
 const FIRING = ENGINE_SPEC.firingOrder as readonly number[];
 
 // ---------------- UI state ----------------
@@ -49,7 +49,7 @@ sec.innerHTML = `
 <nav class="egJump" id="egJump"><span>On this page</span>
   <a href="#eg-teardown">Teardown</a><a href="#eg-physics">Basic physics</a><a href="#eg-systems">Engine systems</a><a href="#egCyclePanel">Four-stroke cycle</a><a href="#egTimingPanel">Timing</a><a href="#eg-parts">Parts &amp; systems</a><a href="#eg-shop">Engine shop</a>
 </nav>
-<section class="panel" style="--c:#e6e6e9" id="eg-teardown"></section>
+<section class="panel" style="--c:#f4f3ef" id="eg-teardown"></section>
 <section class="panel" style="--c:#69db7c" id="eg-physics"></section>
 <section class="panel" style="--c:#6fd3ff" id="eg-systems"></section>
 <section class="panel" style="--c:#ff3b30" id="egCyclePanel"></section>
@@ -81,7 +81,7 @@ sec.innerHTML = `
     <div class="egChecks" id="egChecks"></div>
     <div class="egLog" id="egCheckLog" style="margin-top:8px"></div>
   </section>
-  <section class="panel" style="--c:#e6e6e9">
+  <section class="panel" style="--c:#f4f3ef">
     <h2>Mystery engine fault</h2>
     <div id="egMystery"></div>
     <details style="margin-top:14px"><summary class="small muted">Instructor: put engine faults on the truck</summary><div id="egInstr"></div></details>
@@ -106,7 +106,7 @@ function el<K extends keyof SVGElementTagNameMap>(parent: Element, tag: K, attrs
   return e;
 }
 function txt(parent: Element, x: number, y: number, s: string, attrs: Record<string, string | number> = {}) {
-  const t = el(parent, 'text', { x, y, fill: '#8a8a93', 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace', ...attrs });
+  const t = el(parent, 'text', { x, y, fill: '#a9a7a0', 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace', ...attrs });
   t.textContent = s;
   return t;
 }
@@ -134,16 +134,16 @@ function part(id: string, draw: (g: SVGGElement) => void) {
   draw(g);
   groups[id] = g;
 }
-const IRON = '#3a3a44', STEEL = '#9a9aa3', BRIGHT = '#c9c9cf';
+const IRON = '#3d3e40', STEEL = '#a9a7a0', BRIGHT = '#c9c8c3';
 part('oilPan', (g) => el(g, 'path', { d: 'M120 470 H440 L420 585 H140 Z', fill: '#2a2418', stroke: '#5a4a2a' }));
 part('block', (g) => el(g, 'path', { d: 'M140 200 H420 V330 L445 470 H405 L385 330 V215 H175 V330 L155 470 H115 L140 330 Z', fill: IRON, stroke: '#4a4a55' }));
 part('waterJacket', (g) => { el(g, 'rect', { x: 150, y: 212, width: 18, height: 112, fill: '#16507a' }); el(g, 'rect', { x: 392, y: 212, width: 18, height: 112, fill: '#16507a' }); el(g, 'rect', { x: 215, y: 150, width: 18, height: 22, fill: '#16507a' }); el(g, 'rect', { x: 327, y: 150, width: 18, height: 22, fill: '#16507a' }); });
 part('liner', (g) => { el(g, 'rect', { x: 170, y: 200, width: 10, height: 140, fill: '#6a6a74' }); el(g, 'rect', { x: 380, y: 200, width: 10, height: 140, fill: '#6a6a74' }); });
 part('rod', (g) => el(g, 'path', { d: 'M270 262 L292 262 L312 420 L284 424 Z', fill: STEEL, stroke: '#6a6a74' }));
-part('piston', (g) => el(g, 'path', { d: 'M182 222 H378 V290 H182 Z M245 222 Q280 244 315 222 Z', fill: BRIGHT, 'fill-rule': 'evenodd', stroke: '#8a8a93' }));
+part('piston', (g) => el(g, 'path', { d: 'M182 222 H378 V290 H182 Z M245 222 Q280 244 315 222 Z', fill: BRIGHT, 'fill-rule': 'evenodd', stroke: '#a9a7a0' }));
 part('rings', (g) => { for (const y of [229, 238, 249]) { el(g, 'rect', { x: 180, y, width: 16, height: 5, fill: '#e0b000' }); el(g, 'rect', { x: 364, y, width: 16, height: 5, fill: '#e0b000' }); } });
-part('crankshaft', (g) => { el(g, 'circle', { cx: 280, cy: 445, r: 46, fill: '#4b4b55', stroke: '#6a6a74' }); el(g, 'path', { d: 'M236 455 A46 46 0 0 0 324 455 L300 470 H260 Z', fill: '#5a5a63' }); el(g, 'circle', { cx: 298, cy: 422, r: 15, fill: BRIGHT }); });
-part('mainBearings', (g) => { el(g, 'path', { d: 'M248 445 A32 32 0 0 0 312 445', fill: 'none', stroke: '#d08a3a', 'stroke-width': 6 }); el(g, 'rect', { x: 236, y: 476, width: 88, height: 18, fill: '#55555f' }); });
+part('crankshaft', (g) => { el(g, 'circle', { cx: 280, cy: 445, r: 46, fill: '#4b4b55', stroke: '#6a6a74' }); el(g, 'path', { d: 'M236 455 A46 46 0 0 0 324 455 L300 470 H260 Z', fill: '#7a7870' }); el(g, 'circle', { cx: 298, cy: 422, r: 15, fill: BRIGHT }); });
+part('mainBearings', (g) => { el(g, 'path', { d: 'M248 445 A32 32 0 0 0 312 445', fill: 'none', stroke: '#d08a3a', 'stroke-width': 6 }); el(g, 'rect', { x: 236, y: 476, width: 88, height: 18, fill: '#6a6862' }); });
 part('oilPump', (g) => { el(g, 'rect', { x: 355, y: 495, width: 44, height: 26, fill: '#6a5a3a', stroke: '#8a7a4a' }); el(g, 'path', { d: 'M377 521 V568 H340', stroke: '#8a7a4a', 'stroke-width': 5, fill: 'none' }); el(g, 'rect', { x: 322, y: 562, width: 22, height: 10, fill: '#8a7a4a' }); });
 part('headGasket', (g) => el(g, 'rect', { x: 140, y: 193, width: 280, height: 7, fill: '#d08a3a' }));
 part('head', (g) => el(g, 'path', { d: 'M140 80 H420 V193 H140 Z', fill: '#2c2c34', stroke: '#4a4a55' }));
@@ -153,7 +153,7 @@ part('valves', (g) => { for (const x of [228, 332]) { el(g, 'rect', { x: x - 3, 
 part('injector', (g) => { el(g, 'rect', { x: 273, y: 60, width: 14, height: 120, fill: '#5a5a66', stroke: '#7a7a86' }); el(g, 'path', { d: 'M275 180 L280 194 L285 180 Z', fill: '#7a7a86' }); });
 part('commonRail', (g) => { el(g, 'rect', { x: 150, y: 52, width: 60, height: 16, rx: 8, fill: '#7a6a2a', stroke: '#b09a3a' }); el(g, 'path', { d: 'M210 60 H273', stroke: '#b09a3a', 'stroke-width': 3, fill: 'none' }); });
 part('rocker', (g) => { el(g, 'path', { d: 'M222 100 L300 88 L306 98 L226 110 Z', fill: STEEL }); el(g, 'path', { d: 'M338 100 L374 92 L378 102 L340 110 Z', fill: STEEL }); });
-part('camshaft', (g) => { el(g, 'circle', { cx: 380, cy: 70, r: 15, fill: '#6a6a74' }); el(g, 'ellipse', { cx: 384, cy: 82, rx: 13, ry: 19, fill: '#8a8a93', transform: 'rotate(-20 384 82)' }); });
+part('camshaft', (g) => { el(g, 'circle', { cx: 380, cy: 70, r: 15, fill: '#6a6a74' }); el(g, 'ellipse', { cx: 384, cy: 82, rx: 13, ry: 19, fill: '#a9a7a0', transform: 'rotate(-20 384 82)' }); });
 part('valveCover', (g) => el(g, 'path', { d: 'M150 80 V40 Q150 24 168 24 H392 Q410 24 410 40 V80 Z', fill: '#2a2a2f', stroke: '#4a4a55', 'fill-opacity': 0.55 }));
 part('turbo', (g) => { el(g, 'circle', { cx: 505, cy: 175, r: 32, fill: '#5a4038', stroke: '#8a5a48' }); el(g, 'circle', { cx: 505, cy: 95, r: 28, fill: '#4a5a66', stroke: '#6a8a96' }); el(g, 'rect', { x: 501, y: 120, width: 8, height: 30, fill: STEEL }); el(g, 'path', { d: 'M480 150 H470', stroke: '#8a5a48', 'stroke-width': 10 }); el(g, 'path', { d: 'M505 67 V14 H60 V108', stroke: '#2f5a70', 'stroke-width': 8, fill: 'none', 'stroke-dasharray': '2 0' }); });
 txt(ps, 300, 10, 'compressed air → charge air cooler → intake', { 'text-anchor': 'middle', 'font-size': 9, fill: '#6fd3ff' });
@@ -367,7 +367,7 @@ function renderStatus() {
   $('egStatus').innerHTML = [
     s.running ? `ENGINE RUNNING · ${Math.round(s.rpm)} rpm · ${s.speedMph.toFixed(0)} mph · load ${Math.round(s.load * 100)}%` : s.key === 'on' ? 'KEY ON · ENGINE OFF' : s.key === 'off' ? 'KEY OFF' : 'NO START',
     `oil ${oil.toFixed(0)} psi${s.running && oil < 15 ? ' <span class="r">LOW</span>' : ''} · coolant ${fToC(s.coolantC)} °F${s.coolantC >= 102 ? ' <span class="r">HOT</span>' : ''} · level ${Math.round(m.coolantLevelPct)}% · smoke <span class="${m.smoke === 'clear' ? '' : 'w'}">${m.smoke}</span>`,
-    `<span class="egCodes">ECM active codes: ${codes.length ? codes.map((d) => `<span title="${SPN_NAME[d.spn] ?? ''}">SPN ${d.spn} FMI ${d.fmi}${SPN_NAME[d.spn] ? ' · ' + SPN_NAME[d.spn] : ''}</span>`).join('') : '<span style="border-color:#33333b;color:#8a8a93">none</span>'}</span>`,
+    `<span class="egCodes">ECM active codes: ${codes.length ? codes.map((d) => `<span title="${SPN_NAME[d.spn] ?? ''}">SPN ${d.spn} FMI ${d.fmi}${SPN_NAME[d.spn] ? ' · ' + SPN_NAME[d.spn] : ''}</span>`).join('') : '<span style="border-color:#3a3b3e;color:#a9a7a0">none</span>'}</span>`,
   ].join('<br>');
 }
 

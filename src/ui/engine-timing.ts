@@ -13,7 +13,7 @@ function el<K extends keyof SVGElementTagNameMap>(parent: Element, tag: K, attrs
   return e;
 }
 function txt(parent: Element, x: number, y: number, s: string, attrs: Record<string, string | number> = {}) {
-  const t = el(parent, 'text', { x, y, fill: '#8a8a93', 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace', ...attrs });
+  const t = el(parent, 'text', { x, y, fill: '#a9a7a0', 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace', ...attrs });
   t.textContent = s;
   return t;
 }
@@ -53,14 +53,14 @@ export function mountTiming(root: HTMLElement): void {
   const CY = TOP_TDC + PIN + R + L;
   txt(svg, 10, 18, 'FRONT', { 'font-size': 9 });
   txt(svg, SX0 + 5 * DX + BW + 10, 18, 'REAR · FLYWHEEL', { 'font-size': 9, 'text-anchor': 'end' });
-  el(svg, 'rect', { x: SX0 - 22, y: DECK - 46, width: 5 * DX + BW + 44, height: 46, fill: '#1e1e24', stroke: '#33333b' });
-  el(svg, 'rect', { x: SX0 - 22, y: DECK, width: 5 * DX + BW + 44, height: CY + R + 30 - DECK, fill: '#18181d', stroke: '#2a2a30' });
-  el(svg, 'line', { x1: SX0 - 40, y1: CY, x2: SX0 + 5 * DX + BW + 40, y2: CY, stroke: '#8a8a93', 'stroke-width': 12 });
-  el(svg, 'rect', { x: SX0 + 5 * DX + BW + 34, y: CY - 70, width: 16, height: 140, fill: '#3a3a44' });
+  el(svg, 'rect', { x: SX0 - 22, y: DECK - 46, width: 5 * DX + BW + 44, height: 46, fill: '#212224', stroke: '#3a3b3e' });
+  el(svg, 'rect', { x: SX0 - 22, y: DECK, width: 5 * DX + BW + 44, height: CY + R + 30 - DECK, fill: '#18181d', stroke: '#2c2d2f' });
+  el(svg, 'line', { x1: SX0 - 40, y1: CY, x2: SX0 + 5 * DX + BW + 40, y2: CY, stroke: '#a9a7a0', 'stroke-width': 12 });
+  el(svg, 'rect', { x: SX0 + 5 * DX + BW + 34, y: CY - 70, width: 16, height: 140, fill: '#3d3e40' });
   txt(svg, SX0 - 30, CY - 12, 'CRANKSHAFT', { 'font-size': 8 });
   const cyl = [1, 2, 3, 4, 5, 6].map((n, i) => {
     const x = SX0 + i * DX;
-    el(svg, 'rect', { x, y: DECK, width: BW, height: 156, fill: '#0a0a0d', stroke: '#44444d' });
+    el(svg, 'rect', { x, y: DECK, width: BW, height: 156, fill: '#0a0a0d', stroke: '#4a4b4d' });
     const gas = el(svg, 'rect', { x: x + 1, y: DECK, width: BW - 2, height: 10, opacity: 0.25 });
     const throwG = el(svg, 'g', {});
     const web = el(throwG, 'rect', { x: x + 6, width: BW - 12, rx: 6, fill: PAIR_COL[n], opacity: 0.55 });
@@ -68,10 +68,10 @@ export function mountTiming(root: HTMLElement): void {
     const piston = el(svg, 'rect', { x: x + 2, width: BW - 4, height: 36, rx: 2, fill: 'url(#tMetal)' });
     const pin = el(svg, 'circle', { r: 7, fill: PAIR_COL[n] });
     const vi = el(svg, 'rect', { x: x + 9, y: DECK - 40, width: 14, height: 36, fill: '#6fd3ff' });
-    const ve = el(svg, 'rect', { x: x + BW - 23, y: DECK - 40, width: 14, height: 36, fill: '#b0b0b8' });
+    const ve = el(svg, 'rect', { x: x + BW - 23, y: DECK - 40, width: 14, height: 36, fill: '#b5b3ac' });
     txt(svg, x + 16, DECK - 44 - 2, 'I', { 'font-size': 8, 'text-anchor': 'middle', fill: '#6fd3ff' });
-    txt(svg, x + BW - 16, DECK - 44 - 2, 'E', { 'font-size': 8, 'text-anchor': 'middle', fill: '#b0b0b8' });
-    const num = txt(svg, x + BW / 2, CY + R + 56, `#${n}`, { 'font-size': 15, 'text-anchor': 'middle', fill: '#fff', 'font-family': 'Michroma, sans-serif' });
+    txt(svg, x + BW - 16, DECK - 44 - 2, 'E', { 'font-size': 8, 'text-anchor': 'middle', fill: '#b5b3ac' });
+    const num = txt(svg, x + BW / 2, CY + R + 56, `#${n}`, { 'font-size': 15, 'text-anchor': 'middle', fill: '#fff', 'font-family': 'IBM Plex Mono, monospace' });
     const label = txt(svg, x + BW / 2, CY + R + 74, '', { 'font-size': 10, 'text-anchor': 'middle' });
     const pair = txt(svg, x + BW / 2, CY + R + 90, `pairs with #${companion(n)}`, { 'font-size': 8, 'text-anchor': 'middle', fill: PAIR_COL[n] });
     const hit = el(svg, 'rect', { x, y: DECK - 50, width: BW, height: CY + R + 100 - DECK, fill: 'transparent', style: 'cursor:pointer' });
@@ -90,14 +90,14 @@ export function mountTiming(root: HTMLElement): void {
       const a2 = (Math.PI * (i + 1)) / teeth;
       d += `${i ? 'L' : 'M'}${(rr * Math.sin(a)).toFixed(1)} ${(-rr * Math.cos(a)).toFixed(1)} L${(rr * Math.sin(a2)).toFixed(1)} ${(-rr * Math.cos(a2)).toFixed(1)} `;
     }
-    el(g, 'path', { d: d + 'Z', fill, stroke: '#55555f' });
-    el(g, 'circle', { r: r * 0.35, fill: '#2a2a30', stroke: '#55555f' });
+    el(g, 'path', { d: d + 'Z', fill, stroke: '#6a6862' });
+    el(g, 'circle', { r: r * 0.35, fill: '#2c2d2f', stroke: '#6a6862' });
     el(g, 'circle', { cy: -(r - 12), r: 5, fill: '#fff' });
     el(g, 'path', { d: `M0 ${-(r - 22)} L-5 ${-(r - 32)} H5 Z`, fill: '#fff' });
     g.setAttribute('transform', `translate(${cx} ${cy})`);
     return g;
   };
-  const crankGear = gear(GX, CGY, CR, 18, '#5a5a63');
+  const crankGear = gear(GX, CGY, CR, 18, '#7a7870');
   const camGear = gear(GX, MGY, MR, 36, '#4a4a55');
   txt(svg, GX, CGY + CR + 18, 'CRANK GEAR', { 'font-size': 9, 'text-anchor': 'middle' });
   txt(svg, GX, MGY - MR - 18, 'CAM GEAR · 2× THE TEETH', { 'font-size': 9, 'text-anchor': 'middle' });
@@ -112,28 +112,28 @@ export function mountTiming(root: HTMLElement): void {
     const span = ((to - from) % 360 + 360) % 360;
     return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${span > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
   };
-  el(svg, 'circle', { cx: VX, cy: VY, r: VR + 10, fill: '#0b0b0e', stroke: '#24242a' });
+  el(svg, 'circle', { cx: VX, cy: VY, r: VR + 10, fill: '#111213', stroke: '#2a2b2d' });
   el(svg, 'path', { d: arc(VT.intakeOpens, VT.intakeCloses, VR), stroke: '#6fd3ff', 'stroke-width': 9, fill: 'none', opacity: 0.85 });
-  el(svg, 'path', { d: arc(VT.exhaustOpens - 360, VT.exhaustCloses - 360, VR - 14), stroke: '#b0b0b8', 'stroke-width': 9, fill: 'none', opacity: 0.85 });
+  el(svg, 'path', { d: arc(VT.exhaustOpens - 360, VT.exhaustCloses - 360, VR - 14), stroke: '#b5b3ac', 'stroke-width': 9, fill: 'none', opacity: 0.85 });
   el(svg, 'path', { d: arc(VT.intakeOpens, VT.exhaustCloses - 720, VR + 9), stroke: '#ff6b6b', 'stroke-width': 4, fill: 'none' });
   const injA = 360 - ENGINE_SPEC.injectionBtdc;
   { const [x, y] = pol(injA, VR - 28); el(svg, 'circle', { cx: x, cy: y, r: 4, fill: '#f5e663' }); }
   txt(svg, VX, VY - VR - 16, 'TDC', { 'font-size': 9, 'text-anchor': 'middle', fill: '#69db7c' });
   txt(svg, VX, VY + VR + 22, 'BDC', { 'font-size': 9, 'text-anchor': 'middle', fill: '#69db7c' });
-  for (const [deg, s, r, col] of [[VT.intakeOpens, 'IVO 15° BTDC', VR + 24, '#6fd3ff'], [VT.intakeCloses, 'IVC 35° ABDC', VR + 24, '#6fd3ff'], [VT.exhaustOpens - 360, 'EVO 40° BBDC', VR + 24, '#b0b0b8'], [VT.exhaustCloses - 720, 'EVC 15° ATDC', VR + 24, '#b0b0b8']] as const) {
+  for (const [deg, s, r, col] of [[VT.intakeOpens, 'IVO 15° BTDC', VR + 24, '#6fd3ff'], [VT.intakeCloses, 'IVC 35° ABDC', VR + 24, '#6fd3ff'], [VT.exhaustOpens - 360, 'EVO 40° BBDC', VR + 24, '#b5b3ac'], [VT.exhaustCloses - 720, 'EVC 15° ATDC', VR + 24, '#b5b3ac']] as const) {
     const [x, y] = pol(deg, r);
     txt(svg, x, y + 3, s, { 'font-size': 8, 'text-anchor': x < VX ? 'end' : 'start', fill: col });
   }
   txt(svg, VX + VR + 12, VY - VR + 2, 'overlap', { 'font-size': 8, fill: '#ff6b6b' });
   const needle = el(svg, 'line', { x1: VX, y1: VY, stroke: '#fff', 'stroke-width': 2.5 });
   el(svg, 'circle', { cx: VX, cy: VY, r: 5, fill: '#fff' });
-  const circTitle = txt(svg, VX, VY + 30, '', { 'font-size': 9, 'text-anchor': 'middle', fill: '#c9c9cf' });
+  const circTitle = txt(svg, VX, VY + 30, '', { 'font-size': 9, 'text-anchor': 'middle', fill: '#c9c8c3' });
   const circTurn = txt(svg, VX, VY + 44, '', { 'font-size': 8, 'text-anchor': 'middle' });
 
   // ---------- lift curves (focused cylinder and its companion) ----------
   const LX0 = 740, LX1 = 990, LY0 = 520, LY1 = 370;
   const lx = (t: number) => LX0 + ((LX1 - LX0) * t) / 720;
-  el(svg, 'rect', { x: LX0, y: LY1, width: LX1 - LX0, height: LY0 - LY1, fill: '#0b0b0e', stroke: '#24242a' });
+  el(svg, 'rect', { x: LX0, y: LY1, width: LX1 - LX0, height: LY0 - LY1, fill: '#111213', stroke: '#2a2b2d' });
   for (const t of [0, 180, 360, 540, 720]) el(svg, 'line', { x1: lx(t), x2: lx(t), y1: LY1, y2: LY0, stroke: '#1d1d23' });
   const liftLines = el(svg, 'g', {});
   const liftCursor = el(svg, 'line', { y1: LY1, y2: LY0, stroke: '#ff3b30' });
@@ -150,11 +150,11 @@ export function mountTiming(root: HTMLElement): void {
       for (const v of ['intake', 'exhaust'] as const) {
         let d = '';
         for (let t = 0; t <= 720; t += 4) d += `${t ? 'L' : 'M'}${lx(t).toFixed(1)} ${(LY0 - 8 - 58 * valveLift(wrap(t - off), v) - (v === 'intake' ? 70 : 0)).toFixed(1)} `;
-        el(liftLines, 'path', { d, stroke: v === 'intake' ? (dash ? col : '#6fd3ff') : (dash ? col : '#b0b0b8'), 'stroke-dasharray': dash, fill: 'none', 'stroke-width': dash ? 1.2 : 2 });
+        el(liftLines, 'path', { d, stroke: v === 'intake' ? (dash ? col : '#6fd3ff') : (dash ? col : '#b5b3ac'), 'stroke-dasharray': dash, fill: 'none', 'stroke-width': dash ? 1.2 : 2 });
       }
     }
     txt(liftLines, LX0 + 4, LY1 + 12, 'intake lift', { 'font-size': 8, fill: '#6fd3ff' });
-    txt(liftLines, LX0 + 4, LY1 + 82, 'exhaust lift', { 'font-size': 8, fill: '#b0b0b8' });
+    txt(liftLines, LX0 + 4, LY1 + 82, 'exhaust lift', { 'font-size': 8, fill: '#b5b3ac' });
     liftTitle.textContent = `Valve lift: #${n} solid, companion #${c} dashed`;
   }
 

@@ -15,7 +15,7 @@ function el<K extends keyof SVGElementTagNameMap>(parent: Element, tag: K, attrs
   return e;
 }
 function txt(parent: Element, x: number, y: number, s: string, attrs: Record<string, string | number> = {}) {
-  const t = el(parent, 'text', { x, y, fill: '#8a8a93', 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace', ...attrs });
+  const t = el(parent, 'text', { x, y, fill: '#a9a7a0', 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace', ...attrs });
   t.textContent = s;
   return t;
 }
@@ -23,7 +23,7 @@ const set = (e: Element, a: Record<string, string | number>) => { for (const k i
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 const wrap = (x: number) => ((x % 720) + 720) % 720;
 
-export const STROKE_COL: Record<Stroke, string> = { intake: '#6fd3ff', compression: '#f5a623', power: '#ff3b30', exhaust: '#9a9aa3' };
+export const STROKE_COL: Record<Stroke, string> = { intake: '#6fd3ff', compression: '#f5a623', power: '#ff3b30', exhaust: '#a9a7a0' };
 const VT = ENGINE_SPEC.valveTiming;
 
 interface StrokeInfo {
@@ -116,7 +116,7 @@ export function mountCycle(root: HTMLElement): void {
   grad('gMetalV', [[0, '#d8d8de'], [1, '#77787f']], 0, 1);
   grad('gIron', [[0, '#26262c'], [0.5, '#34343c'], [1, '#202026']]);
   grad('gHead', [[0, '#2e2e36'], [1, '#1f1f25']], 0, 1);
-  grad('gLiner', [[0, '#55555e'], [0.5, '#8a8a93'], [1, '#4a4a52']]);
+  grad('gLiner', [[0, '#55555e'], [0.5, '#a9a7a0'], [1, '#4e4d49']]);
   grad('gCool', [[0, '#0d3550'], [0.5, '#1a5f8a'], [1, '#0d3550']]);
   grad('gSteel', [[0, '#6b6c74'], [0.5, '#b9bac1'], [1, '#5c5d65']]);
   grad('gFlame', [[0, '#fff6c2', 1], [0.35, '#ffb21a', 0.95], [0.75, '#ff4b12', 0.65], [1, '#c01a00', 0]], 1, 0, true);
@@ -156,7 +156,7 @@ export function mountCycle(root: HTMLElement): void {
 
   // head
   el(svg, 'path', {
-    d: `M60 ${DECK} V150 H400 V${DECK} H${BORE_R + 9} V${DECK - 4} H${BORE_L - 9} V${DECK} Z`, fill: 'url(#gHead)', stroke: '#3a3a44',
+    d: `M60 ${DECK} V150 H400 V${DECK} H${BORE_R + 9} V${DECK - 4} H${BORE_L - 9} V${DECK} Z`, fill: 'url(#gHead)', stroke: '#3d3e40',
   });
   el(svg, 'rect', { x: 120, y: 170, width: 26, height: 30, rx: 4, fill: 'url(#gCool)' });
   el(svg, 'rect', { x: 314, y: 170, width: 26, height: 30, rx: 4, fill: 'url(#gCool)' });
@@ -168,25 +168,25 @@ export function mountCycle(root: HTMLElement): void {
   const inFlow = el(svg, 'path', { d: `M0 171 H90 C135 171 ${VALVE_X.intake - 6} 196 ${VALVE_X.intake} ${DECK - 4}`, fill: 'none', stroke: 'none' }) as SVGPathElement;
   const exFlow = el(svg, 'path', { d: `M${VALVE_X.exhaust} ${DECK - 4} C${VALVE_X.exhaust + 6} 196 325 171 370 171 H460`, fill: 'none', stroke: 'none' }) as SVGPathElement;
   const inDots = Array.from({ length: 16 }, (_, i) => ({ s: i / 16, c: el(svg, 'circle', { r: 2.2, fill: '#8fe3ff', opacity: 0.85 }) }));
-  const exDots = Array.from({ length: 16 }, (_, i) => ({ s: i / 16, c: el(svg, 'circle', { r: 2.6, fill: '#8a8a93', opacity: 0.85 }) }));
+  const exDots = Array.from({ length: 16 }, (_, i) => ({ s: i / 16, c: el(svg, 'circle', { r: 2.6, fill: '#a9a7a0', opacity: 0.85 }) }));
   txt(svg, 8, 154, 'AIR FROM THE CHARGE AIR COOLER', { fill: '#6fd3ff', 'font-size': 8 });
-  txt(svg, 452, 154, 'EXHAUST TO TURBO', { fill: '#b0b0b8', 'font-size': 8, 'text-anchor': 'end' });
+  txt(svg, 452, 154, 'EXHAUST TO TURBO', { fill: '#b5b3ac', 'font-size': 8, 'text-anchor': 'end' });
 
   // cam box, cams, buckets, springs, valves
-  el(svg, 'path', { d: 'M100 150 V40 Q100 22 120 22 H340 Q360 22 360 40 V150 Z', fill: '#17171c', stroke: '#33333b' });
+  el(svg, 'path', { d: 'M100 150 V40 Q100 22 120 22 H340 Q360 22 360 40 V150 Z', fill: '#17171c', stroke: '#3a3b3e' });
   const valve = (v: 'intake' | 'exhaust') => {
     const x = VALVE_X[v];
     el(svg, 'rect', { x: x - 7, y: 160, width: 14, height: 62, fill: '#3e3e46' }); // guide
     const g = el(svg, 'g', {});
     el(g, 'rect', { x: x - 3.5, y: BUCKET_TOP + 16, width: 7, height: DECK - BUCKET_TOP - 24, fill: 'url(#gSteel)' }); // stem
-    el(g, 'path', { d: `M${x - 25} ${DECK - 1} L${x - 21} ${DECK - 7} Q${x - 6} ${DECK - 12} ${x - 4} ${DECK - 26} H${x + 4} Q${x + 6} ${DECK - 12} ${x + 21} ${DECK - 7} L${x + 25} ${DECK - 1} Z`, fill: 'url(#gMetalV)', stroke: '#55555f' });
-    el(g, 'rect', { x: x - 19, y: BUCKET_TOP, width: 38, height: 18, rx: 3, fill: 'url(#gMetal)', stroke: '#4a4a52' }); // bucket
+    el(g, 'path', { d: `M${x - 25} ${DECK - 1} L${x - 21} ${DECK - 7} Q${x - 6} ${DECK - 12} ${x - 4} ${DECK - 26} H${x + 4} Q${x + 6} ${DECK - 12} ${x + 21} ${DECK - 7} L${x + 25} ${DECK - 1} Z`, fill: 'url(#gMetalV)', stroke: '#6a6862' });
+    el(g, 'rect', { x: x - 19, y: BUCKET_TOP, width: 38, height: 18, rx: 3, fill: 'url(#gMetal)', stroke: '#4e4d49' }); // bucket
     const spring = el(svg, 'polyline', { fill: 'none', stroke: v === 'intake' ? '#7fb8d8' : '#c99a7a', 'stroke-width': 2.4 });
-    el(svg, 'rect', { x: x - 16, y: 148, width: 32, height: 4, fill: '#55555f' }); // spring seat
+    el(svg, 'rect', { x: x - 16, y: 148, width: 32, height: 4, fill: '#6a6862' }); // spring seat
     const cam = el(svg, 'g', {});
-    el(cam, 'path', { d: `M${-CAM_R} 0 A${CAM_R} ${CAM_R} 0 1 1 ${CAM_R} 0 L${CAM_R * 0.55} ${CAM_R + LIFT_PX * 0.85} Q0 ${CAM_R + LIFT_PX + 3} ${-CAM_R * 0.55} ${CAM_R + LIFT_PX * 0.85} Z`, fill: 'url(#gMetal)', stroke: '#4a4a52' });
-    el(cam, 'circle', { r: 6, fill: '#2a2a30' });
-    txt(svg, x, 16, v === 'intake' ? 'INTAKE CAM' : 'EXHAUST CAM', { 'font-size': 8, 'text-anchor': 'middle', fill: v === 'intake' ? '#6fd3ff' : '#b0b0b8' });
+    el(cam, 'path', { d: `M${-CAM_R} 0 A${CAM_R} ${CAM_R} 0 1 1 ${CAM_R} 0 L${CAM_R * 0.55} ${CAM_R + LIFT_PX * 0.85} Q0 ${CAM_R + LIFT_PX + 3} ${-CAM_R * 0.55} ${CAM_R + LIFT_PX * 0.85} Z`, fill: 'url(#gMetal)', stroke: '#4e4d49' });
+    el(cam, 'circle', { r: 6, fill: '#2c2d2f' });
+    txt(svg, x, 16, v === 'intake' ? 'INTAKE CAM' : 'EXHAUST CAM', { 'font-size': 8, 'text-anchor': 'middle', fill: v === 'intake' ? '#6fd3ff' : '#b5b3ac' });
     return { g, spring, cam, x };
   };
   const vIn = valve('intake'), vEx = valve('exhaust');
@@ -197,29 +197,29 @@ export function mountCycle(root: HTMLElement): void {
   };
 
   // injector
-  el(svg, 'rect', { x: CX - 9, y: 26, width: 18, height: 160, rx: 3, fill: 'url(#gSteel)', stroke: '#4a4a52' });
-  el(svg, 'rect', { x: CX - 12, y: 34, width: 24, height: 26, rx: 3, fill: '#3a3a44' });
-  el(svg, 'path', { d: `M${CX - 6} 186 V${DECK - 10} L${CX} ${DECK - 2} L${CX + 6} ${DECK - 10} V186 Z`, fill: '#8a8a93' });
+  el(svg, 'rect', { x: CX - 9, y: 26, width: 18, height: 160, rx: 3, fill: 'url(#gSteel)', stroke: '#4e4d49' });
+  el(svg, 'rect', { x: CX - 12, y: 34, width: 24, height: 26, rx: 3, fill: '#3d3e40' });
+  el(svg, 'path', { d: `M${CX - 6} 186 V${DECK - 10} L${CX} ${DECK - 2} L${CX + 6} ${DECK - 10} V186 Z`, fill: '#a9a7a0' });
   el(svg, 'path', { d: `M${CX + 12} 46 H300 V30`, stroke: '#b09a3a', 'stroke-width': 3, fill: 'none' });
   txt(svg, 302, 30, 'RAIL', { 'font-size': 8, fill: '#b09a3a' });
   txt(svg, CX, 12, 'INJECTOR', { 'font-size': 8, 'text-anchor': 'middle' });
 
   // crankcase, oil jet, crank, rod, piston
-  el(svg, 'path', { d: `M92 ${DECK + 290} H368 L410 712 H50 Z`, fill: '#111115' });
+  el(svg, 'path', { d: `M92 ${DECK + 290} H368 L410 712 H50 Z`, fill: '#18191b' });
   el(svg, 'path', { d: `M${BORE_R - 6} ${DECK + 284} L${BORE_R - 22} ${DECK + 250}`, stroke: '#8a7a4a', 'stroke-width': 4 });
   const oilJet = el(svg, 'path', { fill: 'url(#gOil)', opacity: 0.7 });
   const crank = el(svg, 'g', {});
-  el(crank, 'path', { d: `M${-R - 8} 0 A${R + 8} ${R + 8} 0 0 0 ${R + 8} 0 L${R * 0.5} ${-10} H${-R * 0.5} Z`, fill: '#3e3e47', stroke: '#55555f' });
-  el(crank, 'path', { d: `M-26 -${R + 22} H26 L34 8 H-34 Z`, fill: '#4a4a53', stroke: '#5a5a63' });
+  el(crank, 'path', { d: `M${-R - 8} 0 A${R + 8} ${R + 8} 0 0 0 ${R + 8} 0 L${R * 0.5} ${-10} H${-R * 0.5} Z`, fill: '#3e3e47', stroke: '#6a6862' });
+  el(crank, 'path', { d: `M-26 -${R + 22} H26 L34 8 H-34 Z`, fill: '#4a4a53', stroke: '#7a7870' });
   el(crank, 'path', { d: `M${-R - 6} 6 A${R + 6} ${R + 6} 0 0 0 ${R + 6} 6 L30 0 H-30 Z`, fill: 'url(#gMetalV)', opacity: 0.55 });
-  el(crank, 'circle', { r: 20, fill: 'url(#gMetal)', stroke: '#55555f' });
+  el(crank, 'circle', { r: 20, fill: 'url(#gMetal)', stroke: '#6a6862' });
   txt(svg, 412, CY + 4, 'CRANK', { 'font-size': 8, 'text-anchor': 'end' });
   const rod = el(svg, 'g', {});
-  el(rod, 'path', { d: `M-13 0 L-9 ${L} H9 L13 0 Z`, fill: 'url(#gSteel)', stroke: '#55555f' });
-  el(rod, 'path', { d: `M-4 18 L-3 ${L - 30} H3 L4 18 Z`, fill: '#4a4a52' });
-  el(rod, 'circle', { r: 17, fill: '#9a9aa3', stroke: '#55555f' });
+  el(rod, 'path', { d: `M-13 0 L-9 ${L} H9 L13 0 Z`, fill: 'url(#gSteel)', stroke: '#6a6862' });
+  el(rod, 'path', { d: `M-4 18 L-3 ${L - 30} H3 L4 18 Z`, fill: '#4e4d49' });
+  el(rod, 'circle', { r: 17, fill: '#a9a7a0', stroke: '#6a6862' });
   el(rod, 'circle', { r: 9, fill: '#6a6a72' });
-  el(rod, 'circle', { cy: L, r: 30, fill: 'url(#gSteel)', stroke: '#55555f' });
+  el(rod, 'circle', { cy: L, r: 30, fill: 'url(#gSteel)', stroke: '#6a6862' });
   el(rod, 'circle', { cy: L, r: 21, fill: '#d08a3a' });
   el(rod, 'circle', { cy: L, r: 18, fill: 'url(#gMetal)' });
   for (const sx of [-24, 24]) el(rod, 'rect', { x: sx - 3, y: L + 4, width: 6, height: 26, fill: '#77787f' });
@@ -228,19 +228,19 @@ export function mountCycle(root: HTMLElement): void {
   el(piston, 'path', {
     d: `M${BORE_L + 1} 0 H${BORE_R - 1} V96 H${BORE_R - 9} V60 Q${CX + 34} 56 ${CX + 26} 78 H${CX - 26} Q${CX - 34} 56 ${BORE_L + 9} 60 V96 H${BORE_L + 1} Z
         M${CX - 42} 0 Q${CX - 46} 16 ${CX - 30} 20 Q${CX} 26 ${CX + 30} 20 Q${CX + 46} 16 ${CX + 42} 0 Z`,
-    fill: 'url(#gMetal)', 'fill-rule': 'evenodd', stroke: '#55555f',
+    fill: 'url(#gMetal)', 'fill-rule': 'evenodd', stroke: '#6a6862',
   });
-  for (const [y, h, c] of [[9, 4, '#3a3a44'], [19, 4, '#3a3a44'], [30, 5, '#2e2e36']] as const) {
+  for (const [y, h, c] of [[9, 4, '#3d3e40'], [19, 4, '#3d3e40'], [30, 5, '#2e2e36']] as const) {
     el(piston, 'rect', { x: BORE_L + 1, y, width: 8, height: h, fill: c });
     el(piston, 'rect', { x: BORE_R - 9, y, width: 8, height: h, fill: c });
   }
-  el(piston, 'circle', { cx: CX, cy: PIN, r: 12, fill: 'url(#gSteel)', stroke: '#55555f' });
+  el(piston, 'circle', { cx: CX, cy: PIN, r: 12, fill: 'url(#gSteel)', stroke: '#6a6862' });
   void pw;
   txt(svg, 452, TOP_TDC + 4, 'TDC', { 'font-size': 8, 'text-anchor': 'end', fill: '#69db7c' });
   txt(svg, 452, TOP_TDC + 154, 'BDC', { 'font-size': 8, 'text-anchor': 'end', fill: '#69db7c' });
   el(svg, 'line', { x1: 372, y1: TOP_TDC, x2: 428, y2: TOP_TDC, stroke: '#69db7c', 'stroke-dasharray': '3 3', opacity: 0.5 });
   el(svg, 'line', { x1: 372, y1: TOP_TDC + 150, x2: 428, y2: TOP_TDC + 150, stroke: '#69db7c', 'stroke-dasharray': '3 3', opacity: 0.5 });
-  const strokeTag = txt(svg, CX, 708, '', { 'font-size': 13, 'text-anchor': 'middle', 'font-family': 'Michroma, sans-serif', 'letter-spacing': 2 });
+  const strokeTag = txt(svg, CX, 708, '', { 'font-size': 13, 'text-anchor': 'middle', 'font-family': 'IBM Plex Mono, monospace', 'letter-spacing': 2 });
 
   // ---------------- pressure chart ----------------
   const chart = root.querySelector('#egChart') as SVGSVGElement;
@@ -252,18 +252,18 @@ export function mountCycle(root: HTMLElement): void {
   });
   const selBand = el(chart, 'rect', { y: Y1, height: Y0 - Y1, fill: '#fff', opacity: 0 });
   for (const t of [0, 180, 360, 540, 720]) {
-    el(chart, 'line', { x1: xOf(t), y1: Y1, x2: xOf(t), y2: Y0, stroke: '#24242a' });
+    el(chart, 'line', { x1: xOf(t), y1: Y1, x2: xOf(t), y2: Y0, stroke: '#2a2b2d' });
     txt(chart, xOf(t), Y0 + 11, t === 360 ? 'TDC 360°' : t === 0 || t === 720 ? 'TDC' : 'BDC', { 'text-anchor': 'middle', 'font-size': 9 });
   }
   const lifts = el(chart, 'g', {});
-  el(chart, 'line', { x1: X0, y1: Y0, x2: X1, y2: Y0, stroke: '#33333b' });
+  el(chart, 'line', { x1: X0, y1: Y0, x2: X1, y2: Y0, stroke: '#3a3b3e' });
   const yLab = [0, 1, 2, 3].map(() => txt(chart, X0 - 4, 0, '', { 'text-anchor': 'end', 'font-size': 9 }));
-  const yLin = [0, 1, 2, 3].map(() => el(chart, 'line', { x1: X0, x2: X1, stroke: '#1a1a20' }));
-  const trace = el(chart, 'path', { stroke: '#e6e6e9', 'stroke-width': 2, fill: 'none' });
+  const yLin = [0, 1, 2, 3].map(() => el(chart, 'line', { x1: X0, x2: X1, stroke: '#1d1e20' }));
+  const trace = el(chart, 'path', { stroke: '#f4f3ef', 'stroke-width': 2, fill: 'none' });
   const traceRef = el(chart, 'path', { stroke: '#69db7c', 'stroke-width': 1, fill: 'none', 'stroke-dasharray': '4 3', opacity: 0.6 });
   const cursor = el(chart, 'line', { y1: Y1, y2: Y0, stroke: '#ff3b30', opacity: 0.4 });
   const dot = el(chart, 'circle', { r: 5, fill: '#ff3b30' });
-  const note = txt(chart, X1 - 4, Y1 + 12, '', { 'text-anchor': 'end', 'font-size': 10, fill: '#c9c9cf' });
+  const note = txt(chart, X1 - 4, Y1 + 12, '', { 'text-anchor': 'end', 'font-size': 10, fill: '#c9c8c3' });
   // valve lift strips under the trace
   const liftPath = (v: 'intake' | 'exhaust') => {
     let d = '';
@@ -271,9 +271,9 @@ export function mountCycle(root: HTMLElement): void {
     return d;
   };
   el(lifts, 'path', { d: liftPath('intake'), stroke: '#6fd3ff', fill: 'none', opacity: 0.45 });
-  el(lifts, 'path', { d: liftPath('exhaust'), stroke: '#b0b0b8', fill: 'none', opacity: 0.45 });
+  el(lifts, 'path', { d: liftPath('exhaust'), stroke: '#b5b3ac', fill: 'none', opacity: 0.45 });
   txt(lifts, xOf(90), Y0 - 30, 'intake lift', { 'font-size': 8, fill: '#6fd3ff', 'text-anchor': 'middle' });
-  txt(lifts, xOf(618), Y0 - 30, 'exhaust lift', { 'font-size': 8, fill: '#b0b0b8', 'text-anchor': 'middle' });
+  txt(lifts, xOf(618), Y0 - 30, 'exhaust lift', { 'font-size': 8, fill: '#b5b3ac', 'text-anchor': 'middle' });
   let key = '', yMax = 1000;
   const yOf = (p: number) => Y0 - ((Y0 - Y1) * p) / yMax;
   function drawChart(c: ReturnType<typeof cycleForCylinder>) {
@@ -335,7 +335,7 @@ export function mountCycle(root: HTMLElement): void {
     const h = Math.max(4, top - DECK);
     const li = valveLift(th, 'intake'), le = valveLift(th, 'exhaust');
     const spin = (0.5 + 2.5 * li + (st === 'compression' ? 0.6 : 0) + (st === 'power' ? 1.2 : 0)) * dt * (U.speed / 60);
-    const pc = st === 'intake' ? '#8fe3ff' : st === 'compression' ? (comp > 0.85 ? '#ffd27a' : '#bfe8ff') : st === 'power' ? (burnT >= 0 && burnT < 90 ? '#ffe08a' : '#c9a07a') : '#9a9aa3';
+    const pc = st === 'intake' ? '#8fe3ff' : st === 'compression' ? (comp > 0.85 ? '#ffd27a' : '#bfe8ff') : st === 'power' ? (burnT >= 0 && burnT < 90 ? '#ffe08a' : '#c9a07a') : '#a9a7a0';
     for (const q of P) {
       const du = q.u - 0.5, dv = q.v - 0.5;
       const ca = Math.cos(spin), sa = Math.sin(spin);
