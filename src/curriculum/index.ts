@@ -7,6 +7,7 @@ import { ENGINE_C } from './engine-c';
 import { BRAKES } from './brakes';
 import { BRAKES_B } from './brakes-b';
 import { ELECTRICAL } from './electrical';
+import { ELECTRICAL_B, HVAC_B } from './electrical-b';
 import { DRIVETRAIN } from './drivetrain';
 import { POWERTRAIN } from './powertrain';
 import { SUSPENSION } from './suspension';
@@ -26,7 +27,7 @@ export const AREAS: Area[] = [
   { id: 'pmi', title: 'Preventive maintenance and inspection', ase: 'ASE Inspection, Maintenance & Minor Repair · T8', blurb: 'PM schedules, annual inspection, out-of-service criteria and DVIRs.', color: '#ffd43b' },
 ];
 
-export const LESSONS: Lesson[] = [...FOUNDATIONS, ...ENGINE_A, ...ENGINE_B, ...ENGINE_C, ...ELECTRICAL, ...BRAKES, ...BRAKES_B, ...DRIVETRAIN, ...POWERTRAIN, ...SUSPENSION, ...HVAC, ...PMI];
+export const LESSONS: Lesson[] = [...FOUNDATIONS, ...ENGINE_A, ...ENGINE_B, ...ENGINE_C, ...ELECTRICAL, ...ELECTRICAL_B, ...BRAKES, ...BRAKES_B, ...DRIVETRAIN, ...POWERTRAIN, ...SUSPENSION, ...HVAC, ...HVAC_B, ...PMI];
 
 export const lessonById = new Map(LESSONS.map((l) => [l.id, l]));
 export const lessonsIn = (a: AreaId) => LESSONS.filter((l) => l.area === a);

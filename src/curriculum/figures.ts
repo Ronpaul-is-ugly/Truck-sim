@@ -171,6 +171,21 @@ const PT = svg(740, 230, [
   label(370, 40, 'Overall ratio = transmission × axle', AMBER),
 ].join(''), [LINE, COLD, GREEN]);
 
+const CIRC = svg(720, 250, [
+  box({ x: 10, y: 90, w: 90, h: 50, t: 'Battery', s: '12 V', c: AMBER }),
+  box({ x: 150, y: 30, w: 80, h: 36, t: 'Fuse' }),
+  box({ x: 290, y: 30, w: 90, h: 36, t: 'Switch' }),
+  box({ x: 440, y: 30, w: 90, h: 36, t: 'Connector', s: 'C214' }),
+  box({ x: 590, y: 90, w: 110, h: 50, t: 'Load', s: 'lamp / motor', c: GREEN }),
+  `<path d="M55 90 V48 H150 M230 48 H290 M380 48 H440 M530 48 H645 V90" fill="none" stroke="${AMBER}" stroke-width="2"/>`,
+  `<path d="M645 140 V200 H55 V140" fill="none" stroke="${LINE}" stroke-width="2"/>`,
+  `<path d="M350 196 v12 m-10 0 h20 m-15 5 h10 m-5 5 h0" stroke="${LINE}" stroke-width="2"/>`, label(395, 222, 'ground point (frame)'),
+  `<circle cx="560" cy="48" r="9" fill="none" stroke="${HOT}" stroke-width="2"/>`, label(560, 84, 'OPEN: no current, 12 V across it', HOT),
+  `<path d="M260 48 L260 140" stroke="${HOT}" stroke-width="2" stroke-dasharray="4 3"/>`, label(262, 156, 'SHORT TO GROUND: fuse blows', HOT),
+  `<rect x="600" y="188" width="40" height="24" fill="none" stroke="${COLD}" stroke-width="2"/>`, label(560, 236, 'HIGH RESISTANCE: voltage drop, dim load', COLD),
+  label(110, 22, 'feed side', AMBER), label(110, 192, 'ground side', MUTED),
+].join(''), [LINE]);
+
 export const FIGURES: Record<string, { svg: string; caption: string }> = {
   'air-dual': { svg: AIR, caption: 'Simplified dual air brake system: supply, primary (rear) and secondary (front) circuits, relay and quick release valves, and parking (spring) brake control.' },
   'aftertreatment': { svg: AFTER, caption: 'Typical 2010-and-later exhaust aftertreatment layout and its sensors. Order and packaging vary by maker; many put DOC, DPF and SCR in one box.' },
@@ -179,5 +194,6 @@ export const FIGURES: Record<string, { svg: string; caption: string }> = {
   'lube-flow': { svg: LUBE, caption: 'Pressure lubrication: pump, cooler, filters, main gallery and the parts it feeds, with the valves that protect the system.' },
   'trailer-air': { svg: TRAILER, caption: 'Trailer air system with spring brakes: red supply line charges the reservoir and holds off the spring brakes; the blue service line signals the relay valve to apply the service chambers.' },
   'powertrain-flow': { svg: PT, caption: 'Power flow in a tandem-drive tractor: engine, clutch or torque converter, transmission (with PTO opening), driveshaft, forward axle with inter-axle differential, and rear axle.' },
+  'circuit-faults': { svg: CIRC, caption: 'A simple circuit from battery through fuse, switch and connector to the load and back through ground, with the three faults marked: an open, a short to ground and high resistance.' },
   'can-backbone': { svg: CAN, caption: 'J1939 backbone: twisted CAN-H/CAN-L pair with 120 Ω terminators at both ends, modules on short stubs, and the diagnostic connector.' },
 };
