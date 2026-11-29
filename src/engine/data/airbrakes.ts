@@ -89,6 +89,8 @@ export const AIR_FAULTS: AirFault[] = [
     faults: [{ part: 'mech.compressor', kind: 'damaged' }], found: 'No leaks, but the build-up test from 85 to 100 psi takes well over 45 seconds.' },
   { id: 'governorHigh', label: 'Governor cut-out set too high', complaint: 'The air dryer purges at odd times; the gauges read higher than usual.',
     faults: [{ part: 'mech.governor', kind: 'stuck', value: 145 }], found: 'The governor check shows cut-out at about 145 psi, above the 120–135 psi range.' },
+  { id: 'governorNoCutOut', label: 'Governor never cuts out (unloader stuck loaded)', complaint: 'Loud bursts of air from under the truck every minute or so while it idles.',
+    faults: [{ part: 'mech.governor', kind: 'stuck', value: 999 }], found: 'The compressor never unloads, so the supply tank climbs until its safety valve blows off at about 150 psi and reseats near 140. The governor check finds no cut-out at all.' },
   { id: 'governorLow', label: 'Governor cut-out set too low', complaint: 'Air pressure never seems to get very high.',
     faults: [{ part: 'mech.governor', kind: 'stuck', value: 100 }], found: 'The governor check shows cut-out at about 100 psi and cut-in at about 80 psi.' },
   { id: 'purgeStuck', label: 'Air dryer purge valve stuck open', complaint: 'Constant air blowing under the cab while the engine runs; air builds very slowly or not at all.',

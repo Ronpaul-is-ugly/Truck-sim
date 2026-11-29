@@ -195,6 +195,13 @@ export class SimEngine {
         if (!a.applied && !canReleasePark(s)) return { ok: true, text: 'The park knob won\'t stay in: there isn\'t enough air to hold the spring brakes off (it needs about 65 psi).' };
         s.driver.parkBrake = a.applied;
         if (!a.applied) s.air.parkPopped = false;
+        // pulling the yellow park knob also exhausts the red trailer supply knob (they are interlocked)
+        if (a.applied) s.driver.trailerSupply = false;
+        return { ok: true };
+      case 'setTrailerSupply':
+        if (a.charged && !canReleasePark(s)) return { ok: true, text: 'The trailer supply knob won\'t stay in: there isn\'t enough air (it needs about 65 psi).' };
+        s.driver.trailerSupply = a.charged;
+        if (a.charged) s.air.trailerPopped = false;
         return { ok: true };
       case 'airCheck':
         return { ok: true, text: airInspect(s, this.faults, a.check) };

@@ -15,6 +15,7 @@ export type Action =
   | { type: 'brake' }
   | { type: 'setBrakePedal'; pct: number }
   | { type: 'setParkBrake'; applied: boolean }
+  | { type: 'setTrailerSupply'; charged: boolean }
   | { type: 'airCheck'; check: AirCheck }
   | { type: 'engineCheck'; check: EngineCheck }
   | { type: 'setLocks'; iad?: boolean; wheel?: boolean }
