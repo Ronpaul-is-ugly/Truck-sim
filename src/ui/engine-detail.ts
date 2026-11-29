@@ -241,6 +241,22 @@ export const DETAIL: Record<string, { title: string; paras: string[] }> = {
       'A worn compressor passes engine oil into the air system, which shows up as oil in the tanks and the air dryer cartridge, and builds air slowly. Check build-up time (the FMCSA rule of thumb is 85 to 100 psi in about 45 seconds at fast idle), discharge line carbon, and unloader operation. The Air brakes page shows the whole air system the compressor feeds.',
     ],
   },
+  exhaustOutlet: {
+    title: 'Exhaust outlet and aftertreatment connection',
+    paras: [
+      'On a Tier 4 Final / EPA 2010-and-later engine the exhaust does not go straight to the stack. From the turbine outlet it runs through a short elbow and a flexible section to the aftertreatment system on the truck: a diesel oxidation catalyst (DOC), then the diesel particulate filter (DPF), then the selective catalytic reduction (SCR) catalyst where diesel exhaust fluid (DEF, urea) is sprayed in to turn NOx into nitrogen and water. The engine and the aftertreatment work as one system, controlled by the ECM.',
+      'Several of the parts that make that work live on this pipe. The engine-out NOx sensor measures how much NOx is leaving the engine, so the ECM can dose the right amount of DEF and judge how well the SCR is working (a second NOx sensor sits after the SCR). Exhaust temperature sensors watch the gas going into the DOC and DPF. Many engines also carry an aftertreatment hydrocarbon doser, often called the 7th injector: during an active regeneration it sprays a small amount of fuel into the exhaust, which burns in the DOC and raises the DPF temperature to around 600 °C so the trapped soot burns off.',
+      'Leaks here matter more than on an old engine. A leaking V-band clamp or flange lets fresh air into the exhaust, which throws off the NOx and oxygen readings, and it leaves black soot tracks on the parts around it. A coked-up doser nozzle or a doser with a failed shutoff causes failed regens, DPF plugging and fault codes for low DOC outlet temperature. When this pipe comes off, the sensors are unplugged first and their wiring is kept away from hot surfaces on reassembly; new V-band clamps and gaskets go back on.',
+    ],
+  },
+  fuelFilter: {
+    title: 'Fuel filter module',
+    paras: [
+      'A common-rail system builds 2,000 to 2,500 bar (30,000 to 36,000 psi) with clearances measured in microns. A few grains of dirt or a slug of water can score the high-pressure pump and ruin injectors, so fuel filtration on a modern diesel is critical, not optional.',
+      'Fuel is drawn from the tank through the primary filter, which also works as a water separator: water is heavier than diesel and drops out into a clear bowl at the bottom. A water-in-fuel (WIF) sensor in the bowl warns the driver when it needs draining. The fuel then goes through the secondary filter, the finer of the two (around 4 micron or better), and on to the high-pressure pump. Many modules also have a fuel heater for cold weather and a hand primer pump.',
+      'Filters are changed on a schedule, or sooner if the ECM logs low fuel pressure or high restriction. After a change the system is primed with the hand pump (or an electric lift pump) so the engine does not have to crank until fuel arrives, which is hard on the starter and the high-pressure pump. Always fill new filters from the clean side only, or not at all, and check for air leaks at the seals: air drawn in on the suction side causes hard starting and rough running.',
+    ],
+  },
   egr: {
     title: 'EGR system (exhaust gas recirculation)',
     paras: [
@@ -306,7 +322,7 @@ export const ALIAS: Record<string, string> = {
   rocker: 'rockers', injector: 'injectors', commonRail: 'fuel', waterJacket: 'cooling', liner: 'liners', piston: 'pistons',
   // teardown sub-parts that deserve the full write-up
   pRing1: 'rings', pRing2: 'rings', pRing3: 'rings', pRod: 'rod', pCap: 'rod', pShells: 'mainBearings', vIntake: 'valves',
-  vExhaust: 'valves', fRail: 'fuel', eCooler: 'egr', eValve: 'egr', ecmBox: 'ecm', pBolts: 'rod', pClips: 'pistons', pPin: 'pistons', acpCase: 'airComp', stMotor: 'starter', aBody: 'alternator', bBelt: 'belt', injBody: 'injectors', omFilters: 'oilModule', wpStat: 'waterPump',
+  vExhaust: 'valves', fRail: 'fuel', eCooler: 'egr', eValve: 'egr', xoSensors: 'exhaustOutlet', xoDoser: 'exhaustOutlet', ffPrimary: 'fuelFilter', ffSecondary: 'fuelFilter', ecmBox: 'ecm', pBolts: 'rod', pClips: 'pistons', pPin: 'pistons', acpCase: 'airComp', stMotor: 'starter', aBody: 'alternator', bBelt: 'belt', injBody: 'injectors', omFilters: 'oilModule', wpStat: 'waterPump',
 };
 export function detailFor(id: string | null | undefined) {
   if (!id) return null;
