@@ -181,7 +181,7 @@ export function mountTeardown(root: HTMLElement) {
           const gl = new GLTFLoader();
           gl.setMeshoptDecoder(MeshoptDecoder);
           gl.parse(buf, '', (g) => {
-            adoptModel(g.scene, comps); (window as any).__td = comps;
+            adoptModel(g.scene, comps);
             layoutBench();
             ready = true;
             loadMsg.remove();
@@ -740,7 +740,6 @@ export function mountTeardown(root: HTMLElement) {
     controls.screenSpacePanning = true;
     camera.position.set(1.55, 1.05, 1.75);
     controls.target.set(0, 0.15, 0);
-    (window as any).__tdcam = { camera, controls, enterInspect, stripAll };
     const resize = () => {
       const w = box3d.clientWidth || 600, h = box3d.clientHeight || 420;
       r.setSize(w, h);
