@@ -492,12 +492,14 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
     if (!ms.length) return;
     const ub = new THREE.Box3();
     u.meshes.forEach((m) => ub.expandByObject(m.m));
-    const near = ms.reduce((a, b) => (b.m.getWorldPosition(new THREE.Vector3()).distanceTo(lastLook) < a.m.getWorldPosition(new THREE.Vector3()).distanceTo(lastLook) ? b : a));
+    // gltfpack moves mesh origins, so place pieces by their bounding-box centres
+    const ctr = (m: Saved) => new THREE.Box3().setFromObject(m.m).getCenter(new THREE.Vector3());
+    const pts = ms.map((m) => ({ m, p: ctr(m) }));
+    const near = pts.reduce((a, b) => (b.p.distanceTo(lastLook) < a.p.distanceTo(lastLook) ? b : a));
     const sb = new THREE.Box3();
     // the joint nearest to where we already look: its pieces of this step, where they end up
-    ms.forEach((m) => {
-      const p = m.m.getWorldPosition(new THREE.Vector3());
-      if (p.distanceTo(near.m.getWorldPosition(new THREE.Vector3())) < 0.15) sb.expandByPoint(p.clone().addScaledVector(m.ex!, EX_DIST)).expandByPoint(p);
+    pts.forEach(({ m, p }) => {
+      if (p.distanceTo(near.p) < 0.15) sb.expandByPoint(p).expandByPoint(p.clone().addScaledVector(m.ex!, -EX_DIST));
     });
     if (sb.isEmpty() || sb.getSize(new THREE.Vector3()).length() > ub.getSize(new THREE.Vector3()).length() * 0.4) return;
     const c = sb.getCenter(new THREE.Vector3());
