@@ -389,6 +389,7 @@ export const ELECTRICAL: Lesson[] = [
       },
       {
         h: 'J1939 physical layer',
+        fig: 'can-backbone',
         p: [
           'J1939 uses CAN on a twisted pair: CAN-H (often yellow) and CAN-L (often green), sometimes with a shield. The backbone has a 120 Ω terminating resistor at each end; modules connect via short stubs. Speed is 250 kbit/s on most trucks, with 500 kbit/s (J1939-14) on newer vehicles; all modules on one network must use the same speed.',
           'Tests with the key off and batteries disconnected (or as the maker directs): resistance between CAN-H and CAN-L at the diagnostic connector should be about 60 Ω (two 120 Ω in parallel). About 120 Ω means one terminator or one side of the backbone is open; near 0 Ω means CAN-H and CAN-L are shorted together; a very low resistance to ground on either wire is a short to ground. Key on, idle bus: both wires sit near 2.5 V; while communicating CAN-H rises toward 3.5 V and CAN-L falls toward 1.5 V, so a DMM averages about 2.6–3.0 V on CAN-H and 2.0–2.4 V on CAN-L.',

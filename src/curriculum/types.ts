@@ -26,6 +26,8 @@ export interface Source {
 export interface Section {
   h: string;
   p: string[];
+  /** Optional diagram id from figures.ts, drawn after the paragraphs. */
+  fig?: string;
   /** Optional bullet list shown after the paragraphs. */
   list?: string[];
 }

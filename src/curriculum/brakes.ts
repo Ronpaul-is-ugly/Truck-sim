@@ -34,6 +34,7 @@ export const BRAKES: Lesson[] = [
       },
       {
         h: 'Reservoirs and check valves',
+        fig: 'air-dual',
         p: [
           'Air goes from the dryer to the supply (wet) tank, then through one-way check valves to the primary reservoir (usually feeding the rear axle service brakes) and the secondary reservoir (usually feeding the front axle). Because of the check valves, a leak in one circuit cannot drain the other. A pressure protection valve keeps accessories (seats, suspension, horns) from drawing the brake tanks below a set pressure.',
           'Reservoirs are drained daily on trucks without automatic drain valves; drain them completely by opening the valve until air stops and no more water comes out. Dash gauges show primary and secondary pressure. A low-pressure warning (light and buzzer) must come on before supply pressure falls below 60 psi (or half of governor cut-out on older vehicles).',

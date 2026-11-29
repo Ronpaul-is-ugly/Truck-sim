@@ -26,6 +26,7 @@ export const HVAC: Lesson[] = [
       },
       {
         h: 'Components',
+        fig: 'ac-cycle',
         p: [
           'The compressor (belt-driven, with an electromagnetic clutch) draws low-pressure vapor from the evaporator and discharges high-pressure, hot vapor. The condenser, in front of the radiator, cools it until it condenses to a high-pressure liquid. In a TXV system the liquid goes through a receiver-drier, which stores refrigerant and holds desiccant to absorb moisture, then to the thermal expansion valve, which meters liquid into the evaporator based on evaporator outlet temperature (superheat). In an orifice tube system, a fixed orifice tube meters the liquid and an accumulator at the evaporator outlet stores refrigerant, holds the desiccant and keeps liquid from reaching the compressor.',
           'In the evaporator, the low-pressure liquid boils, cooling the air that the blower pushes across the fins, and condensing moisture from it (which drains out under the cab). Sleeper trucks often have a second evaporator for the bunk.',
