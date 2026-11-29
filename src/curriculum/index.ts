@@ -19,14 +19,14 @@ export * from './types';
 export { SOURCES, sourceById } from './sources';
 
 export const AREAS: Area[] = [
-  { id: 'foundations', title: 'Shop foundations', ase: 'All areas', blurb: 'Safety, tools and measurement, fasteners and the diagnostic process.', color: '#f4f3ef' },
-  { id: 'engine', title: 'Diesel engines', ase: 'ASE Diesel Engines (Entry-Level) · T2', blurb: 'Construction, lubrication, cooling, air, fuel, emissions and engine electronics.', color: '#6fd3ff' },
-  { id: 'electrical', title: 'Electrical / electronic systems', ase: 'ASE Electrical/Electronic Systems · T6', blurb: 'Circuits, batteries, starting, charging, lighting, instruments, networks.', color: '#f5a623' },
+  { id: 'foundations', title: 'Shop foundations', ase: 'All areas', blurb: 'Safety, tools and measurement, fasteners and the diagnostic process.', color: '#f2f2f2' },
+  { id: 'engine', title: 'Diesel engines', ase: 'ASE Diesel Engines (Entry-Level) · T2', blurb: 'Construction, lubrication, cooling, air, fuel, emissions and engine electronics.', color: '#4ea4ff' },
+  { id: 'electrical', title: 'Electrical / electronic systems', ase: 'ASE Electrical/Electronic Systems · T6', blurb: 'Circuits, batteries, starting, charging, lighting, instruments, networks.', color: '#ffb020' },
   { id: 'brakes', title: 'Brakes', ase: 'ASE Brakes · T4', blurb: 'Air brakes, hydraulic brakes, ABS/ATC/ESC and wheel bearings.', color: '#ff3b30' },
-  { id: 'drivetrain', title: 'Powertrain', ase: 'ASE Drive Train · T3', blurb: 'Clutches, manual and automated transmissions, driveshafts and drive axles.', color: '#69db7c' },
-  { id: 'suspension', title: 'Suspension and steering', ase: 'ASE Suspension and Steering · T5', blurb: 'Steering gears and linkage, springs, air suspension, alignment, wheels, tires, frames and fifth wheels.', color: '#b197fc' },
-  { id: 'hvac', title: 'Heating, ventilation and A/C', ase: 'ASE HVAC · T7', blurb: 'Refrigeration cycle, A/C service, heating and cab climate controls.', color: '#63e6be' },
-  { id: 'pmi', title: 'Preventive maintenance and inspection', ase: 'ASE Inspection, Maintenance & Minor Repair · T8', blurb: 'PM schedules, annual inspection, out-of-service criteria and DVIRs.', color: '#ffd43b' },
+  { id: 'drivetrain', title: 'Powertrain', ase: 'ASE Drive Train · T3', blurb: 'Clutches, manual and automated transmissions, driveshafts and drive axles.', color: '#3fd47f' },
+  { id: 'suspension', title: 'Suspension and steering', ase: 'ASE Suspension and Steering · T5', blurb: 'Steering gears and linkage, springs, air suspension, alignment, wheels, tires, frames and fifth wheels.', color: '#d4c6ff' },
+  { id: 'hvac', title: 'Heating, ventilation and A/C', ase: 'ASE HVAC · T7', blurb: 'Refrigeration cycle, A/C service, heating and cab climate controls.', color: '#3fd47f' },
+  { id: 'pmi', title: 'Preventive maintenance and inspection', ase: 'ASE Inspection, Maintenance & Minor Repair · T8', blurb: 'PM schedules, annual inspection, out-of-service criteria and DVIRs.', color: '#ffb020' },
 ];
 
 export const LESSONS: Lesson[] = [...FOUNDATIONS, ...FOUNDATIONS_B, ...ENGINE_A, ...ENGINE_B, ...ENGINE_C, ...ELECTRICAL, ...ELECTRICAL_B, ...BRAKES, ...BRAKES_B, ...BRAKES_C, ...DRIVETRAIN, ...POWERTRAIN, ...SUSPENSION, ...SUSPENSION_B, ...HVAC, ...HVAC_B, ...PMI];

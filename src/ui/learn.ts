@@ -29,7 +29,7 @@ const root = document.getElementById('sec-learn')!;
 const totalWords = LESSONS.reduce((n, l) => n + lessonWords(l), 0);
 const totalQs = LESSONS.reduce((n, l) => n + l.quiz.length, 0);
 
-root.innerHTML = `<section class="panel" style="--c:#f4f3ef">
+root.innerHTML = `<section class="panel" style="--c:#f2f2f2">
   <div class="lnTop">
     <div class="lnStats"><span><b>${LESSONS.length}</b>lessons</span><span><b>${totalWords.toLocaleString()}</b>words</span><span><b>${totalQs}</b>quiz questions</span><span><b id="lnDone">0</b>passed</span></div>
     <input class="lnSearch" id="lnSearch" type="search" placeholder="Search the course: e.g. liner protrusion, FMI 4, DEF" aria-label="Search the course">

@@ -12,7 +12,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;700;900&family=Inter+Tight:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./home.css">
 </head>
 <body>
@@ -20,7 +20,6 @@
 <header class="bar">
   <div class="wrap bar-in">
     <a class="brand" href="/">
-      <span class="blocks"><i style="background:#ff3b30"></i><i style="background:#f5a623"></i><i style="background:#3b8fd9"></i><i style="background:#f4f3ef"></i><i style="background:#69db7c"></i></span>
       <span class="name">Tek Simulator</span>
     </a>
     <nav class="links">
@@ -37,7 +36,7 @@
 <section class="hero">
   <div class="wrap hero-in">
     <div class="hero-copy">
-      <p class="eyebrow">Diesel &amp; heavy truck technician training</p>
+      <p class="eyebrow"><span class="tek-dot"></span>Diesel &amp; heavy truck technician training</p>
       <h1>Learn to diagnose a heavy truck before you touch one.</h1>
       <p class="lede">A virtual truck that runs in your browser. Inject a fault, watch it ripple through the CAN network, the dash and the air system, then track it down with a scan tool and a multimeter the way you would in the shop.</p>
       <div class="cta">
@@ -46,8 +45,8 @@
       </div>
       <p class="fine">Works on Chromebooks, laptops and tablets. Nothing to install.</p>
     </div>
-    <figure class="shot hero-shot">
-      <img src="./img/network.jpg" width="1284" height="516" alt="The simulator's J1939 network diagram with the engine ECM, aftertreatment, transmission, ABS and instrument cluster on one CAN backbone, next to a live instrument cluster.">
+    <figure class="shot hero-shot" data-label="Live · J1939 network">
+      <img src="./img/network.jpg" width="1284" height="550" alt="The simulator's J1939 network diagram with the engine ECM, aftertreatment, transmission, ABS and instrument cluster on one CAN backbone, next to a live instrument cluster.">
     </figure>
   </div>
 </section>
@@ -63,39 +62,41 @@
 
 <section id="systems" class="sec">
   <div class="wrap">
-    <h2 class="h"><i style="background:#69db7c"></i>What it teaches</h2>
+    <span class="num">01 · Systems</span>
+    <h2 class="h">What it teaches</h2>
     <p class="sec-lede">Each simulator is a system on the same virtual truck, so a fault in one shows up in the others.</p>
     <div class="grid sys">
-      <article class="card" style="--c:#3b8fd9">
+      <article class="card">
         <span class="tag live">Available now</span>
         <h3>J1939 network &amp; fault codes</h3>
         <p>How CAN works, what each wire should read, opens and shorts, termination, and how modules report faults. Inject a fault on any sensor or wire, then read it in DM1 and track it down.</p>
         <a class="cardlink" href="/simulator.html#bus">Open the CAN network page →</a>
       </article>
-      <article class="card" style="--c:#69db7c">
+      <article class="card">
         <span class="tag live">Available now</span>
         <h3>Air brakes</h3>
         <p>Compressor, governor, dryer, tanks, dual-circuit foot valve, relay valve and spring brakes, all modeled. Run the full air brake check and find 14 mystery faults from leaks to brakes out of adjustment.</p>
         <a class="cardlink" href="/simulator.html#air">Open the Air brakes page →</a>
       </article>
-      <article class="card" style="--c:#f5a623">
+      <article class="card">
         <span class="tag live">Available now</span>
         <h3>Electrical diagnosis</h3>
         <p>Use a virtual multimeter on sensor circuits, 5 V references, the battery and the CAN pair. Learn what a good reading looks like before you go looking for a bad one.</p>
         <a class="cardlink" href="/simulator.html#meter">Open the Multimeter page →</a>
       </article>
-      <article class="card" style="--c:#ff3b30">
+      <article class="card">
         <span class="tag live">Available now</span>
         <h3>Engine fundamentals</h3>
         <p>How a diesel is built and why it runs: an animated four-stroke cycle with live cylinder pressure, a parts explorer for 21 components, specs and measurements, then compression, leak-down, blow-by and valve lash checks on 13 mystery faults.</p>
         <a class="cardlink" href="/simulator.html#engine">Open the Engine page →</a>
       </article>
-      <article class="card" style="--c:#f4f3ef">
-        <span class="tag soon">Coming next</span>
+      <article class="card">
+        <span class="tag live">Available now</span>
         <h3>Powertrain</h3>
-        <p>Clutch, manual and automated transmissions, driveline, differentials and axles.</p>
+        <p>Clutch, 10-speed range transmission, driveshafts, differentials and axles on a 3D truck. Follow power flow gear by gear and diagnose clutch slip and range shift faults.</p>
+        <a class="cardlink" href="/simulator.html#drive">Open the Powertrain page →</a>
       </article>
-      <article class="card" style="--c:#6fd3ff">
+      <article class="card">
         <span class="tag soon">Coming next</span>
         <h3>Suspension &amp; steering</h3>
         <p>Leaf spring and air ride, leveling valves, steering and alignment basics.</p>
@@ -106,7 +107,8 @@
 
 <section id="how" class="sec alt">
   <div class="wrap">
-    <h2 class="h"><i style="background:#f5a623"></i>How it works</h2>
+    <span class="num">02 · Method</span>
+    <h2 class="h">How it works</h2>
     <div class="how">
       <ol class="steps">
         <li><b>Run the truck.</b> Key on, start the engine, set a road speed and load. Gauges, lamps and network traffic all respond.</li>
@@ -114,8 +116,8 @@
         <li><b>Diagnose it.</b> Read codes and live data on the scan tool, probe circuits with the multimeter, run the air brake check with a stopwatch.</li>
         <li><b>Learn from the path.</b> Every action is logged and replayable, so a student can see what they tested, in what order, and what a faster path would have been.</li>
       </ol>
-      <figure class="shot">
-        <img src="./img/air-brakes.jpg" width="1284" height="716" loading="lazy" alt="The air brake simulator: engine-driven compressor, governor, dryer, supply, primary and secondary tanks, foot valve, relay valve and brake chambers, with a dash air gauge reading 118 psi.">
+      <figure class="shot" data-label="Air brakes · 118 psi">
+        <img src="./img/air-brakes.jpg" width="1250" height="617" loading="lazy" alt="The air brake simulator: engine-driven compressor, governor, dryer, supply, primary and secondary tanks, foot valve, relay valve and brake chambers, with a dash air gauge reading 118 psi.">
       </figure>
     </div>
   </div>
@@ -124,7 +126,8 @@
 <section id="schools" class="sec">
   <div class="wrap two">
     <div>
-      <h2 class="h"><i style="background:#3b8fd9"></i>For schools</h2>
+      <span class="num">03 · Schools</span>
+    <h2 class="h">For schools</h2>
       <p>Hands-on diagnosis without a trainer stand for every student. Students can practice at home on a Chromebook, and every truck behaves the same, so a class can work the same fault at the same time.</p>
       <ul class="ticks">
         <li>Instructor fault injection and assigned scenarios</li>
@@ -134,7 +137,8 @@
       </ul>
     </div>
     <div>
-      <h2 class="h"><i style="background:#69db7c"></i>For individuals</h2>
+      <span class="num">04 · Individuals</span>
+    <h2 class="h">For individuals</h2>
       <p>Career changers, apprentices and working techs who want to get faster at electrical and network diagnosis. Start free, practice as long as you like, and pick up the systems you don't see every day.</p>
       <ul class="ticks">
         <li>Free to try, no account needed</li>
@@ -147,7 +151,8 @@
 
 <section id="pricing" class="sec alt">
   <div class="wrap">
-    <h2 class="h"><i style="background:#ff3b30"></i>Pricing</h2>
+    <span class="num">05 · Pricing</span>
+    <h2 class="h">Pricing</h2>
     <div class="grid price">
       <article class="card plan">
         <h3>Free</h3>
@@ -162,7 +167,7 @@
       </article>
       <article class="card plan">
         <h3>Individual</h3>
-        <p class="amt">Coming soon</p>
+        <p class="amt word">Coming soon</p>
         <ul class="ticks">
           <li>Every simulator as it is released</li>
           <li>Guided lessons and quizzes</li>
@@ -172,7 +177,7 @@
       </article>
       <article class="card plan feat">
         <h3>Schools</h3>
-        <p class="amt">Seat licenses</p>
+        <p class="amt word">Seat licenses</p>
         <ul class="ticks">
           <li>Everything in Individual</li>
           <li>Instructor controls and class dashboard</li>
@@ -187,7 +192,8 @@
 
 <section class="sec">
   <div class="wrap">
-    <h2 class="h"><i style="background:#f4f3ef"></i>Questions</h2>
+    <span class="num">06 · FAQ</span>
+    <h2 class="h">Questions</h2>
     <div class="faq">
       <details><summary>Do I need to install anything?</summary><p>No. It runs in any modern browser, including school Chromebooks. A phone works too, though a tablet or laptop gives you room for the diagrams.</p></details>
       <details><summary>Is it a specific make of truck?</summary><p>It is a generic heavy truck with a common engine, J1939 network and dual-circuit air brakes. Codes and specs follow the J1939 standard and typical heavy truck values rather than one brand's software.</p></details>
@@ -201,7 +207,6 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <span class="blocks"><i style="background:#ff3b30"></i><i style="background:#f5a623"></i><i style="background:#3b8fd9"></i><i style="background:#f4f3ef"></i><i style="background:#69db7c"></i></span>
     <span>Tek Simulator · heavy truck diagnostic simulators</span>
     <a href="mailto:emmettseely@gmail.com">emmettseely@gmail.com</a>
     <a href="/simulator.html">Open the simulator</a>

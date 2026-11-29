@@ -1,22 +1,22 @@
 /* Drivetrain page */
 .dtGrid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
 @media (max-width:900px){.dtGrid{grid-template-columns:1fr}}
-#dtSvg{width:100%;height:auto;background:#0c0d0e;border:1px solid var(--line)}
+#dtSvg{width:100%;height:auto;background:#0a0a0a;border:1px solid var(--line)}
 #dtSvg .dtPart{cursor:pointer}
 #dtSvg .dtPart:hover>*{filter:brightness(1.35)}
-#dtSvg .dtPart.sel rect,#dtSvg .dtPart.sel circle{stroke:#e8743b}
+#dtSvg .dtPart.sel rect,#dtSvg .dtPart.sel circle{stroke:#ff3b30}
 .dtSide .lab{margin-bottom:4px}
 .dtLamps{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:12px}
 .dtDrive{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .dtDrive button{padding:7px 6px;font-size:12.5px}
 #dtSpec{width:100%;height:auto;margin-top:10px;border:1px solid var(--line)}
-.dtGearTab tr.on td{background:#1d1704;color:#fff}
+.dtGearTab tr.on td{background:#171717;color:#ffffff}
 .dtFlowTab td.mono{font-family:'IBM Plex Mono',monospace;font-size:12.5px;white-space:nowrap}
-.dtFlowTab .bad,#dtMystery .bad{color:#ff6b6b}
-#dtMystery .ok{color:#69db7c}
+.dtFlowTab .bad,#dtMystery .bad{color:#ff3b30}
+#dtMystery .ok{color:#3fd47f}
 .dtLog{font-size:13px;max-height:260px;overflow:auto}
 .dtLog>div{padding:4px 0;border-bottom:1px solid var(--line)}
-#dtPartList button.on{background:#f4f3ef;color:#000}
+#dtPartList button.on{background:#f2f2f2;color:#000000}
 #dtFlow,#dtGears{overflow-x:auto;max-width:100%}
 @media (max-width:600px){.dtFlowTab td.mono{white-space:normal}.sct.dtGearTab td,.sct.dtGearTab th{padding:5px 4px}}
 .dt3box.nolabels .h3lab{display:none}

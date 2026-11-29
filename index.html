@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:,">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <title>J1939 Network &amp; Fault Code Simulator</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@500;700;900&family=Inter+Tight:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
 <body>
 <div class="wrap">
   <header class="top">
     <div>
-      <div class="blocks"><i style="background:#ff3b30"></i><i style="background:#f5a623"></i><i style="background:#3b8fd9"></i><i style="background:#f4f3ef"></i><i style="background:#69db7c"></i></div>
+      <div class="blocks"><i style="background:#ff3b30"></i><i style="background:#ffb020"></i><i style="background:#4ea4ff"></i><i style="background:#f2f2f2"></i><i style="background:#3fd47f"></i></div>
       <h1 id="pageTitle">Tek Simulator</h1>
       <p class="sub" id="pageSub">One virtual truck · engine · air brakes · electrical · J1939 network</p>
     </div>
@@ -29,7 +29,7 @@
     <button data-tab="scan" data-page="tools"><b>Diagnostic tools</b><span>Scan tool, faults &amp; codes</span></button>
   </nav>
 
-  <section class="panel" id="ctrlCard" style="--c:#f5a623">
+  <section class="panel" id="ctrlCard" style="--c:#ffb020">
     <h2>Vehicle control</h2>
     <div class="ctrlGrid">
       <div><div class="lab">Key switch</div><span class="seg" id="keySeg"><button data-k="off">Off</button><button data-k="on">On</button><button data-k="run">Run</button></span></div>
@@ -42,7 +42,7 @@
     <div class="status" id="truckState"></div>
   </section>
 
-  <section class="panel" id="canCard" data-pages="can" style="--c:#69db7c">
+  <section class="panel" id="canCard" data-pages="can" style="--c:#3fd47f">
     <h2 class="togH" onclick="togglePanel(this,event)"><span class="caret">▾</span> Understanding CAN</h2>
     <div class="canNav" id="canNav">
       <button data-pg="how" class="on">How CAN works</button>
@@ -65,19 +65,19 @@
       </ul>
       </div><div>
       <h3>What the voltages do</h3>
-      <svg viewBox="0 0 460 200" style="width:100%;max-width:460px;background:#111213;border:1px solid #2c2d2f">
-        <g font-family="IBM Plex Mono,monospace" font-size="11" fill="#a9a7a0">
+      <svg viewBox="0 0 460 200" style="width:100%;max-width:460px;background:#111111;border:1px solid #2a2a2a">
+        <g font-family="IBM Plex Mono,monospace" font-size="11" fill="#b3b3b3">
           <text x="8" y="44">3.5 V</text><text x="8" y="94">2.5 V</text><text x="8" y="144">1.5 V</text>
         </g>
-        <g stroke="#2c2d2f"><line x1="50" y1="40" x2="450" y2="40"/><line x1="50" y1="90" x2="450" y2="90"/><line x1="50" y1="140" x2="450" y2="140"/></g>
-        <path d="M50 88 H130 V40 H230 V88 H290 V40 H350 V88 H450" fill="none" stroke="#e0b000" stroke-width="3"/>
-        <path d="M50 92 H130 V140 H230 V92 H290 V140 H350 V92 H450" fill="none" stroke="#2f9e44" stroke-width="3"/>
-        <g font-family="Inter Tight, sans-serif" font-size="12" fill="#d9d9de" text-anchor="middle">
+        <g stroke="#2a2a2a"><line x1="50" y1="40" x2="450" y2="40"/><line x1="50" y1="90" x2="450" y2="90"/><line x1="50" y1="140" x2="450" y2="140"/></g>
+        <path d="M50 88 H130 V40 H230 V88 H290 V40 H350 V88 H450" fill="none" stroke="#ffb020" stroke-width="3"/>
+        <path d="M50 92 H130 V140 H230 V92 H290 V140 H350 V92 H450" fill="none" stroke="#3fd47f" stroke-width="3"/>
+        <g font-family="Inter Tight, sans-serif" font-size="12" fill="#e6e6e6" text-anchor="middle">
           <text x="90" y="118">recessive (1)</text><text x="180" y="170">dominant (0)</text><text x="260" y="118">recessive</text><text x="320" y="170">dominant</text>
         </g>
-        <text x="440" y="34" text-anchor="end" font-size="11" fill="#e0b000" font-family="Inter Tight, sans-serif">CAN-H</text>
-        <text x="440" y="158" text-anchor="end" font-size="11" fill="#2f9e44" font-family="Inter Tight, sans-serif">CAN-L</text>
-        <text x="230" y="194" text-anchor="middle" font-size="11" fill="#a9a7a0" font-family="Inter Tight, sans-serif">Idle: both ≈ 2.5 V. Dominant: about 2 V apart. A module reads the difference.</text>
+        <text x="440" y="34" text-anchor="end" font-size="11" fill="#ffb020" font-family="Inter Tight, sans-serif">CAN-H</text>
+        <text x="440" y="158" text-anchor="end" font-size="11" fill="#3fd47f" font-family="Inter Tight, sans-serif">CAN-L</text>
+        <text x="230" y="194" text-anchor="middle" font-size="11" fill="#b3b3b3" font-family="Inter Tight, sans-serif">Idle: both ≈ 2.5 V. Dominant: about 2 V apart. A module reads the difference.</text>
       </svg>
       <ul>
         <li><b>Recessive (logic 1, bus idle):</b> CAN-H and CAN-L both sit near 2.5 V. Difference about 0 V.</li>
@@ -191,7 +191,7 @@
 
 
   <div class="row top2" id="netRow" data-pages="can">
-    <section class="panel" id="netCard" style="--c:#3b8fd9">
+    <section class="panel" id="netCard" style="--c:#4ea4ff">
       <h2 class="togH" onclick="togglePanel(this,event)"><span class="caret">▾</span> J1939 network <span class="sp"></span><span class="mini">bus load <span class="load"><i id="loadBar"></i></span> <b id="loadTxt">0%</b></span></h2>
       <svg id="net" viewBox="0 0 1000 492" role="img" aria-label="J1939 network diagram"></svg>
       <p class="note" style="margin:6px 0 0">Click any sensor or actuator to inject a fault. Dots on the backbone are frames.</p>
@@ -214,7 +214,7 @@
 
   <div class="tabsec" id="sec-faults">
     <div class="row r2">
-      <section class="panel" style="--c:#f5a623"><h2 class="togH" onclick="togglePanel(this,event)"><span class="caret">▾</span> Inject a fault</h2><div class="tabs" id="tabs"></div><div id="faultPanel"></div></section>
+      <section class="panel" style="--c:#ffb020"><h2 class="togH" onclick="togglePanel(this,event)"><span class="caret">▾</span> Inject a fault</h2><div class="tabs" id="tabs"></div><div id="faultPanel"></div></section>
       <section class="panel explain" id="explain" style="--c:#ff3b30"><h2 class="togH" onclick="togglePanel(this,event)"><span class="caret">▾</span> Fault code explained</h2><div id="explainBody"><p class="muted">Inject a fault, then click its code (in the fault list, the scan tool or the cluster) to see what it means, how it is encoded in DM1, and how to diagnose it.</p></div></section>
     </div>
   </div>
@@ -227,7 +227,7 @@
   <div class="tabsec" id="sec-drive"></div>
 
   <div class="tabsec" id="sec-scan">
-    <section class="panel" id="scanCard" style="--c:#6fd3ff">
+    <section class="panel" id="scanCard" style="--c:#4ea4ff">
       <h2>Scan tool · generic J1939 software through a data-link adapter on the 9-pin</h2>
       <div class="scan">
         <div class="scanTop"><span>SHOP SCAN TOOL · SA 249</span><span id="scanStatus"></span></div>
@@ -239,7 +239,7 @@
   </div>
 
   <div class="tabsec" id="sec-meter">
-    <section class="panel" id="dmmCard" style="--c:#f5a623">
+    <section class="panel" id="dmmCard" style="--c:#ffb020">
       <h2>Multimeter</h2>
       <div class="lvlBar"><span class="lab" style="margin:0">Difficulty</span><div class="seg" id="lvlBar"><button data-lvl="1" class="on">1 · Bench</button><button data-lvl="2">2 · Blind schematic</button><button data-lvl="3">3 · Engine harness 3D</button><button data-lvl="4">4 · Whole truck 3D</button><button data-lvl="5">5 · Compound faults</button></div></div>
       <p id="lvlDesc"></p>
@@ -271,7 +271,7 @@
           <div><div id="h3d"><div class="h3hint">Drag to rotate · Shift+drag to pan · Shift+click to move to a spot · scroll to zoom · click a connector, pin or harness section</div></div>
           <div class="meterBody hMeter">
             <div class="hmCol"><div class="lab">Tool</div><div class="seg" id="hTool" style="margin-bottom:8px"></div><div class="lab">Key switch</div><div class="seg" id="hKey"></div></div>
-            <div class="hmCol"><div class="lcd" style="margin-bottom:8px"><span id="hLcdMode">V ⎓</span><span id="hLcd" style="font:400 34px 'IBM Plex Mono',monospace;color:#b8ffcf">- - - -</span></div><div class="fnRow" id="hFn" style="margin-bottom:0"></div></div>
+            <div class="hmCol"><div class="lcd" style="margin-bottom:8px"><span id="hLcdMode">V ⎓</span><span id="hLcd" style="font:400 34px 'IBM Plex Mono',monospace;color:#9ff0bf">- - - -</span></div><div class="fnRow" id="hFn" style="margin-bottom:0"></div></div>
             <div class="hmCol"><div class="leadRow" id="hLeads"></div><div class="leadAct"><button id="hSwapB">Swap leads</button><button id="hClearB">Clear leads</button></div><div id="hSpin" style="margin-top:6px"></div><div id="hWarn" class="small" style="margin-top:4px"></div></div>
           </div>
 <div id="hSection"></div></div>
@@ -285,12 +285,12 @@
   </div>
 
   <div class="tabsec" id="sec-bus">
-    <section class="panel" style="--c:#3b8fd9">
+    <section class="panel" style="--c:#4ea4ff">
       <h2>Bus monitor · one row per CAN ID</h2>
       <p class="note" style="margin-top:-4px">Click a row to decode it. Grey rows have stopped updating. Multi-packet DM1/DM2 messages travel as TP.CM (BAM) + TP.DT frames.</p>
       <div class="monwrap"><table class="mon" id="mon"><thead><tr><th>ID</th><th>Src</th><th>PGN</th><th>Name</th><th>DLC</th><th>Data</th><th>Rate</th><th>Count</th></tr></thead><tbody></tbody></table></div>
     </section>
-    <section class="panel" style="--c:#6fd3ff">
+    <section class="panel" style="--c:#4ea4ff">
       <h2>Frame decoder</h2>
       <div id="decoder"><p class="muted">Click a row in the bus monitor.</p></div>
       <div class="scope"><svg id="scope" viewBox="0 0 1000 160"></svg></div>
@@ -307,12 +307,12 @@
   </div>
 
   <div class="tabsec" id="sec-reference">
-    <section class="panel" style="--c:#f4f3ef">
+    <section class="panel" style="--c:#f2f2f2">
       <h2>FMI reference · SAE J1939-73</h2>
       <table class="fmi" id="fmiTable"></table>
       <p class="note">A J1939 fault code is <b>SA + SPN + FMI</b> (plus an occurrence count). SA is the module that set it, SPN is the part or parameter, and FMI is how it failed. FMIs 3, 4, 5 and 6 usually point to a <b>circuit</b> problem. FMIs 0, 1 and 15–18 usually mean the sensor is reading correctly and the <b>real condition</b> is out of range, so verify it mechanically (for example, with an oil pressure gauge).</p>
     </section>
-    <section class="panel" style="--c:#6fd3ff">
+    <section class="panel" style="--c:#4ea4ff">
       <h2>Known-good resistance values · sending units and modules</h2>
       <p class="note" style="margin-top:0">Key <b>OFF</b>, connector unplugged, meter on Ω. Measure at the component's own pins unless the row says otherwise. The "Simulator" column is exactly what the meter in this page reads when the part is good. The "Typical real part" column is a general range only: <b>always use the OEM spec for the exact part number.</b></p>
       <table class="rtab">
@@ -349,7 +349,7 @@
       </table>
       <p class="note">Real OEM coolant sensor curves differ from part to part. Compare the resistance with an actual temperature from an IR thermometer or a second gauge.</p>
     </section>
-    <section class="panel" style="--c:#a9a7a0">
+    <section class="panel" style="--c:#b3b3b3">
       <h2>Accuracy notes</h2>
       <ul class="note" style="margin:0;padding-left:18px">
         <li>Message layouts follow SAE J1939-71/-73 (J1939DA): EEC1 61444, EEC2 61443, ET1 65262, EFL/P1 65263, IC1 65270, EGF1 61450, LFE1 65266, CCVS 65265, Dash Display 65276, ETC1 61442, ETC2 61445, EBC1 61441, EBC2 65215, DEF tank 65110, DM1 65226, DM2 65227, DM3 65228, DM11 65235, Request 59904, Acknowledgment 59392, TP.CM 60416, TP.DT 60160. Bytes not used here are sent as 0xFF ("not available"); a real module fills many of them.</li>

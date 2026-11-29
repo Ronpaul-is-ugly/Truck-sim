@@ -1,13 +1,13 @@
 // Original schematic diagrams for the course, as inline SVG strings keyed by id. Lesson sections reference them with
 // `fig`. Simple block-and-arrow schematics drawn for this course (not traced from any publication), dark-theme colours.
 
-const INK = '#d9d8d3';
-const MUTED = '#a9a7a0';
-const LINE = '#6d6c68';
-const HOT = '#ff7b4a';
-const COLD = '#6fd3ff';
-const GREEN = '#69db7c';
-const AMBER = '#f5a623';
+const INK = '#cccccc';
+const MUTED = '#b3b3b3';
+const LINE = '#666666';
+const HOT = '#ff3b30';
+const COLD = '#4ea4ff';
+const GREEN = '#3fd47f';
+const AMBER = '#ffb020';
 
 type Box = { x: number; y: number; w: number; h: number; t: string; s?: string; c?: string };
 
@@ -15,7 +15,7 @@ function box(b: Box): string {
   const c = b.c || LINE;
   const lines = b.t.split('\n');
   const ty = b.y + b.h / 2 - (lines.length - 1) * 7 + (b.s ? -5 : 4);
-  return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3" fill="#151617" stroke="${c}" stroke-width="1.5"/>`
+  return `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="3" fill="#171717" stroke="${c}" stroke-width="1.5"/>`
     + lines.map((l, i) => `<text x="${b.x + b.w / 2}" y="${ty + i * 14}" text-anchor="middle" fill="${INK}" font-size="12">${l}</text>`).join('')
     + (b.s ? `<text x="${b.x + b.w / 2}" y="${ty + lines.length * 14}" text-anchor="middle" fill="${MUTED}" font-size="10">${b.s}</text>` : '');
 }

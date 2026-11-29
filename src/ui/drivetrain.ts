@@ -36,7 +36,7 @@ const U = {
 // ---------------- markup ----------------
 const sec = $('sec-drive');
 sec.innerHTML = `
-<section class="panel" style="--c:#6fd3ff">
+<section class="panel" style="--c:#4ea4ff">
   <h2>The powertrain on the truck · 3D</h2>
   <div class="v3wrap">
     <div><div class="v3box dt3box" id="dt3d"></div>
@@ -56,7 +56,7 @@ sec.innerHTML = `
     </div>
   </div>
 </section>
-<section class="panel" style="--c:#6fd3ff">
+<section class="panel" style="--c:#4ea4ff">
   <h2>Driveline · live from the truck</h2>
   <div class="dtGrid">
     <div>
@@ -86,30 +86,30 @@ sec.innerHTML = `
   <div class="status" id="dtStatus"></div>
 </section>
 <div class="row r2">
-  <section class="panel" style="--c:#f5a623">
+  <section class="panel" style="--c:#ffb020">
     <h2>Follow the power · gears and torque</h2>
     <div id="dtFlow"></div>
     <h3 style="margin-top:14px">The 10 gears (5-speed main box × 2-speed range)</h3>
     <div id="dtGears"></div>
   </section>
-  <section class="panel" style="--c:#b07aff" id="dtPartPanel">
+  <section class="panel" style="--c:#a78bfa" id="dtPartPanel">
     <h2>Parts explorer</h2>
     <div class="bar" id="dtPartList"></div>
     <div class="egCard" id="dtPartCard" style="margin-top:10px"></div>
   </section>
 </div>
-<section class="panel" style="--c:#ff6b6b">
+<section class="panel" style="--c:#ff3b30">
   <h2>Vibration analyzer (NVH)</h2>
   <div class="bar"><button id="dtAn" class="dark">Attach the analyzer</button><label class="small"><input type="checkbox" id="dtOrd" checked> Show shaft order lines</label><span class="small muted">Vibration frequency × 60 ÷ shaft rpm = order. 1st order of a shaft: unbalance, a worn U-joint or bearing. 2nd order of the driveshaft: U-joint angles or phasing.</span></div>
   <svg id="dtSpec" viewBox="0 0 1000 220" role="img" aria-label="Vibration spectrum"></svg>
 </section>
 <div class="row r2">
-  <section class="panel" style="--c:#69db7c">
+  <section class="panel" style="--c:#3fd47f">
     <h2>Hands-on checks</h2>
     <div class="bar" id="dtChecks"></div>
     <div id="dtCheckLog" class="dtLog" style="margin-top:8px"></div>
   </section>
-  <section class="panel" style="--c:#6fd3ff">
+  <section class="panel" style="--c:#4ea4ff">
     <h2>Mystery powertrain fault</h2>
     <div id="dtMystery"></div>
     <details style="margin-top:14px"><summary class="small muted">Instructor: put powertrain faults on the truck</summary><div id="dtInstr"></div></details>
@@ -125,7 +125,7 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, 
   return e;
 }
 function text(x: number, y: number, s: string, attrs: Record<string, string | number> = {}, parent: Element = svg) {
-  const t = el('text', { x, y, fill: '#c9c9cf', 'font-size': 13, 'font-family': 'IBM Plex Mono, monospace', ...attrs }, parent);
+  const t = el('text', { x, y, fill: '#cccccc', 'font-size': 13, 'font-family': 'IBM Plex Mono, monospace', ...attrs }, parent);
   t.textContent = s;
   return t;
 }
@@ -135,70 +135,70 @@ const part = (id: string) => {
 };
 // a turning shaft: a dark tube with a dashed stripe whose offset moves with shaft speed
 function shaft(x1: number, y1: number, x2: number, y2: number, parent: Element, w = 14) {
-  el('line', { x1, y1, x2, y2, stroke: '#2a2b2d', 'stroke-width': w, 'stroke-linecap': 'round' }, parent);
-  return el('line', { x1, y1, x2, y2, stroke: '#a9a7a0', 'stroke-width': w - 6, 'stroke-dasharray': '6 10' }, parent);
+  el('line', { x1, y1, x2, y2, stroke: '#2a2a2a', 'stroke-width': w, 'stroke-linecap': 'round' }, parent);
+  return el('line', { x1, y1, x2, y2, stroke: '#b3b3b3', 'stroke-width': w - 6, 'stroke-dasharray': '6 10' }, parent);
 }
 
 // engine
 const gEng = part('clutch');
-el('rect', { x: 20, y: 150, width: 110, height: 120, fill: '#18191b', stroke: '#3a3b3e' }, gEng);
-text(75, 175, 'ENGINE', { 'text-anchor': 'middle', 'font-size': 10, fill: '#a9a7a0' }, gEng);
-const tEngRpm = text(75, 205, '0 rpm', { 'text-anchor': 'middle', 'font-size': 15, fill: '#fff' }, gEng);
-const tEngTq = text(75, 228, '', { 'text-anchor': 'middle', 'font-size': 11, fill: '#a9a7a0' }, gEng);
+el('rect', { x: 20, y: 150, width: 110, height: 120, fill: '#171717', stroke: '#3a3a3a' }, gEng);
+text(75, 175, 'ENGINE', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' }, gEng);
+const tEngRpm = text(75, 205, '0 rpm', { 'text-anchor': 'middle', 'font-size': 15, fill: '#ffffff' }, gEng);
+const tEngTq = text(75, 228, '', { 'text-anchor': 'middle', 'font-size': 11, fill: '#b3b3b3' }, gEng);
 // clutch
-const clutchDisc = el('rect', { x: 138, y: 160, width: 22, height: 100, rx: 4, fill: '#3a3b3e', stroke: '#a9a7a0' }, gEng);
-text(149, 150, 'CLUTCH', { 'text-anchor': 'middle', 'font-size': 9, fill: '#a9a7a0' }, gEng);
+const clutchDisc = el('rect', { x: 138, y: 160, width: 22, height: 100, rx: 4, fill: '#3a3a3a', stroke: '#b3b3b3' }, gEng);
+text(149, 150, 'CLUTCH', { 'text-anchor': 'middle', 'font-size': 9, fill: '#b3b3b3' }, gEng);
 const tSlip = text(149, 280, '', { 'text-anchor': 'middle', 'font-size': 11 }, gEng);
 // transmission
 const gTr = part('mainbox');
-el('rect', { x: 170, y: 140, width: 180, height: 140, rx: 10, fill: '#18191b', stroke: '#6fd3ff' }, gTr);
-text(260, 132, 'TRANSMISSION', { 'text-anchor': 'middle', 'font-size': 10, fill: '#6fd3ff' }, gTr);
-const tGear = text(225, 215, 'N', { 'text-anchor': 'middle', 'font-size': 46, fill: '#fff', 'font-family': 'Inter Tight, sans-serif' }, gTr);
-const tRatio = text(225, 245, '', { 'text-anchor': 'middle', 'font-size': 11, fill: '#a9a7a0' }, gTr);
+el('rect', { x: 170, y: 140, width: 180, height: 140, rx: 10, fill: '#171717', stroke: '#4ea4ff' }, gTr);
+text(260, 132, 'TRANSMISSION', { 'text-anchor': 'middle', 'font-size': 10, fill: '#4ea4ff' }, gTr);
+const tGear = text(225, 215, 'N', { 'text-anchor': 'middle', 'font-size': 46, fill: '#ffffff', 'font-family': 'Inter Tight, sans-serif' }, gTr);
+const tRatio = text(225, 245, '', { 'text-anchor': 'middle', 'font-size': 11, fill: '#b3b3b3' }, gTr);
 const gRange = part('range');
-el('rect', { x: 290, y: 165, width: 52, height: 90, rx: 6, fill: '#121314', stroke: '#3a3b3e' }, gRange);
-text(316, 180, 'RANGE', { 'text-anchor': 'middle', 'font-size': 8, fill: '#a9a7a0' }, gRange);
+el('rect', { x: 290, y: 165, width: 52, height: 90, rx: 6, fill: '#111111', stroke: '#3a3a3a' }, gRange);
+text(316, 180, 'RANGE', { 'text-anchor': 'middle', 'font-size': 8, fill: '#b3b3b3' }, gRange);
 const tRange = text(316, 215, 'HI', { 'text-anchor': 'middle', 'font-size': 15 }, gRange);
-const tRangeAir = text(316, 240, '', { 'text-anchor': 'middle', 'font-size': 9, fill: '#a9a7a0' }, gRange);
-const tTrOil = text(260, 300, '', { 'text-anchor': 'middle', 'font-size': 11, fill: '#a9a7a0' }, gTr);
-const tIn = text(185, 160, '', { 'font-size': 9, fill: '#a9a7a0' }, gTr);
+const tRangeAir = text(316, 240, '', { 'text-anchor': 'middle', 'font-size': 9, fill: '#b3b3b3' }, gRange);
+const tTrOil = text(260, 300, '', { 'text-anchor': 'middle', 'font-size': 11, fill: '#b3b3b3' }, gTr);
+const tIn = text(185, 160, '', { 'font-size': 9, fill: '#b3b3b3' }, gTr);
 // driveshaft
 const gDs = part('driveshaft');
 const dsStripe1 = shaft(352, 210, 470, 210, gDs);
 const dsStripe2 = shaft(478, 210, 576, 210, gDs);
-text(410, 190, 'DRIVESHAFT', { 'text-anchor': 'middle', 'font-size': 9, fill: '#a9a7a0' }, gDs);
+text(410, 190, 'DRIVESHAFT', { 'text-anchor': 'middle', 'font-size': 9, fill: '#b3b3b3' }, gDs);
 const tDs = text(470, 245, '', { 'text-anchor': 'middle', 'font-size': 11 }, gDs);
 const gUj = part('ujoint');
-const uj = [352, 576].map((x) => el('circle', { cx: x, cy: 210, r: 9, fill: '#121314', stroke: '#e6e6e9', 'stroke-width': 2 }, gUj));
+const uj = [352, 576].map((x) => el('circle', { cx: x, cy: 210, r: 9, fill: '#111111', stroke: '#e6e6e6', 'stroke-width': 2 }, gUj));
 const gCar = part('carrier');
-const carrier = el('rect', { x: 466, y: 196, width: 16, height: 28, rx: 3, fill: '#121314', stroke: '#e6e6e9' }, gCar);
-text(474, 270, 'carrier', { 'text-anchor': 'middle', 'font-size': 9, fill: '#a9a7a0' }, gCar);
+const carrier = el('rect', { x: 466, y: 196, width: 16, height: 28, rx: 3, fill: '#111111', stroke: '#e6e6e6' }, gCar);
+text(474, 270, 'carrier', { 'text-anchor': 'middle', 'font-size': 9, fill: '#b3b3b3' }, gCar);
 // axles
 function axle(x: number, label: string, id: string) {
   const g = part(id);
-  el('line', { x1: x, y1: 70, x2: x, y2: 350, stroke: '#3a3b3e', 'stroke-width': 18 }, g);
+  el('line', { x1: x, y1: 70, x2: x, y2: 350, stroke: '#3a3a3a', 'stroke-width': 18 }, g);
   const s1 = shaft(x, 90, x, 180, g, 10);
   const s2 = shaft(x, 240, x, 330, g, 10);
-  const pumpkin = el('circle', { cx: x, cy: 210, r: 30, fill: '#18191b', stroke: '#f5a623', 'stroke-width': 2 }, g);
-  text(x, 205, label, { 'text-anchor': 'middle', 'font-size': 9, fill: '#f5a623' }, g);
-  const t = text(x, 222, '', { 'text-anchor': 'middle', 'font-size': 11, fill: '#fff' }, g);
+  const pumpkin = el('circle', { cx: x, cy: 210, r: 30, fill: '#171717', stroke: '#ffb020', 'stroke-width': 2 }, g);
+  text(x, 205, label, { 'text-anchor': 'middle', 'font-size': 9, fill: '#ffb020' }, g);
+  const t = text(x, 222, '', { 'text-anchor': 'middle', 'font-size': 11, fill: '#ffffff' }, g);
   return { s1, s2, pumpkin, t };
 }
 const axF = axle(620, 'FWD-REAR', 'ringpinion');
 const axR = axle(860, 'REAR-REAR', 'diff');
 const gIad = part('iad');
 const iadShaft = shaft(650, 210, 830, 210, gIad, 12);
-const iadBox = el('rect', { x: 655, y: 194, width: 44, height: 32, rx: 4, fill: '#121314', stroke: '#a9a7a0' }, gIad);
+const iadBox = el('rect', { x: 655, y: 194, width: 44, height: 32, rx: 4, fill: '#111111', stroke: '#b3b3b3' }, gIad);
 text(677, 214, 'IAD', { 'text-anchor': 'middle', 'font-size': 10 }, gIad);
-const tIad = text(740, 248, '', { 'text-anchor': 'middle', 'font-size': 10, fill: '#a9a7a0' }, gIad);
+const tIad = text(740, 248, '', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' }, gIad);
 // wheels (dual tires drawn as one block per end)
 type WheelUi = { r: SVGRectElement; t: SVGTextElement; stripes: SVGLineElement };
 function wheel(x: number, y: number, id: string, label: string): WheelUi {
   const g = part(id);
-  const r = el('rect', { x: x - 40, y, width: 80, height: 34, rx: 6, fill: '#121314', stroke: '#a9a7a0', 'stroke-width': 2 }, g);
-  const stripes = el('line', { x1: x - 36, y1: y + 17, x2: x + 36, y2: y + 17, stroke: '#3a3b3e', 'stroke-width': 26, 'stroke-dasharray': '3 9' }, g);
-  text(x, y - 6 + (y > 200 ? 52 : 0), label, { 'text-anchor': 'middle', 'font-size': 9, fill: '#a9a7a0' }, g);
-  const t = text(x, y + 22, '', { 'text-anchor': 'middle', 'font-size': 10, fill: '#fff' }, g);
+  const r = el('rect', { x: x - 40, y, width: 80, height: 34, rx: 6, fill: '#111111', stroke: '#b3b3b3', 'stroke-width': 2 }, g);
+  const stripes = el('line', { x1: x - 36, y1: y + 17, x2: x + 36, y2: y + 17, stroke: '#3a3a3a', 'stroke-width': 26, 'stroke-dasharray': '3 9' }, g);
+  text(x, y - 6 + (y > 200 ? 52 : 0), label, { 'text-anchor': 'middle', 'font-size': 9, fill: '#b3b3b3' }, g);
+  const t = text(x, y + 22, '', { 'text-anchor': 'middle', 'font-size': 10, fill: '#ffffff' }, g);
   return { r, t, stripes };
 }
 const wh = {
@@ -207,7 +207,7 @@ const wh = {
   rlr: wheel(860, 30, 'axleshaft', 'LEFT'),
   rrr: wheel(860, 356, 'axleshaft', 'RIGHT'),
 };
-const lockMark = (x: number) => el('rect', { x: x - 14, y: 160, width: 28, height: 8, fill: '#f5a623', opacity: 0 });
+const lockMark = (x: number) => el('rect', { x: x - 14, y: 160, width: 28, height: 8, fill: '#ffb020', opacity: 0 });
 const diffLockF = lockMark(620);
 const diffLockR = lockMark(860);
 svg.addEventListener('click', (ev) => {
@@ -493,18 +493,18 @@ function renderSpectrum() {
   const W = 1000, H = 220, L = 50, B = 190;
   const x = (hz: number) => L + (Math.min(hz, HZMAX) / HZMAX) * (W - L - 20);
   const y = (ips: number) => B - Math.min(1, ips / 0.5) * (B - 20);
-  let h = `<rect x="0" y="0" width="${W}" height="${H}" fill="#0c0d0e"/>`;
-  for (let hz = 0; hz <= HZMAX; hz += 20) h += `<line x1="${x(hz)}" y1="20" x2="${x(hz)}" y2="${B}" stroke="#2a2b2d"/><text x="${x(hz)}" y="${B + 16}" fill="#a9a7a0" font-size="11" text-anchor="middle" font-family="IBM Plex Mono">${hz} Hz</text>`;
-  h += `<line x1="${L}" y1="${y(SPEC.vibrationFeelIps)}" x2="${W - 20}" y2="${y(SPEC.vibrationFeelIps)}" stroke="#ff3b30" stroke-dasharray="4 4" opacity=".6"/><text x="${W - 22}" y="${y(SPEC.vibrationFeelIps) - 4}" fill="#ff6b6b" font-size="10" text-anchor="end" font-family="IBM Plex Mono">driver feels it (0.2 in/s)</text>`;
+  let h = `<rect x="0" y="0" width="${W}" height="${H}" fill="#0a0a0a"/>`;
+  for (let hz = 0; hz <= HZMAX; hz += 20) h += `<line x1="${x(hz)}" y1="20" x2="${x(hz)}" y2="${B}" stroke="#2a2a2a"/><text x="${x(hz)}" y="${B + 16}" fill="#b3b3b3" font-size="11" text-anchor="middle" font-family="IBM Plex Mono">${hz} Hz</text>`;
+  h += `<line x1="${L}" y1="${y(SPEC.vibrationFeelIps)}" x2="${W - 20}" y2="${y(SPEC.vibrationFeelIps)}" stroke="#ff3b30" stroke-dasharray="4 4" opacity=".6"/><text x="${W - 22}" y="${y(SPEC.vibrationFeelIps) - 4}" fill="#ff3b30" font-size="10" text-anchor="end" font-family="IBM Plex Mono">driver feels it (0.2 in/s)</text>`;
   if (!U.analyzer) {
-    h += `<text x="${W / 2}" y="${H / 2}" fill="#a9a7a0" font-size="14" text-anchor="middle" font-family="IBM Plex Mono">Analyzer not attached</text>`;
+    h += `<text x="${W / 2}" y="${H / 2}" fill="#b3b3b3" font-size="14" text-anchor="middle" font-family="IBM Plex Mono">Analyzer not attached</text>`;
   } else {
     if (U.orders && s.speedMph > 3) {
       const lines: [number, string, string][] = [
-        [d.wheelRpm / 60, 'wheel 1×', '#69db7c'],
-        [d.driveshaftRpm / 60, 'driveshaft 1×', '#6fd3ff'],
-        [(d.driveshaftRpm / 60) * 2, 'driveshaft 2×', '#3b8fd9'],
-        [(s.rpm / 60) * 3, 'engine firing 3×', '#a9a7a0'],
+        [d.wheelRpm / 60, 'wheel 1×', '#3fd47f'],
+        [d.driveshaftRpm / 60, 'driveshaft 1×', '#4ea4ff'],
+        [(d.driveshaftRpm / 60) * 2, 'driveshaft 2×', '#4ea4ff'],
+        [(s.rpm / 60) * 3, 'engine firing 3×', '#b3b3b3'],
       ];
       lines.forEach(([hz, n, c], i) => {
         if (hz > 0.5 && hz <= HZMAX) h += `<line x1="${x(hz)}" y1="20" x2="${x(hz)}" y2="${B}" stroke="${c}" stroke-dasharray="2 4" opacity=".7"/><text x="${x(hz) + 3}" y="${32 + i * 13}" fill="${c}" font-size="10" font-family="IBM Plex Mono">${n}</text>`;
@@ -513,10 +513,10 @@ function renderSpectrum() {
     for (const p of d.vibration) {
       const px = x(p.hz);
       const over = p.hz > HZMAX;
-      h += `<line x1="${px}" y1="${B}" x2="${px}" y2="${y(p.ips)}" stroke="${p.ips >= SPEC.vibrationFeelIps ? '#ff3b30' : '#f4f3ef'}" stroke-width="5"/>`;
-      if (p.ips > 0.05) h += `<text x="${px}" y="${y(p.ips) - 6}" fill="#f4f3ef" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">${over ? '>' : ''}${p.hz.toFixed(1)}</text>`;
+      h += `<line x1="${px}" y1="${B}" x2="${px}" y2="${y(p.ips)}" stroke="${p.ips >= SPEC.vibrationFeelIps ? '#ff3b30' : '#f2f2f2'}" stroke-width="5"/>`;
+      if (p.ips > 0.05) h += `<text x="${px}" y="${y(p.ips) - 6}" fill="#f2f2f2" font-size="10" text-anchor="middle" font-family="IBM Plex Mono">${over ? '>' : ''}${p.hz.toFixed(1)}</text>`;
     }
-    h += `<text x="${L}" y="14" fill="#a9a7a0" font-size="11" font-family="IBM Plex Mono">${s.speedMph.toFixed(0)} mph · engine ${Math.round(s.rpm)} rpm · driveshaft ${Math.round(d.driveshaftRpm)} rpm · wheels ${Math.round(d.wheelRpm)} rpm · gear mesh ${((d.pinionRpm * SPEC.pinionTeeth) / 60).toFixed(0)} Hz (off scale)</text>`;
+    h += `<text x="${L}" y="14" fill="#b3b3b3" font-size="11" font-family="IBM Plex Mono">${s.speedMph.toFixed(0)} mph · engine ${Math.round(s.rpm)} rpm · driveshaft ${Math.round(d.driveshaftRpm)} rpm · wheels ${Math.round(d.wheelRpm)} rpm · gear mesh ${((d.pinionRpm * SPEC.pinionTeeth) / 60).toFixed(0)} Hz (off scale)</text>`;
   }
   spec.innerHTML = h;
 }
@@ -624,27 +624,27 @@ function render(dtMs: number) {
   tEngRpm.textContent = `${Math.round(s.rpm)} rpm`;
   tEngTq.textContent = s.running ? `${Math.round(s.load * SPEC.peakTorqueLbFt)} lb-ft` : 'stopped';
   const slip = d.clutchSlipPct;
-  clutchDisc.setAttribute('fill', slip > 1 ? '#ff3b30' : s.gear ? '#a9a7a0' : '#3a3b3e');
+  clutchDisc.setAttribute('fill', slip > 1 ? '#ff3b30' : s.gear ? '#b3b3b3' : '#3a3a3a');
   tSlip.textContent = slip > 1 ? `slip ${slip.toFixed(0)}%` : s.gear ? 'locked' : '';
-  tSlip.setAttribute('fill', slip > 1 ? '#ff6b6b' : '#a9a7a0');
+  tSlip.setAttribute('fill', slip > 1 ? '#ff3b30' : '#b3b3b3');
   tGear.textContent = s.gear ? String(s.gear) : 'N';
   tRatio.textContent = s.gear ? `${s.gearRatio.toFixed(2)}:1` : '';
   tRange.textContent = d.rangeMissed ? 'LO!' : d.range === 'high' ? 'HI' : 'LO';
-  tRange.setAttribute('fill', d.rangeMissed ? '#ff6b6b' : '#fff');
+  tRange.setAttribute('fill', d.rangeMissed ? '#ff3b30' : '#ffffff');
   tRangeAir.textContent = `${Math.round(d.rangeAirPsi)} psi`;
   tTrOil.textContent = `oil ${F(s.transOilC)} °F`;
   tIn.textContent = `in ${s.issRpm} · out ${s.ossRpm} rpm`;
   tDs.textContent = `${Math.round(d.driveshaftRpm)} rpm`;
   const big = d.vibration.find((p) => p.ips >= SPEC.vibrationFeelIps);
-  uj.forEach((c) => c.setAttribute('stroke', big && Math.abs(big.hz - d.driveshaftRpm / 60) < 1 ? '#ff6b6b' : '#e6e6e9'));
-  carrier.setAttribute('stroke', '#e6e6e9');
-  const hot = (c: number) => (c > SPEC.axleOilMaxC ? '#ff3b30' : c > SPEC.axleOilNormalC[1] ? '#f5a623' : '#f5a623');
+  uj.forEach((c) => c.setAttribute('stroke', big && Math.abs(big.hz - d.driveshaftRpm / 60) < 1 ? '#ff3b30' : '#e6e6e6'));
+  carrier.setAttribute('stroke', '#e6e6e6');
+  const hot = (c: number) => (c > SPEC.axleOilMaxC ? '#ff3b30' : c > SPEC.axleOilNormalC[1] ? '#ffb020' : '#ffb020');
   axF.t.textContent = `${F(d.axleOilC.fwd)} °F`;
   axR.t.textContent = `${F(d.axleOilC.rear)} °F`;
   axF.pumpkin.setAttribute('stroke', hot(d.axleOilC.fwd));
   axR.pumpkin.setAttribute('stroke', hot(d.axleOilC.rear));
-  axF.t.setAttribute('fill', d.axleOilC.fwd > SPEC.axleOilMaxC ? '#ff6b6b' : '#fff');
-  iadBox.setAttribute('fill', d.iadLocked ? '#f5a623' : '#121314');
+  axF.t.setAttribute('fill', d.axleOilC.fwd > SPEC.axleOilMaxC ? '#ff3b30' : '#ffffff');
+  iadBox.setAttribute('fill', d.iadLocked ? '#ffb020' : '#111111');
   tIad.textContent = d.iadLocked ? 'LOCKED: axles turn together' : 'open: splits torque';
   diffLockF.setAttribute('opacity', d.diffLocked ? '1' : '0');
   diffLockR.setAttribute('opacity', d.diffLocked ? '1' : '0');
@@ -652,7 +652,7 @@ function render(dtMs: number) {
   const wheelMph = (i: number) => (kmh[i] ?? 0) / 1.609344;
   const setW = (w: WheelUi, mph: number, spin: boolean) => {
     w.t.textContent = `${mph.toFixed(0)} mph`;
-    w.r.setAttribute('stroke', spin ? '#ff3b30' : '#a9a7a0');
+    w.r.setAttribute('stroke', spin ? '#ff3b30' : '#b3b3b3');
     w.stripes.setAttribute('stroke-dashoffset', String((U.phase.w * (mph / Math.max(1, s.speedMph))) % 120));
   };
   setW(wh.flr, wheelMph(2), d.spinning === 'lr' || (!!d.spinning && d.diffLocked));

@@ -15,7 +15,7 @@ function el<K extends keyof SVGElementTagNameMap>(parent: Element, tag: K, attrs
   return e;
 }
 function txt(parent: Element, x: number, y: number, s: string, attrs: Record<string, string | number> = {}) {
-  const t = el(parent, 'text', { x, y, fill: '#a9a7a0', 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace', ...attrs });
+  const t = el(parent, 'text', { x, y, fill: '#b3b3b3', 'font-size': 11, 'font-family': 'IBM Plex Mono, monospace', ...attrs });
   t.textContent = s;
   return t;
 }
@@ -23,7 +23,7 @@ const set = (e: Element, a: Record<string, string | number>) => { for (const k i
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 const wrap = (x: number) => ((x % 720) + 720) % 720;
 
-export const STROKE_COL: Record<Stroke, string> = { intake: '#6fd3ff', compression: '#f5a623', power: '#ff3b30', exhaust: '#a9a7a0' };
+export const STROKE_COL: Record<Stroke, string> = { intake: '#4ea4ff', compression: '#ffb020', power: '#ff3b30', exhaust: '#b3b3b3' };
 const VT = ENGINE_SPEC.valveTiming;
 
 interface StrokeInfo {
@@ -112,16 +112,16 @@ export function mountCycle(root: HTMLElement): void {
     for (const [o, c, op] of stops) el(g, 'stop', { offset: o, 'stop-color': c, 'stop-opacity': op ?? 1 });
     return g;
   };
-  grad('gMetal', [[0, '#5f6068'], [0.18, '#c8c9cf'], [0.45, '#f2f2f5'], [0.7, '#a6a7ae'], [1, '#55565d']]);
-  grad('gMetalV', [[0, '#d8d8de'], [1, '#77787f']], 0, 1);
-  grad('gIron', [[0, '#26262c'], [0.5, '#34343c'], [1, '#202026']]);
-  grad('gHead', [[0, '#2e2e36'], [1, '#1f1f25']], 0, 1);
-  grad('gLiner', [[0, '#55555e'], [0.5, '#a9a7a0'], [1, '#4e4d49']]);
-  grad('gCool', [[0, '#0d3550'], [0.5, '#1a5f8a'], [1, '#0d3550']]);
-  grad('gSteel', [[0, '#6b6c74'], [0.5, '#b9bac1'], [1, '#5c5d65']]);
-  grad('gFlame', [[0, '#fff6c2', 1], [0.35, '#ffb21a', 0.95], [0.75, '#ff4b12', 0.65], [1, '#c01a00', 0]], 1, 0, true);
-  grad('gSpray', [[0, '#fff7a8', 0.95], [1, '#f5d74a', 0]], 1, 0);
-  grad('gOil', [[0, '#e0a83a', 0.9], [1, '#e0a83a', 0]], 0, 1);
+  grad('gMetal', [[0, '#666666'], [0.18, '#cccccc'], [0.45, '#f2f2f2'], [0.7, '#b3b3b3'], [1, '#4d4d4d']]);
+  grad('gMetalV', [[0, '#cccccc'], [1, '#808080']], 0, 1);
+  grad('gIron', [[0, '#2a2a2a'], [0.5, '#3a3a3a'], [1, '#1f1f1f']]);
+  grad('gHead', [[0, '#2a2a2a'], [1, '#1f1f1f']], 0, 1);
+  grad('gLiner', [[0, '#4d4d4d'], [0.5, '#b3b3b3'], [1, '#4d4d4d']]);
+  grad('gCool', [[0, '#0b1b2e'], [0.5, '#1d4f80'], [1, '#0b1b2e']]);
+  grad('gSteel', [[0, '#666666'], [0.5, '#b3b3b3'], [1, '#666666']]);
+  grad('gFlame', [[0, '#ffd27a', 1], [0.35, '#ffb020', 0.95], [0.75, '#ff3b30', 0.65], [1, '#8a1f18', 0]], 1, 0, true);
+  grad('gSpray', [[0, '#ffd27a', 0.95], [1, '#ffb020', 0]], 1, 0);
+  grad('gOil', [[0, '#ffb020', 0.9], [1, '#ffb020', 0]], 0, 1);
   const clip = el(defs, 'clipPath', { id: 'cBore' });
   const clipRect = el(clip, 'rect', { x: BORE_L, y: DECK - 2, width: BORE_R - BORE_L, height: 100 });
 
@@ -129,24 +129,24 @@ export function mountCycle(root: HTMLElement): void {
   el(svg, 'rect', { x: 92, y: DECK, width: 276, height: 290, fill: 'url(#gIron)' });
   el(svg, 'rect', { x: 110, y: DECK + 14, width: 22, height: 200, rx: 4, fill: 'url(#gCool)' });
   el(svg, 'rect', { x: 328, y: DECK + 14, width: 22, height: 200, rx: 4, fill: 'url(#gCool)' });
-  txt(svg, 121, DECK + 236, 'COOLANT', { 'font-size': 8, fill: '#3b8fd9', 'text-anchor': 'middle', transform: `rotate(-90 121 ${DECK + 236})` });
+  txt(svg, 121, DECK + 236, 'COOLANT', { 'font-size': 8, fill: '#4ea4ff', 'text-anchor': 'middle', transform: `rotate(-90 121 ${DECK + 236})` });
   el(svg, 'rect', { x: BORE_L - 9, y: DECK, width: 9, height: 270, fill: 'url(#gLiner)' });
   el(svg, 'rect', { x: BORE_R, y: DECK, width: 9, height: 270, fill: 'url(#gLiner)' });
-  el(svg, 'rect', { x: BORE_L, y: DECK, width: BORE_R - BORE_L, height: 270, fill: '#0a0a0d' });
+  el(svg, 'rect', { x: BORE_L, y: DECK, width: BORE_R - BORE_L, height: 270, fill: '#0a0a0a' });
   // crosshatch on the liner wall
   const hatch = el(svg, 'g', { opacity: 0.12 });
   for (let y = DECK + 6; y < DECK + 262; y += 9) {
-    el(hatch, 'line', { x1: BORE_L, y1: y, x2: BORE_L + 6, y2: y + 6, stroke: '#fff' });
-    el(hatch, 'line', { x1: BORE_R, y1: y, x2: BORE_R - 6, y2: y + 6, stroke: '#fff' });
+    el(hatch, 'line', { x1: BORE_L, y1: y, x2: BORE_L + 6, y2: y + 6, stroke: '#ffffff' });
+    el(hatch, 'line', { x1: BORE_R, y1: y, x2: BORE_R - 6, y2: y + 6, stroke: '#ffffff' });
   }
 
   // gas in the cylinder, particles, flame, spray (clipped to the bore above the piston)
   const gasG = el(svg, 'g', { 'clip-path': 'url(#cBore)' });
-  const gas = el(gasG, 'rect', { x: BORE_L, y: DECK - 2, width: BORE_R - BORE_L, height: 300, fill: '#6fd3ff', opacity: 0.12 });
+  const gas = el(gasG, 'rect', { x: BORE_L, y: DECK - 2, width: BORE_R - BORE_L, height: 300, fill: '#4ea4ff', opacity: 0.12 });
   const parts = el(gasG, 'g', {});
   const P = Array.from({ length: 70 }, (_, i) => {
     const u = ((i * 37) % 70) / 70, v = ((i * 53) % 70) / 70;
-    return { u, v, c: el(parts, 'circle', { r: 1.8, fill: '#8fe3ff' }) };
+    return { u, v, c: el(parts, 'circle', { r: 1.8, fill: '#a8d4ff' }) };
   });
   const flameG = el(gasG, 'g', { opacity: 0 });
   const flames = [-62, -38, -14, 14, 38, 62].map((a) => ({ a, e: el(flameG, 'ellipse', { fill: 'url(#gFlame)' }) }));
@@ -156,37 +156,37 @@ export function mountCycle(root: HTMLElement): void {
 
   // head
   el(svg, 'path', {
-    d: `M60 ${DECK} V150 H400 V${DECK} H${BORE_R + 9} V${DECK - 4} H${BORE_L - 9} V${DECK} Z`, fill: 'url(#gHead)', stroke: '#3d3e40',
+    d: `M60 ${DECK} V150 H400 V${DECK} H${BORE_R + 9} V${DECK - 4} H${BORE_L - 9} V${DECK} Z`, fill: 'url(#gHead)', stroke: '#3a3a3a',
   });
   el(svg, 'rect', { x: 120, y: 170, width: 26, height: 30, rx: 4, fill: 'url(#gCool)' });
   el(svg, 'rect', { x: 314, y: 170, width: 26, height: 30, rx: 4, fill: 'url(#gCool)' });
   // ports: intake from the left, exhaust to the right
   const inPortD = `M0 182 H90 C140 182 150 196 ${VALVE_X.intake - 24} ${DECK - 6} H${VALVE_X.intake + 24} C${VALVE_X.intake + 18} 210 150 160 90 160 H0 Z`;
   const exPortD = `M460 182 H370 C320 182 310 196 ${VALVE_X.exhaust + 24} ${DECK - 6} H${VALVE_X.exhaust - 24} C${VALVE_X.exhaust - 18} 210 310 160 370 160 H460 Z`;
-  el(svg, 'path', { d: inPortD, fill: '#0f2a3a', stroke: '#1d4a63' });
-  el(svg, 'path', { d: exPortD, fill: '#2a2321', stroke: '#4a3a34' });
+  el(svg, 'path', { d: inPortD, fill: '#0b1b2e', stroke: '#1d4f80' });
+  el(svg, 'path', { d: exPortD, fill: '#1f1f1f', stroke: '#3a3a3a' });
   const inFlow = el(svg, 'path', { d: `M0 171 H90 C135 171 ${VALVE_X.intake - 6} 196 ${VALVE_X.intake} ${DECK - 4}`, fill: 'none', stroke: 'none' }) as SVGPathElement;
   const exFlow = el(svg, 'path', { d: `M${VALVE_X.exhaust} ${DECK - 4} C${VALVE_X.exhaust + 6} 196 325 171 370 171 H460`, fill: 'none', stroke: 'none' }) as SVGPathElement;
-  const inDots = Array.from({ length: 16 }, (_, i) => ({ s: i / 16, c: el(svg, 'circle', { r: 2.2, fill: '#8fe3ff', opacity: 0.85 }) }));
-  const exDots = Array.from({ length: 16 }, (_, i) => ({ s: i / 16, c: el(svg, 'circle', { r: 2.6, fill: '#a9a7a0', opacity: 0.85 }) }));
-  txt(svg, 8, 154, 'AIR FROM THE CHARGE AIR COOLER', { fill: '#6fd3ff', 'font-size': 8 });
-  txt(svg, 452, 154, 'EXHAUST TO TURBO', { fill: '#b5b3ac', 'font-size': 8, 'text-anchor': 'end' });
+  const inDots = Array.from({ length: 16 }, (_, i) => ({ s: i / 16, c: el(svg, 'circle', { r: 2.2, fill: '#a8d4ff', opacity: 0.85 }) }));
+  const exDots = Array.from({ length: 16 }, (_, i) => ({ s: i / 16, c: el(svg, 'circle', { r: 2.6, fill: '#b3b3b3', opacity: 0.85 }) }));
+  txt(svg, 8, 154, 'AIR FROM THE CHARGE AIR COOLER', { fill: '#4ea4ff', 'font-size': 8 });
+  txt(svg, 452, 154, 'EXHAUST TO TURBO', { fill: '#b3b3b3', 'font-size': 8, 'text-anchor': 'end' });
 
   // cam box, cams, buckets, springs, valves
-  el(svg, 'path', { d: 'M100 150 V40 Q100 22 120 22 H340 Q360 22 360 40 V150 Z', fill: '#17171c', stroke: '#3a3b3e' });
+  el(svg, 'path', { d: 'M100 150 V40 Q100 22 120 22 H340 Q360 22 360 40 V150 Z', fill: '#171717', stroke: '#3a3a3a' });
   const valve = (v: 'intake' | 'exhaust') => {
     const x = VALVE_X[v];
-    el(svg, 'rect', { x: x - 7, y: 160, width: 14, height: 62, fill: '#3e3e46' }); // guide
+    el(svg, 'rect', { x: x - 7, y: 160, width: 14, height: 62, fill: '#3a3a3a' }); // guide
     const g = el(svg, 'g', {});
     el(g, 'rect', { x: x - 3.5, y: BUCKET_TOP + 16, width: 7, height: DECK - BUCKET_TOP - 24, fill: 'url(#gSteel)' }); // stem
-    el(g, 'path', { d: `M${x - 25} ${DECK - 1} L${x - 21} ${DECK - 7} Q${x - 6} ${DECK - 12} ${x - 4} ${DECK - 26} H${x + 4} Q${x + 6} ${DECK - 12} ${x + 21} ${DECK - 7} L${x + 25} ${DECK - 1} Z`, fill: 'url(#gMetalV)', stroke: '#6a6862' });
-    el(g, 'rect', { x: x - 19, y: BUCKET_TOP, width: 38, height: 18, rx: 3, fill: 'url(#gMetal)', stroke: '#4e4d49' }); // bucket
-    const spring = el(svg, 'polyline', { fill: 'none', stroke: v === 'intake' ? '#7fb8d8' : '#c99a7a', 'stroke-width': 2.4 });
-    el(svg, 'rect', { x: x - 16, y: 148, width: 32, height: 4, fill: '#6a6862' }); // spring seat
+    el(g, 'path', { d: `M${x - 25} ${DECK - 1} L${x - 21} ${DECK - 7} Q${x - 6} ${DECK - 12} ${x - 4} ${DECK - 26} H${x + 4} Q${x + 6} ${DECK - 12} ${x + 21} ${DECK - 7} L${x + 25} ${DECK - 1} Z`, fill: 'url(#gMetalV)', stroke: '#666666' });
+    el(g, 'rect', { x: x - 19, y: BUCKET_TOP, width: 38, height: 18, rx: 3, fill: 'url(#gMetal)', stroke: '#4d4d4d' }); // bucket
+    const spring = el(svg, 'polyline', { fill: 'none', stroke: v === 'intake' ? '#4ea4ff' : '#ff3b30', 'stroke-width': 2.4 });
+    el(svg, 'rect', { x: x - 16, y: 148, width: 32, height: 4, fill: '#666666' }); // spring seat
     const cam = el(svg, 'g', {});
-    el(cam, 'path', { d: `M${-CAM_R} 0 A${CAM_R} ${CAM_R} 0 1 1 ${CAM_R} 0 L${CAM_R * 0.55} ${CAM_R + LIFT_PX * 0.85} Q0 ${CAM_R + LIFT_PX + 3} ${-CAM_R * 0.55} ${CAM_R + LIFT_PX * 0.85} Z`, fill: 'url(#gMetal)', stroke: '#4e4d49' });
-    el(cam, 'circle', { r: 6, fill: '#2c2d2f' });
-    txt(svg, x, 16, v === 'intake' ? 'INTAKE CAM' : 'EXHAUST CAM', { 'font-size': 8, 'text-anchor': 'middle', fill: v === 'intake' ? '#6fd3ff' : '#b5b3ac' });
+    el(cam, 'path', { d: `M${-CAM_R} 0 A${CAM_R} ${CAM_R} 0 1 1 ${CAM_R} 0 L${CAM_R * 0.55} ${CAM_R + LIFT_PX * 0.85} Q0 ${CAM_R + LIFT_PX + 3} ${-CAM_R * 0.55} ${CAM_R + LIFT_PX * 0.85} Z`, fill: 'url(#gMetal)', stroke: '#4d4d4d' });
+    el(cam, 'circle', { r: 6, fill: '#2a2a2a' });
+    txt(svg, x, 16, v === 'intake' ? 'INTAKE CAM' : 'EXHAUST CAM', { 'font-size': 8, 'text-anchor': 'middle', fill: v === 'intake' ? '#4ea4ff' : '#b3b3b3' });
     return { g, spring, cam, x };
   };
   const vIn = valve('intake'), vEx = valve('exhaust');
@@ -197,49 +197,49 @@ export function mountCycle(root: HTMLElement): void {
   };
 
   // injector
-  el(svg, 'rect', { x: CX - 9, y: 26, width: 18, height: 160, rx: 3, fill: 'url(#gSteel)', stroke: '#4e4d49' });
-  el(svg, 'rect', { x: CX - 12, y: 34, width: 24, height: 26, rx: 3, fill: '#3d3e40' });
-  el(svg, 'path', { d: `M${CX - 6} 186 V${DECK - 10} L${CX} ${DECK - 2} L${CX + 6} ${DECK - 10} V186 Z`, fill: '#a9a7a0' });
-  el(svg, 'path', { d: `M${CX + 12} 46 H300 V30`, stroke: '#b09a3a', 'stroke-width': 3, fill: 'none' });
-  txt(svg, 302, 30, 'RAIL', { 'font-size': 8, fill: '#b09a3a' });
+  el(svg, 'rect', { x: CX - 9, y: 26, width: 18, height: 160, rx: 3, fill: 'url(#gSteel)', stroke: '#4d4d4d' });
+  el(svg, 'rect', { x: CX - 12, y: 34, width: 24, height: 26, rx: 3, fill: '#3a3a3a' });
+  el(svg, 'path', { d: `M${CX - 6} 186 V${DECK - 10} L${CX} ${DECK - 2} L${CX + 6} ${DECK - 10} V186 Z`, fill: '#b3b3b3' });
+  el(svg, 'path', { d: `M${CX + 12} 46 H300 V30`, stroke: '#ffb020', 'stroke-width': 3, fill: 'none' });
+  txt(svg, 302, 30, 'RAIL', { 'font-size': 8, fill: '#ffb020' });
   txt(svg, CX, 12, 'INJECTOR', { 'font-size': 8, 'text-anchor': 'middle' });
 
   // crankcase, oil jet, crank, rod, piston
-  el(svg, 'path', { d: `M92 ${DECK + 290} H368 L410 712 H50 Z`, fill: '#18191b' });
-  el(svg, 'path', { d: `M${BORE_R - 6} ${DECK + 284} L${BORE_R - 22} ${DECK + 250}`, stroke: '#8a7a4a', 'stroke-width': 4 });
+  el(svg, 'path', { d: `M92 ${DECK + 290} H368 L410 712 H50 Z`, fill: '#171717' });
+  el(svg, 'path', { d: `M${BORE_R - 6} ${DECK + 284} L${BORE_R - 22} ${DECK + 250}`, stroke: '#ffb020', 'stroke-width': 4 });
   const oilJet = el(svg, 'path', { fill: 'url(#gOil)', opacity: 0.7 });
   const crank = el(svg, 'g', {});
-  el(crank, 'path', { d: `M${-R - 8} 0 A${R + 8} ${R + 8} 0 0 0 ${R + 8} 0 L${R * 0.5} ${-10} H${-R * 0.5} Z`, fill: '#3e3e47', stroke: '#6a6862' });
-  el(crank, 'path', { d: `M-26 -${R + 22} H26 L34 8 H-34 Z`, fill: '#4a4a53', stroke: '#7a7870' });
+  el(crank, 'path', { d: `M${-R - 8} 0 A${R + 8} ${R + 8} 0 0 0 ${R + 8} 0 L${R * 0.5} ${-10} H${-R * 0.5} Z`, fill: '#3a3a3a', stroke: '#666666' });
+  el(crank, 'path', { d: `M-26 -${R + 22} H26 L34 8 H-34 Z`, fill: '#4d4d4d', stroke: '#808080' });
   el(crank, 'path', { d: `M${-R - 6} 6 A${R + 6} ${R + 6} 0 0 0 ${R + 6} 6 L30 0 H-30 Z`, fill: 'url(#gMetalV)', opacity: 0.55 });
-  el(crank, 'circle', { r: 20, fill: 'url(#gMetal)', stroke: '#6a6862' });
+  el(crank, 'circle', { r: 20, fill: 'url(#gMetal)', stroke: '#666666' });
   txt(svg, 412, CY + 4, 'CRANK', { 'font-size': 8, 'text-anchor': 'end' });
   const rod = el(svg, 'g', {});
-  el(rod, 'path', { d: `M-13 0 L-9 ${L} H9 L13 0 Z`, fill: 'url(#gSteel)', stroke: '#6a6862' });
-  el(rod, 'path', { d: `M-4 18 L-3 ${L - 30} H3 L4 18 Z`, fill: '#4e4d49' });
-  el(rod, 'circle', { r: 17, fill: '#a9a7a0', stroke: '#6a6862' });
-  el(rod, 'circle', { r: 9, fill: '#6a6a72' });
-  el(rod, 'circle', { cy: L, r: 30, fill: 'url(#gSteel)', stroke: '#6a6862' });
-  el(rod, 'circle', { cy: L, r: 21, fill: '#d08a3a' });
+  el(rod, 'path', { d: `M-13 0 L-9 ${L} H9 L13 0 Z`, fill: 'url(#gSteel)', stroke: '#666666' });
+  el(rod, 'path', { d: `M-4 18 L-3 ${L - 30} H3 L4 18 Z`, fill: '#4d4d4d' });
+  el(rod, 'circle', { r: 17, fill: '#b3b3b3', stroke: '#666666' });
+  el(rod, 'circle', { r: 9, fill: '#666666' });
+  el(rod, 'circle', { cy: L, r: 30, fill: 'url(#gSteel)', stroke: '#666666' });
+  el(rod, 'circle', { cy: L, r: 21, fill: '#ffb020' });
   el(rod, 'circle', { cy: L, r: 18, fill: 'url(#gMetal)' });
-  for (const sx of [-24, 24]) el(rod, 'rect', { x: sx - 3, y: L + 4, width: 6, height: 26, fill: '#77787f' });
+  for (const sx of [-24, 24]) el(rod, 'rect', { x: sx - 3, y: L + 4, width: 6, height: 26, fill: '#808080' });
   const piston = el(svg, 'g', {});
   const pw = BORE_R - BORE_L - 2;
   el(piston, 'path', {
     d: `M${BORE_L + 1} 0 H${BORE_R - 1} V96 H${BORE_R - 9} V60 Q${CX + 34} 56 ${CX + 26} 78 H${CX - 26} Q${CX - 34} 56 ${BORE_L + 9} 60 V96 H${BORE_L + 1} Z
         M${CX - 42} 0 Q${CX - 46} 16 ${CX - 30} 20 Q${CX} 26 ${CX + 30} 20 Q${CX + 46} 16 ${CX + 42} 0 Z`,
-    fill: 'url(#gMetal)', 'fill-rule': 'evenodd', stroke: '#6a6862',
+    fill: 'url(#gMetal)', 'fill-rule': 'evenodd', stroke: '#666666',
   });
-  for (const [y, h, c] of [[9, 4, '#3d3e40'], [19, 4, '#3d3e40'], [30, 5, '#2e2e36']] as const) {
+  for (const [y, h, c] of [[9, 4, '#3a3a3a'], [19, 4, '#3a3a3a'], [30, 5, '#2a2a2a']] as const) {
     el(piston, 'rect', { x: BORE_L + 1, y, width: 8, height: h, fill: c });
     el(piston, 'rect', { x: BORE_R - 9, y, width: 8, height: h, fill: c });
   }
-  el(piston, 'circle', { cx: CX, cy: PIN, r: 12, fill: 'url(#gSteel)', stroke: '#6a6862' });
+  el(piston, 'circle', { cx: CX, cy: PIN, r: 12, fill: 'url(#gSteel)', stroke: '#666666' });
   void pw;
-  txt(svg, 452, TOP_TDC + 4, 'TDC', { 'font-size': 8, 'text-anchor': 'end', fill: '#69db7c' });
-  txt(svg, 452, TOP_TDC + 154, 'BDC', { 'font-size': 8, 'text-anchor': 'end', fill: '#69db7c' });
-  el(svg, 'line', { x1: 372, y1: TOP_TDC, x2: 428, y2: TOP_TDC, stroke: '#69db7c', 'stroke-dasharray': '3 3', opacity: 0.5 });
-  el(svg, 'line', { x1: 372, y1: TOP_TDC + 150, x2: 428, y2: TOP_TDC + 150, stroke: '#69db7c', 'stroke-dasharray': '3 3', opacity: 0.5 });
+  txt(svg, 452, TOP_TDC + 4, 'TDC', { 'font-size': 8, 'text-anchor': 'end', fill: '#3fd47f' });
+  txt(svg, 452, TOP_TDC + 154, 'BDC', { 'font-size': 8, 'text-anchor': 'end', fill: '#3fd47f' });
+  el(svg, 'line', { x1: 372, y1: TOP_TDC, x2: 428, y2: TOP_TDC, stroke: '#3fd47f', 'stroke-dasharray': '3 3', opacity: 0.5 });
+  el(svg, 'line', { x1: 372, y1: TOP_TDC + 150, x2: 428, y2: TOP_TDC + 150, stroke: '#3fd47f', 'stroke-dasharray': '3 3', opacity: 0.5 });
   const strokeTag = txt(svg, CX, 708, '', { 'font-size': 13, 'text-anchor': 'middle', 'font-family': 'IBM Plex Mono, monospace', 'letter-spacing': 2 });
 
   // ---------------- pressure chart ----------------
@@ -250,30 +250,30 @@ export function mountCycle(root: HTMLElement): void {
     el(chart, 'rect', { x: xOf(i * 180), y: Y1, width: xOf(180) - X0, height: Y0 - Y1, fill: STROKE_COL[s.id], opacity: 0.05 });
     txt(chart, xOf(i * 180 + 90), 226, s.title.toUpperCase(), { 'text-anchor': 'middle', fill: STROKE_COL[s.id], 'font-size': 10 });
   });
-  const selBand = el(chart, 'rect', { y: Y1, height: Y0 - Y1, fill: '#fff', opacity: 0 });
+  const selBand = el(chart, 'rect', { y: Y1, height: Y0 - Y1, fill: '#ffffff', opacity: 0 });
   for (const t of [0, 180, 360, 540, 720]) {
-    el(chart, 'line', { x1: xOf(t), y1: Y1, x2: xOf(t), y2: Y0, stroke: '#2a2b2d' });
+    el(chart, 'line', { x1: xOf(t), y1: Y1, x2: xOf(t), y2: Y0, stroke: '#2a2a2a' });
     txt(chart, xOf(t), Y0 + 11, t === 360 ? 'TDC 360°' : t === 0 || t === 720 ? 'TDC' : 'BDC', { 'text-anchor': 'middle', 'font-size': 9 });
   }
   const lifts = el(chart, 'g', {});
-  el(chart, 'line', { x1: X0, y1: Y0, x2: X1, y2: Y0, stroke: '#3a3b3e' });
+  el(chart, 'line', { x1: X0, y1: Y0, x2: X1, y2: Y0, stroke: '#3a3a3a' });
   const yLab = [0, 1, 2, 3].map(() => txt(chart, X0 - 4, 0, '', { 'text-anchor': 'end', 'font-size': 9 }));
-  const yLin = [0, 1, 2, 3].map(() => el(chart, 'line', { x1: X0, x2: X1, stroke: '#1d1e20' }));
-  const trace = el(chart, 'path', { stroke: '#f4f3ef', 'stroke-width': 2, fill: 'none' });
-  const traceRef = el(chart, 'path', { stroke: '#69db7c', 'stroke-width': 1, fill: 'none', 'stroke-dasharray': '4 3', opacity: 0.6 });
+  const yLin = [0, 1, 2, 3].map(() => el(chart, 'line', { x1: X0, x2: X1, stroke: '#1f1f1f' }));
+  const trace = el(chart, 'path', { stroke: '#f2f2f2', 'stroke-width': 2, fill: 'none' });
+  const traceRef = el(chart, 'path', { stroke: '#3fd47f', 'stroke-width': 1, fill: 'none', 'stroke-dasharray': '4 3', opacity: 0.6 });
   const cursor = el(chart, 'line', { y1: Y1, y2: Y0, stroke: '#ff3b30', opacity: 0.4 });
   const dot = el(chart, 'circle', { r: 5, fill: '#ff3b30' });
-  const note = txt(chart, X1 - 4, Y1 + 12, '', { 'text-anchor': 'end', 'font-size': 10, fill: '#c9c8c3' });
+  const note = txt(chart, X1 - 4, Y1 + 12, '', { 'text-anchor': 'end', 'font-size': 10, fill: '#cccccc' });
   // valve lift strips under the trace
   const liftPath = (v: 'intake' | 'exhaust') => {
     let d = '';
     for (let t = 0; t <= 720; t += 3) d += `${t ? 'L' : 'M'}${xOf(t).toFixed(1)} ${(Y0 - 26 * valveLift(t, v)).toFixed(1)} `;
     return d;
   };
-  el(lifts, 'path', { d: liftPath('intake'), stroke: '#6fd3ff', fill: 'none', opacity: 0.45 });
-  el(lifts, 'path', { d: liftPath('exhaust'), stroke: '#b5b3ac', fill: 'none', opacity: 0.45 });
-  txt(lifts, xOf(90), Y0 - 30, 'intake lift', { 'font-size': 8, fill: '#6fd3ff', 'text-anchor': 'middle' });
-  txt(lifts, xOf(618), Y0 - 30, 'exhaust lift', { 'font-size': 8, fill: '#b5b3ac', 'text-anchor': 'middle' });
+  el(lifts, 'path', { d: liftPath('intake'), stroke: '#4ea4ff', fill: 'none', opacity: 0.45 });
+  el(lifts, 'path', { d: liftPath('exhaust'), stroke: '#b3b3b3', fill: 'none', opacity: 0.45 });
+  txt(lifts, xOf(90), Y0 - 30, 'intake lift', { 'font-size': 8, fill: '#4ea4ff', 'text-anchor': 'middle' });
+  txt(lifts, xOf(618), Y0 - 30, 'exhaust lift', { 'font-size': 8, fill: '#b3b3b3', 'text-anchor': 'middle' });
   let key = '', yMax = 1000;
   const yOf = (p: number) => Y0 - ((Y0 - Y1) * p) / yMax;
   function drawChart(c: ReturnType<typeof cycleForCylinder>) {
@@ -323,19 +323,19 @@ export function mountCycle(root: HTMLElement): void {
     clipRect.setAttribute('height', String(Math.max(2, top - DECK + 26))); // includes the piston bowl
     const comp = st === 'compression' ? clamp((th - VT.intakeCloses + 35) / 180, 0, 1) : 0;
     const burnT = cyc.fuel > 0 ? th - 356 : -1;
-    let col = '#6fd3ff', op = 0.12;
+    let col = '#4ea4ff', op = 0.12;
     if (st === 'compression') { col = `rgb(${111 + 144 * comp},${211 - 80 * comp},${255 - 210 * comp})`; op = 0.12 + 0.28 * comp * comp; }
     if (st === 'power') {
       if (burnT >= 0) { const f = clamp(1 - burnT / 150, 0, 1); col = `rgb(255,${Math.round(90 + 80 * f)},${Math.round(30 * f)})`; op = 0.15 + 0.4 * f; }
-      else { col = '#f5a623'; op = 0.35; }
+      else { col = '#ffb020'; op = 0.35; }
     }
-    if (st === 'exhaust') { col = '#7a7a82'; op = 0.22; }
+    if (st === 'exhaust') { col = '#808080'; op = 0.22; }
     set(gas, { fill: col, opacity: op });
     // cylinder particles: tumble while air moves, crowd as the volume shrinks
     const h = Math.max(4, top - DECK);
     const li = valveLift(th, 'intake'), le = valveLift(th, 'exhaust');
     const spin = (0.5 + 2.5 * li + (st === 'compression' ? 0.6 : 0) + (st === 'power' ? 1.2 : 0)) * dt * (U.speed / 60);
-    const pc = st === 'intake' ? '#8fe3ff' : st === 'compression' ? (comp > 0.85 ? '#ffd27a' : '#bfe8ff') : st === 'power' ? (burnT >= 0 && burnT < 90 ? '#ffe08a' : '#c9a07a') : '#a9a7a0';
+    const pc = st === 'intake' ? '#a8d4ff' : st === 'compression' ? (comp > 0.85 ? '#ffb020' : '#a8d4ff') : st === 'power' ? (burnT >= 0 && burnT < 90 ? '#ffd27a' : '#ffb020') : '#b3b3b3';
     for (const q of P) {
       const du = q.u - 0.5, dv = q.v - 0.5;
       const ca = Math.cos(spin), sa = Math.sin(spin);

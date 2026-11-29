@@ -1,0 +1,90 @@
+/* =====================================================================
+   TEK DESIGN SYSTEM · simulator layer
+   Loaded after every simulator stylesheet (see src/ui/main.ts).
+   Rules: black field, white type, one signal colour per meaning,
+   square surfaces, round only for dots and the primary pill.
+   ===================================================================== */
+@import './tek.css';
+
+/* ---------- page header ---------- */
+.wrap{max-width:1360px}
+.top{border-bottom:1px solid var(--line);padding-bottom:var(--s-4);margin-bottom:var(--s-4)}
+#pageTitle,.top h1{font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.02em;font-size:clamp(30px,4.2vw,54px);line-height:1;color:var(--white);animation:tek-rise var(--t-slow) var(--ease) both}
+.sub{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;color:var(--muted);margin-top:var(--s-3)}
+.clock{color:var(--muted)}.clock b{color:var(--white)}
+
+/* ---------- page navigation: numbered index, Palantir-style ---------- */
+.pnav{counter-reset:pg;gap:1px;background:var(--line);border:1px solid var(--line)}
+.pnav button{counter-increment:pg;background:var(--bg);border:0;border-top:2px solid transparent;padding:var(--s-3) var(--s-4) var(--s-4);transition:background var(--t-fast) var(--ease),border-color var(--t-fast) var(--ease)}
+.pnav button::before{content:counter(pg,decimal-leading-zero);font-family:var(--f-mono);font-size:10px;letter-spacing:var(--track-label);color:var(--dim)}
+.pnav button b{font-family:var(--f-sans);font-weight:400;font-size:18px;letter-spacing:-.01em;color:var(--ink2)}
+.pnav button span{color:var(--dim)}
+.pnav button:hover{background:var(--k-2)}
+.pnav button.on{background:var(--k-2);border-top-color:var(--white)}
+.pnav button.on::before{color:var(--red)}
+.pnav button.on b{color:var(--white)}
+
+/* ---------- panels ---------- */
+.panel{background:var(--panel);border:1px solid var(--line)}
+.panel>h2{font-family:var(--f-mono);font-size:11px;letter-spacing:var(--track-label);color:var(--muted)}
+.panel>h2:before{width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:1}
+h3{font-family:var(--f-mono);letter-spacing:var(--track-label);color:var(--muted)}
+.box,.testbox,.egCard,.egRead div,.egSys>div,.hTop,#hSection,.abTest,.lnProc,.lnQ,.lnFault,.scanDetail,.idp,.byte{background:var(--k-2);border-color:var(--line)}
+.lab{font-family:var(--f-mono);letter-spacing:var(--track-label);color:var(--muted)}
+.lab b{color:var(--white)}
+
+/* ---------- controls ---------- */
+button,select,input[type=text],input:not([type]),.lnSearch,.egCalc input{background:var(--k-2);border:1px solid var(--line2);color:var(--ink);border-radius:0;transition:border-color var(--t-fast) var(--ease),background var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+button:hover:not(:disabled){background:var(--k-3);border-color:var(--k-11)}
+button.dark{background:var(--ink);color:var(--bg);border-color:var(--ink);border-radius:999px;padding-left:18px;padding-right:18px}
+button.dark:hover:not(:disabled){background:var(--white);border-color:var(--white)}
+button.alert{color:var(--red);border-color:var(--red)}
+button.alert:hover:not(:disabled){background:var(--red);color:var(--bg);border-color:var(--red)}
+.seg{border-color:var(--line2)}
+.seg button.on,.fnRow button.on,#dtPartList button.on,#abHold.on{background:var(--ink);color:var(--bg)}
+input[type=range]{accent-color:var(--ink)}
+.abDash input[type=range]{accent-color:var(--ink)}
+.nav button.on,.tabs button.on,.scanTabs button.on{color:var(--white);border-bottom-color:var(--white)}
+.canNav button.on,.hSecs button.on,.lnList button.on,.lnTabs button.on,.lnAreas button.on{background:var(--k-3);border-color:var(--ink);color:var(--white)}
+.v3chips button.on{border-color:var(--ink);color:var(--white)}
+.egSix button.on{border-color:var(--white)}
+
+/* live readouts: white mono, not coloured */
+.status{color:var(--ink2);border-top-color:var(--line)}
+.status .w{color:var(--amber)}.status .r{color:var(--red-lt)}
+.mini b{color:var(--white)}
+
+/* ---------- diagrams: every drawn schematic sits on the dot field ---------- */
+#net,#dmm,#abSvg,#dtSvg,#dtSpec,#egCyl,#egChart,#egPartsSvg,#scope,.scope,#sec-learn .lnFig{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);background-size:16px 16px;border:1px solid var(--line);border-radius:0}
+#sec-learn .lnFig figcaption{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.02em;color:var(--muted)}
+
+/* 3D viewports keep their own scene; only the frame follows the guide */
+#h3d,.v3box{border:1px solid var(--line);border-radius:0}
+.h3lab{font-family:var(--f-mono);background:rgba(0,0,0,.72);border-color:var(--line2);color:var(--ink)}
+.h3lab.on,.h3lab.seg.on{border-color:var(--white);color:var(--white)}
+
+/* ---------- big numbers use the dot-matrix face ---------- */
+.egStroke{font-family:var(--f-display);font-weight:700;font-size:30px;letter-spacing:.04em}
+.hTop .labor b{font-family:var(--f-display);font-weight:700;font-size:28px}
+.egRead b{font-family:var(--f-mono)}
+
+/* ---------- course ---------- */
+#sec-learn .lnBody h3{font-family:var(--f-sans);font-weight:300;letter-spacing:-.02em}
+.lnAreas button{background:var(--k-2);border-color:var(--line2)}
+.lnSims a{border-radius:999px;background:transparent;border-color:var(--line2)}
+.lnSims a:hover{border-color:var(--white);color:var(--white)}
+.lnCaution{color:var(--amber-lt)}.lnCaution::before{color:var(--amber)}
+.lnFault{border-left-color:var(--red)}
+
+/* links: white, underlined, no colour */
+a{color:var(--ink);text-decoration-color:var(--dim);text-underline-offset:3px}
+a:hover{text-decoration-color:var(--ink)}
+.lnSrc a{color:var(--ink2)}
+
+/* scroll bars */
+*{scrollbar-color:var(--k-6) transparent;scrollbar-width:thin}
+
+/* sections appear with a short rise when a page opens */
+.tabsec.on>.panel{animation:tek-rise var(--t-med) var(--ease) both}
+/* collapsible panels already carry a caret; no second marker */
+.panel>h2.togH:before{display:none}
