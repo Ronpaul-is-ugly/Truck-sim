@@ -6,6 +6,7 @@ import THREE from './three-global';
 import './engine.css';
 import { paintRig, poseRig, type TruckRig } from './truck-model';
 import { PT_TEARDOWN, type PtPart } from './powertrain-teardown-data';
+import { createRoadranger } from './roadranger';
 
 type V3 = [number, number, number];
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -13,7 +14,7 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 // forward-rear wheel end (the one the list takes apart)
 const SHAFT_OF: Record<string, string> = { fL: 'frShaftL', fR: 'frShaftR', rL: 'rrShaftL', rR: 'rrShaftR' };
 
-interface Saved { m: THREE.Mesh; parent: THREE.Object3D; pos: THREE.Vector3; quat: THREE.Quaternion; scale: THREE.Vector3; spot: unknown; vis: boolean; p0?: THREE.Vector3; sub: string }
+interface Saved { m: THREE.Mesh; parent: THREE.Object3D; pos: THREE.Vector3; quat: THREE.Quaternion; scale: THREE.Vector3; spot: unknown; vis: boolean; p0?: THREE.Vector3; sub: string; ex?: THREE.Vector3 }
 interface Unit {
   part: PtPart;
   order: number;
@@ -28,6 +29,7 @@ export interface PtContext {
   group(): THREE.Group | null;
   camera(): THREE.Camera | undefined;
   fly(p: THREE.Vector3, t: THREE.Vector3): void;
+  renderer(): THREE.WebGLRenderer | undefined;
   box: HTMLElement;
   onExit(): void;
 }
@@ -48,7 +50,7 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
   ins.hidden = true;
   ins.innerHTML = `<b id="ptInsName"></b><span class="tdStepTxt" id="ptStepTxt"></span>
     <span class="tdBenchBtns"><button id="ptBPrev">◂ Put back</button><button id="ptBNext" class="dark">Take off next ▸</button><button id="ptBAll">All apart</button><button id="ptBNone">Reassemble</button></span>
-    <button id="ptBack">Back to the truck</button>`;
+    <button id="ptSpin" hidden>Turn the input shaft</button><button id="ptBack">Back to the truck</button>`;
   ctx.box.appendChild(ins);
   const labs = document.createElement('div');
   labs.className = 'h3labels ptLabs';
@@ -92,24 +94,30 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
       g.name = 'td_' + part.id;
       units.set(part.id, { part, order, g, meshes: [], removed: false, bench: new THREE.Vector3(), subs: [] });
     });
-    const found: [THREE.Mesh, string, string][] = [];
+    const found: [THREE.Mesh, string, string, THREE.Vector3 | undefined][] = [];
+    const m3 = new THREE.Matrix3();
     rig.root.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
-      let td: string | undefined, sub: string | undefined, wheel: string | undefined;
+      let td: string | undefined, sub: string | undefined, wheel: string | undefined, ex: THREE.Vector3 | undefined;
       for (let p: THREE.Object3D | null = m; p && p !== rig.root; p = p.parent) {
         td = td ?? p.userData.td;
         sub = sub ?? p.userData.sub;
         wheel = wheel ?? p.userData.wheel;
+        // `ex`: the way this piece comes off on the bench, in its parent's frame (e.g. a U-joint cup along its trunnion)
+        const e = p.userData.ex;
+        if (!ex && Array.isArray(e) && p.parent) ex = new THREE.Vector3(e[0], e[1], e[2]).applyMatrix3(m3.setFromMatrix4(p.parent.matrixWorld));
       }
+      // numbered pieces (cup0..cup3) are one bench step and one card; each still moves its own way
+      sub = sub?.replace(/\d+$/, '');
       if (!td) return;
       if (td === 'shaft') td = wheel ? SHAFT_OF[wheel] : undefined;
       else if (td.startsWith('we') && wheel !== 'fL') td = undefined;
-      if (td && units.has(td)) found.push([m, td, sub || 'main']);
+      if (td && units.has(td)) found.push([m, td, sub || 'main', ex]);
     });
-    for (const [m, td, sub] of found) {
+    for (const [m, td, sub, ex] of found) {
       const u = units.get(td)!;
-      u.meshes.push({ m, parent: m.parent!, pos: m.position.clone(), quat: m.quaternion.clone(), scale: m.scale.clone(), spot: m.userData.spot, vis: m.visible, sub });
+      u.meshes.push({ m, parent: m.parent!, pos: m.position.clone(), quat: m.quaternion.clone(), scale: m.scale.clone(), spot: m.userData.spot, vis: m.visible, sub, ex });
       if (!u.subs.includes(sub)) u.subs.push(sub);
     }
     for (const u of units.values()) {
@@ -223,6 +231,16 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
       return;
     }
     const p = u.part;
+    if (RR.on && RR.m && S.inspect === p.id) {
+      const st = RR.m.steps()[RR.m.step()], T = st.task;
+      card.innerHTML = `<h4>${esc(st.t)} <span class="muted small" style="letter-spacing:.08em">· step ${RR.m.step() + 1} of ${RR.m.steps().length}</span></h4>
+        <ol class="small" style="margin:6px 0 8px;padding-left:20px">${st.body.map((b: string) => `<li>${esc(b)}</li>`).join('')}</ol>
+        <p class="small muted">${esc(st.ref)}</p>
+        ${T && T.type === 'mc' ? `<div class="tdSub"><b>Check yourself</b><p>${esc(T.q)}</p><div class="tdSubs">${T.opts.map((o: string, i: number) => `<button data-mc="${i}" class="${RR.mc === i ? 'on' : ''}">${esc(o)}</button>`).join('')}</div>${RR.mc !== null ? `<p class="${RR.mc === T.ok ? 'ok' : 'bad'} small">${RR.mc === T.ok ? 'Right. ' : 'Not quite. '}${esc(T.why)}</p>` : ''}</div>` : ''}
+        ${T && T.type === 'chk' ? `<div class="tdSub"><b>Before you start</b><ul class="small" style="margin:4px 0;padding-left:18px">${T.items.map((x: string) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+        <p class="small muted" style="margin-top:8px">Eaton Fuller Roadranger twin countershaft: a 5-speed front section with two countershafts that share the load, and a 2-speed planetary-style range in the auxiliary section. The automated version on this truck is built on the same gearbox. Procedures: Eaton Fuller TRSM0550, TRSM0670, RTOF-11610.</p>`;
+      return;
+    }
     const why = !u.removed && !canRemove(u) ? `<p class="small muted">Comes off after: ${esc(blockersOff(u).join(', '))}.</p>` : '';
     const ib = u.removed ? installBlockers(u) : [];
     const whyIn = u.removed && ib.length ? `<p class="small muted">Goes back on after: ${esc(ib.join(', '))}.</p>` : '';
@@ -338,6 +356,7 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
   const flyBench = () => ctx.fly(new THREE.Vector3(-2.2, 5.4, 10.5), new THREE.Vector3(-2.6, 0.2, 3.0));
 
   // ---------------- inspection bench ----------------
+  const EX_DIST = 0.09;
   const FALLBACK: V3[] = [[0, 1, 0], [0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0.7, 0.7, 0], [-0.7, 0.7, 0], [0, 0.7, 0.7], [0, 0.7, -0.7]];
   function enterInspect(id: string) {
     const u = S.byId.get(id);
@@ -359,6 +378,10 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
     u.g.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(u.g);
     const ctr = bb.getCenter(new THREE.Vector3()), size = bb.getSize(new THREE.Vector3()).length();
+    if (id === 'trans') {
+      startRR(u, ctr);
+      return;
+    }
     const order = (u.part.bench ?? []).filter((s) => u.subs.includes(s));
     S.bench.order = order;
     S.bench.step = 0;
@@ -384,6 +407,7 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
     const dir = new THREE.Vector3(0.75, 0.6, 1.1).normalize();
     c2.y += r * 0.12; // room for the bench controls across the top
     ctx.fly(c2.clone().addScaledVector(dir, Math.max(0.45, r * 1.75)), c2);
+    lastLook.copy(c2);
     ins.hidden = false;
     I('ptInsName').textContent = u.part.name;
     buildSubLabels(u);
@@ -395,6 +419,7 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
     const u = S.byId.get(S.inspect);
     S.inspect = null;
     S.subSel = null;
+    stopRR();
     for (const h of S.hidden) h.o.visible = h.v;
     S.hidden = [];
     if (u)
@@ -417,7 +442,9 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
     for (const s of u.meshes) {
       const k = S.bench.k.get(s.sub) ?? 0, d = S.bench.dir.get(s.sub);
       s.m.position.copy(s.p0!);
-      if (d && k) s.m.position.addScaledVector(d, k * S.bench.dist);
+      if (!k) continue;
+      if (s.ex) s.m.position.addScaledVector(s.ex, k * EX_DIST); // small pieces pressed off along their own axis
+      else if (d) s.m.position.addScaledVector(d, k * S.bench.dist);
     }
   }
   function stepBench(dt: number) {
@@ -434,6 +461,17 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
   function renderBench() {
     const u = S.inspect ? S.byId.get(S.inspect) : null;
     if (!u) return;
+    I('ptSpin').hidden = !RR.on;
+    if (RR.on && RR.m) {
+      const n = RR.m.steps().length, st = RR.m.step();
+      I('ptStepTxt').textContent = `Step ${st + 1} of ${n} · ${RR.m.viewName()}`;
+      (I('ptBPrev') as HTMLButtonElement).disabled = st === 0;
+      (I('ptBNext') as HTMLButtonElement).disabled = st >= n - 1;
+      I('ptBNext').textContent = st < n - 1 ? `Next: ${RR.m.steps()[st + 1].t} ▸` : 'Fully apart';
+      (I('ptBAll') as HTMLButtonElement).disabled = st >= n - 1;
+      (I('ptBNone') as HTMLButtonElement).disabled = st === 0;
+      return;
+    }
     const n = S.bench.order.length, st = S.bench.step;
     const name = (id: string) => u.part.subs.find((x) => x.id === id)?.name ?? id;
     I('ptStepTxt').textContent = !n ? 'One piece' : st === 0 ? `Assembled · ${n} pieces come off` : st === n ? `Fully apart · ${n} of ${n}` : `${st} of ${n} off · last: ${name(S.bench.order[st - 1])}`;
@@ -444,9 +482,29 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
     (I('ptBNone') as HTMLButtonElement).disabled = st === 0;
   }
   function benchGo(step: number) {
+    const fwd = step > S.bench.step;
     S.bench.step = Math.max(0, Math.min(S.bench.order.length, step));
     renderBench();
+    // small pieces (U-joint cups, needles, seals) on a long part: bring the camera in to where they come off
+    const u = S.inspect ? S.byId.get(S.inspect) : null, sid = S.bench.order[S.bench.step - 1];
+    if (!fwd || !u || !sid) return;
+    const ms = u.meshes.filter((m) => m.sub === sid && m.ex);
+    if (!ms.length) return;
+    const ub = new THREE.Box3();
+    u.meshes.forEach((m) => ub.expandByObject(m.m));
+    const near = ms.reduce((a, b) => (b.m.getWorldPosition(new THREE.Vector3()).distanceTo(lastLook) < a.m.getWorldPosition(new THREE.Vector3()).distanceTo(lastLook) ? b : a));
+    const sb = new THREE.Box3();
+    // the joint nearest to where we already look: its pieces of this step, where they end up
+    ms.forEach((m) => {
+      const p = m.m.getWorldPosition(new THREE.Vector3());
+      if (p.distanceTo(near.m.getWorldPosition(new THREE.Vector3())) < 0.15) sb.expandByPoint(p.clone().addScaledVector(m.ex!, EX_DIST)).expandByPoint(p);
+    });
+    if (sb.isEmpty() || sb.getSize(new THREE.Vector3()).length() > ub.getSize(new THREE.Vector3()).length() * 0.4) return;
+    const c = sb.getCenter(new THREE.Vector3());
+    lastLook.copy(c);
+    ctx.fly(c.clone().add(new THREE.Vector3(0.22, 0.2, 0.32)), c);
   }
+  const lastLook = new THREE.Vector3();
   function buildSubLabels(u: Unit) {
     labs.innerHTML = '';
     S.subLabs = [];
@@ -469,6 +527,81 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
     render();
   }
 
+  // ---------------- Roadranger transmission on the bench ----------------
+  const RR = { m: null as ReturnType<typeof createRoadranger> | null, on: false, spin: false, mc: null as number | null, labs: new Map<string, HTMLElement>(), view: '' };
+  function envMap() {
+    for (const m of S.rig?.base.values() ?? []) {
+      const e = (m as THREE.MeshStandardMaterial).envMap;
+      if (e) return e;
+    }
+    return null;
+  }
+  function startRR(u: Unit, ctr: THREE.Vector3) {
+    if (!RR.m) RR.m = createRoadranger({ envMap: envMap() });
+    const m = RR.m;
+    S.hidden.push({ o: u.g, v: u.g.visible });
+    u.g.visible = false;
+    S.rig!.root.add(m.root);
+    m.root.position.copy(ctr).add(new THREE.Vector3(0.12, 0, 0));
+    m.go(0, true);
+    m.place();
+    const r = ctx.renderer();
+    if (r) r.localClippingEnabled = true; // the cutaway case
+    RR.on = true;
+    RR.spin = false;
+    RR.mc = null;
+    RR.view = '';
+    S.bench.order = [];
+    ins.hidden = false;
+    I('ptInsName').textContent = 'Roadranger 10-speed overhaul';
+    I('ptSpin').textContent = 'Turn the input shaft';
+    rrStep(0, true);
+  }
+  function rrStep(i: number, instant = false) {
+    if (!RR.m) return;
+    RR.m.go(i, instant);
+    RR.mc = null;
+    const [p, t] = RR.m.camera();
+    ctx.fly(p, t);
+    renderBench();
+    render();
+  }
+  function stopRR() {
+    if (!RR.on || !RR.m) return;
+    RR.on = false;
+    RR.m.root.parent?.remove(RR.m.root);
+    RR.labs.forEach((el) => el.remove());
+    RR.labs.clear();
+    const r = ctx.renderer();
+    if (r) r.localClippingEnabled = false;
+    I('ptSpin').hidden = true;
+  }
+  function rrFrame(now: number, dt: number) {
+    const m = RR.m!, cam = ctx.camera();
+    if (RR.spin) m.spin(dt * 1.2);
+    const { labels } = m.frame(now);
+    if (!cam) return;
+    const w = ctx.box.clientWidth, h = ctx.box.clientHeight, seen = new Set<string>();
+    for (const [id, nm, p] of labels as [string, string, THREE.Vector3][]) {
+      let el = RR.labs.get(id);
+      if (!el) {
+        el = document.createElement('div');
+        el.className = 'h3lab v3spot';
+        labs.appendChild(el);
+        RR.labs.set(id, el);
+      }
+      if (el.textContent !== nm) el.textContent = nm;
+      v.copy(p).project(cam);
+      el.style.display = v.z > 1 ? 'none' : '';
+      el.style.left = `${((v.x + 1) / 2) * w}px`;
+      el.style.top = `${((1 - v.y) / 2) * h}px`;
+      seen.add(id);
+    }
+    RR.labs.forEach((el, id) => {
+      if (!seen.has(id)) el.style.display = 'none';
+    });
+  }
+
   // ---------------- per frame ----------------
   let last = 0;
   const v = new THREE.Vector3();
@@ -478,6 +611,7 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
     last = now;
     stepAnim(now);
     stepBench(dt);
+    if (RR.on) rrFrame(now, dt);
     const cam = ctx.camera();
     if (S.subLabs.length && cam) {
       const w = ctx.box.clientWidth, h = ctx.box.clientHeight;
@@ -534,20 +668,28 @@ export function mountPtTeardown(panel: HTMLElement, ctx: PtContext) {
     } else if (t.id === 'ptIns') {
       if (S.inspect === u.part.id) exitInspect();
       else enterInspect(u.part.id);
+    } else if (t.dataset.mc !== undefined && RR.on) {
+      RR.mc = Number(t.dataset.mc);
+      renderCard();
     } else if (t.dataset.sub) {
       if (S.inspect !== u.part.id) enterInspect(u.part.id);
       pickSub(t.dataset.sub);
     }
   });
   I('ptBack').addEventListener('click', () => exitInspect());
+  I('ptSpin').addEventListener('click', () => {
+    RR.spin = !RR.spin;
+    I('ptSpin').textContent = RR.spin ? 'Stop turning' : 'Turn the input shaft';
+  });
   I('ptBNext').addEventListener('click', () => {
+    if (RR.on) return rrStep(RR.m!.step() + 1);
     const id = S.bench.order[S.bench.step];
     benchGo(S.bench.step + 1);
     if (id && S.subSel !== id) pickSub(id);
   });
-  I('ptBPrev').addEventListener('click', () => benchGo(S.bench.step - 1));
-  I('ptBAll').addEventListener('click', () => benchGo(S.bench.order.length));
-  I('ptBNone').addEventListener('click', () => benchGo(0));
+  I('ptBPrev').addEventListener('click', () => (RR.on ? rrStep(RR.m!.step() - 1, true) : benchGo(S.bench.step - 1)));
+  I('ptBAll').addEventListener('click', () => (RR.on ? rrStep(RR.m!.steps().length - 1) : benchGo(S.bench.order.length)));
+  I('ptBNone').addEventListener('click', () => (RR.on ? rrStep(0, true) : benchGo(0)));
 
   return { enter, exit, frame, pick, active: () => S.on, state: S };
 }

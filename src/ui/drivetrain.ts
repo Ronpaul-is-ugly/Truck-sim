@@ -397,6 +397,7 @@ const PT = mountPtTeardown($('dtTd'), {
   group: () => D3.g,
   camera: () => dt3.camera,
   fly: (p, t) => dt3.fly(p, t),
+  renderer: () => dt3.renderer,
   box: $('dt3d'),
   onExit: () => {
     $('dtTd').hidden = true;
