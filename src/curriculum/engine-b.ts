@@ -124,6 +124,7 @@ export const ENGINE_B: Lesson[] = [
       },
       {
         h: 'Selective catalytic reduction and DEF',
+        fig: 'aftertreatment',
         p: [
           'SCR reduces NOx using ammonia. A doser sprays diesel exhaust fluid (DEF: 32.5% high-purity urea in deionized water, ISO 22241) into the exhaust upstream of the SCR catalyst. Heat converts the urea to ammonia, which reacts with NOx on the catalyst to form nitrogen and water. A well-working SCR removes more than 90–95% of engine-out NOx. An ammonia slip catalyst after the SCR oxidizes leftover ammonia.',
           'NOx sensors before and after the SCR (SPN 3216 and 3226) let the ECM calculate conversion efficiency and adjust dosing. If efficiency drops, the ECM logs a fault and, under EPA rules, begins a progressive inducement: warnings, then torque derate, then a road-speed limit (typically 5 mph after a period) until the problem is fixed. The same inducement applies to an empty DEF tank or wrong fluid in the tank.',

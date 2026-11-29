@@ -1,6 +1,7 @@
 // Integrity checks for the course data: unique ids, valid quiz answers, known sources, and minimum depth per lesson.
 import { describe, expect, it } from 'vitest';
 import { AREAS, LESSONS, SOURCES, sourceById, lessonWords } from '../src/curriculum';
+import { FIGURES } from '../src/curriculum/figures';
 
 describe('curriculum data', () => {
   it('has unique lesson, source and procedure ids', () => {
@@ -48,5 +49,9 @@ describe('curriculum data', () => {
   it('links only to simulator pages that exist', () => {
     const pages = ['#learn', '#engine', '#air', '#drive', '#meter', '#bus', '#can', '#scan', '#faults', '#codes', '#reference', '#tools'];
     LESSONS.forEach((l) => (l.sim || []).forEach((s) => expect(pages, l.id).toContain(s.href)));
+  });
+  it('references only diagrams that exist', () => {
+    LESSONS.forEach((l) => l.sections.forEach((s) => { if (s.fig) expect(Object.keys(FIGURES), l.id).toContain(s.fig); }));
+    Object.values(FIGURES).forEach((f) => expect(f.svg.startsWith('<svg')).toBe(true));
   });
 });

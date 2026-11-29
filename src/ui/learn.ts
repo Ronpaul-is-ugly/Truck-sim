@@ -3,6 +3,7 @@
 // the last lesson opened are kept in localStorage (per browser only).
 import './learn.css';
 import { AREAS, LESSONS, lessonById, lessonsIn, lessonWords, sourceById, type AreaId, type Lesson } from '../curriculum';
+import { FIGURES } from '../curriculum/figures';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const KEY = 'tek.learn.v1';
@@ -72,7 +73,7 @@ function bodyHTML(l: Lesson): string {
   switch (tab) {
     case 'read':
       return `<div class="lnSec"><h4>You will be able to</h4><ul class="lnObj">${l.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
-        ${l.sections.map((s) => `<h5>${esc(s.h)}</h5>${s.p.map((p) => `<p>${esc(p)}</p>`).join('')}${s.list ? `<ul>${s.list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`).join('')}
+        ${l.sections.map((s) => `<h5>${esc(s.h)}</h5>${s.p.map((p) => `<p>${esc(p)}</p>`).join('')}${s.list ? `<ul>${s.list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${s.fig && FIGURES[s.fig] ? `<figure class="lnFig">${FIGURES[s.fig].svg}<figcaption>${esc(FIGURES[s.fig].caption)}</figcaption></figure>` : ''}`).join('')}
         ${l.sim?.length ? `<h4>Practise in the simulator</h4><div class="lnSims">${l.sim.map((s) => `<a href="${esc(s.href)}">${esc(s.label)} ▸</a>`).join('')}</div>` : ''}</div>`;
     case 'specs':
       return `<p class="muted small">Typical values for teaching. Always work to the OEM specification for the exact engine or component.</p><table class="syFacts">${(l.specs || []).map((s) => `<tr><th>${esc(s.item)}</th><td>${esc(s.value)}${s.note ? `<div class="muted small" style="font-family:inherit">${esc(s.note)}</div>` : ''}</td></tr>`).join('')}</table>`;

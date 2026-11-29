@@ -398,6 +398,7 @@ export const ENGINE_A: Lesson[] = [
     sections: [
       {
         h: 'Oil flow',
+        fig: 'lube-flow',
         p: [
           'A gear-type oil pump driven by the crankshaft or gear train picks up oil through a screened pickup tube in the pan. It pushes oil through the oil cooler and full-flow filters into the main oil gallery. From there drillings feed the main bearings; drillings in the crankshaft carry oil to the rod bearings. Separate passages feed the camshaft bearings and rocker shafts, the gear train, the turbocharger, the air compressor, and the piston cooling jets that spray oil under each piston crown.',
           'A pressure regulating valve keeps gallery pressure steady by returning extra oil to the pan, and a pump relief valve protects against very high pressure when oil is cold. Filter bypass valves open if a filter is plugged or the oil is very cold, so the engine still gets (unfiltered) oil rather than none. The oil cooler, a plate or tube heat exchanger in the coolant, keeps oil temperature controlled; a thermostatic valve may bypass it when cold.',
@@ -484,6 +485,7 @@ export const ENGINE_A: Lesson[] = [
     sections: [
       {
         h: 'Flow and components',
+        fig: 'cooling-flow',
         p: [
           'A belt- or gear-driven centrifugal water pump pushes coolant through the oil cooler and block, around the liners, up through the head, and to the thermostat housing. When the engine is cold, the thermostats (heavy-duty engines often have two) send coolant back to the pump through a bypass so the engine warms quickly. As coolant reaches the opening temperature, the thermostats open and send coolant to the radiator. The radiator, in front of the engine with the charge air cooler and A/C condenser, rejects heat to air drawn through by the fan.',
           'Coolant also flows through the EGR cooler (a major heat load on EGR engines), the air compressor head, the transmission or retarder cooler on some trucks, the cab heater cores, and DEF tank and line heating. A surge (expansion) tank above the highest point lets air separate out and gives room for coolant to expand; a de-aeration line from the top of the engine and radiator feeds it.',
