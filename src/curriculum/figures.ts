@@ -50,15 +50,15 @@ const AIR = svg(720, 330, [
   path('M250 43 H286'),
   path('M400 33 H446', GREEN), path('M400 53 L446 88', COLD),
   label(423, 22, 'check'), label(423, 100, 'check'),
-  path('M570 30 H630 V36', GREEN), path('M570 90 H620 V90 L640 90 V88', COLD),
+  path('M570 30 H630 V36', GREEN), path('M570 90 H592 V63 H606', COLD),
   path('M60 66 V106', AMBER, true), label(70, 88, 'senses supply', MUTED, 'start'),
   path('M110 130 H200 V70', AMBER, true), label(155, 125, 'unload signal'),
   path('M680 86 V166', GREEN, true), label(688, 130, 'control', MUTED, 'start'),
-  path('M640 86 V100 H460 V166', COLD, true),
+  path('M640 86 V140 H460 V166', COLD, true),
   path('M655 210 V266', GREEN),
   path('M460 210 V266', COLD),
-  path('M345 66 V230 H220 V214', AMBER), label(300, 245, 'supply to spring brakes'),
-  path('M290 190 H560 V290 H596', AMBER, true), label(560, 310, 'hold-off air'),
+  path('M345 66 V150 H220 V166', AMBER), label(282, 144, 'supply to spring brakes'),
+  path('M260 210 V232 H560 V290 H596', AMBER, true), label(560, 310, 'hold-off air'),
 ].join(''), [LINE, GREEN, COLD, AMBER]);
 
 const AFTER = svg(760, 210, [

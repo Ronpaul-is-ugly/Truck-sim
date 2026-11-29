@@ -60,3 +60,4 @@ body[data-page="learn"] #ctrlCard{display:none}
 #sec-learn .lnFig{margin:14px 0 18px;padding:12px;background:#101112;border:1px solid #2a2b2d;border-radius:6px}
 #sec-learn .lnFig svg{display:block;width:100%;height:auto;max-height:420px}
 #sec-learn .lnFig figcaption{margin-top:8px;font-size:12.5px;color:#a9a7a0;line-height:1.45}
+@media(max-width:700px){#sec-learn .lnFig{overflow-x:auto}#sec-learn .lnFig svg{min-width:640px;max-height:none}#sec-learn .lnFig figcaption{position:sticky;left:0;max-width:calc(100vw - 60px)}}
