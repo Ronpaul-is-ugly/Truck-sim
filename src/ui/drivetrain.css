@@ -20,3 +20,9 @@
 #dtFlow,#dtGears{overflow-x:auto;max-width:100%}
 @media (max-width:600px){.dtFlowTab td.mono{white-space:normal}.sct.dtGearTab td,.sct.dtGearTab th{padding:5px 4px}}
 .dt3box.nolabels .h3lab{display:none}
+/* powertrain teardown */
+.ptSteps{max-height:330px}
+.ptSteps li.ptArea{grid-column:1/-1;cursor:default;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);background:var(--k-2,transparent)}
+.ptSteps li.ptArea:hover{background:var(--k-2,transparent)}
+.dt3box .ptLabs .h3lab{cursor:pointer}
+.dt3box.nolabels .ptLabs .h3lab{display:block}
