@@ -6,3 +6,5 @@ import './drivetrain';
 import './engine';
 import './learn';
 import '../design/tek-sim.css';
+import { initTheme } from '../design/theme';
+initTheme();

@@ -33,7 +33,7 @@ export default defineConfig({
           if (!ctx.filename.endsWith('/index.html') || ctx.filename.includes('/site/')) return html;
           return html.replace(
             '<body>',
-            '<body>\n<a href="/" class="tek-home" style="position:fixed;top:10px;right:14px;z-index:50;font:400 11px/1 \'IBM Plex Mono\',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#999999;text-decoration:none;border:1px solid #3a3a3a;border-radius:999px;padding:8px 12px;background:#000000">&larr; Home</a>',
+            '<body>\n<a href="/" class="tek-home">&larr; Home</a>',
           );
         },
       },

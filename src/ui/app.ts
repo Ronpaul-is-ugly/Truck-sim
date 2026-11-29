@@ -257,13 +257,13 @@ function spawnPacket(){
 // ===================== fault panel =====================
 const TABS=[['ecm','Engine ECM'],['acm','Aftertreatment'],['tcm','Transmission'],['abs','ABS'],['clu','Cluster'],['net','Network wiring']];
 function renderTabs(){
-  $('tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}" style="--c:${k==='net'?'#ffb020':ECUS[k].color}">${n}</button>`).join('');
+  $('tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}" style="--c:${k==='net'?'var(--amber)':ECUS[k].color}">${n}</button>`).join('');
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;tab=b.dataset.t;renderTabs();renderFaultPanel();});
 function qHas(cid){return !!(S.quiz&&(S.quiz.cid===cid||(S.quiz.cids&&S.quiz.cids.includes(cid))));}
 function reading(c,v){
   if(qHas(c.id))return '<i class="muted">hidden: use the meter</i>';
-  const f=faultObj(c.id);if(f)return `<span style="color:#ff3b30">${f.reading}</span>`;
+  const f=faultObj(c.id);if(f)return `<span style="color:var(--red)">${f.reading}</span>`;
   const V=(val,max)=>(0.5+4*Math.max(0,Math.min(1,val/max))).toFixed(2)+' V';
   switch(c.id){
     case'crank':return`${Math.round(v.rpm)} rpm · tooth pulses ≈ ${Math.round(v.rpm/60*60)} Hz (60-tooth wheel)`;
@@ -303,8 +303,8 @@ function renderFaultPanel(){
   const v=S.v||values();
   if(tab==='net'){
     $('faultPanel').innerHTML=`<p class="note" style="margin-top:0">Wiring faults on the backbone affect <b>every</b> module. Check the meter readings (panel 5) for each one.</p>`+
-    NETF.map(n=>`<label style="display:block;padding:6px 4px;border-bottom:1px solid #f2f2f2"><input type="radio" name="netf" value="${n.key}" ${S.net===n.key&&!(S.quiz&&S.quiz.cid==='net')?'checked':''} ${S.quiz&&S.quiz.cid==='net'?'disabled':''}> ${n.label}</label>`).join('')+(S.quiz&&S.quiz.cid==='net'?'<p class="bad">A mystery wiring fault is active.</p>':'');
-    {const b=(sd,nm)=>{const out=S.termOut[sd];return`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid #f2f2f2"><span>${nm}: <b style="color:${out?'#ff3b30':'#1f7a45'}">${out?'removed':'installed'}</b></span><button data-term="${sd}">${out?'Reinstall':'Remove'}</button></div>`;};
+    NETF.map(n=>`<label style="display:block;padding:6px 4px;border-bottom:1px solid var(--k-14)"><input type="radio" name="netf" value="${n.key}" ${S.net===n.key&&!(S.quiz&&S.quiz.cid==='net')?'checked':''} ${S.quiz&&S.quiz.cid==='net'?'disabled':''}> ${n.label}</label>`).join('')+(S.quiz&&S.quiz.cid==='net'?'<p class="bad">A mystery wiring fault is active.</p>':'');
+    {const b=(sd,nm)=>{const out=S.termOut[sd];return`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid var(--k-14)"><span>${nm}: <b style="color:${out?'var(--red)':'var(--green-dk)'}">${out?'removed':'installed'}</b></span><button data-term="${sd}">${out?'Reinstall':'Remove'}</button></div>`;};
      const n=termCount();
      $('faultPanel').insertAdjacentHTML('beforeend',`<h4 style="margin:14px 0 4px">Terminating resistors (hands-on)</h4><p class="note" style="margin-top:0">Pull or reinstall a 120 Ω terminator, then measure C to D at the 9-pin with the key off. You can also click a terminator on the network diagram.</p>`+b('L','Terminator 1 (left end of backbone)')+b('R','Terminator 2 (right end of backbone)')+(S.net==='term'?'<p class="note">The wiring fault above also has terminator 2 missing.</p>':'')+(n===0?'<p class="bad">No termination: modules stop communicating and log SPN 639 FMI 2. Reinstall a terminator, then read the stored codes.</p>':''));
      document.querySelectorAll('button[data-term]').forEach(x=>x.onclick=()=>toggleTerm(x.dataset.term));}
@@ -440,7 +440,7 @@ function renderToolCodes(){
   const sig=scanSignature();
   if(sig!==S.scanSig){S.scanSig=sig;renderScan();}
   else if(S.scanTab==='live')updateLive();
-  $('scanStatus').innerHTML=!eng.scan.connected()?'<span style="color:#ff7a70">● No communication on J1939</span>':'<span style="color:#3fd47f">● Connected · J1939 250 kbit/s · 9-pin adapter</span>';
+  $('scanStatus').innerHTML=!eng.scan.connected()?'<span style="color:var(--red-lt)">● No communication on J1939</span>':'<span style="color:var(--green)">● Connected · J1939 250 kbit/s · 9-pin adapter</span>';
 }
 function renderScan(){
   $('scanTabs').innerHTML=SCAN_TABS.map(([k,n])=>`<button data-st="${k}" class="${S.scanTab===k?'on':''}">${n}</button>`).join('');
@@ -508,7 +508,7 @@ function updateLive(){
 }
 function scanTests(){
   let h='<div class="testbox"><b>Cylinder cutout test</b> (truck parked, engine at idle). The tool turns off one injector at a time and measures how much engine speed drops. A cylinder that is already weak or dead barely changes the speed.<div class="bar" style="margin:6px 0"><button onclick="runCutout()">Run cylinder cutout test</button></div>';
-  if(S.cutout){h+='<div class="bars">'+S.cutout.map((d,i)=>`<div class="cb"><span>Cyl ${i+1}</span><i style="width:${d*4}px;background:${d<15?'#ff3b30':'#4ea4ff'}"></i><b>${d.toFixed(0)} rpm drop</b>${d<15?' <span class="bad">← weak/dead cylinder</span>':''}</div>`).join('')+'</div><p class="note">Illustrative numbers. Compare cylinders against each other and against the OEM spec.</p>';}
+  if(S.cutout){h+='<div class="bars">'+S.cutout.map((d,i)=>`<div class="cb"><span>Cyl ${i+1}</span><i style="width:${d*4}px;background:${d<15?'var(--red)':'var(--blue)'}"></i><b>${d.toFixed(0)} rpm drop</b>${d<15?' <span class="bad">← weak/dead cylinder</span>':''}</div>`).join('')+'</div><p class="note">Illustrative numbers. Compare cylinders against each other and against the OEM spec.</p>';}
   h+='</div><div class="testbox"><b>Parked DPF regeneration</b> (truck parked, in neutral, parking brake set). The ACM raises exhaust temperature to burn off soot.<div class="bar" style="margin:6px 0"><button onclick="runRegen()" '+(S.regen==='running'?'disabled':'')+'>Request parked regen</button> <span>'+(S.regen==='running'?'Regen in progress… exhaust temperature rising':'')+'</span></div></div>';
   return h;
 }
@@ -750,13 +750,13 @@ function renderDmmReading(){
   let h=`<div class="box" style="margin:0">`;
   if(!DMM.red||!DMM.black)h+=`<span class="muted">Click two test points on the drawing. The highlighted lead button shows which lead goes next.</span>`;
   else{
-    h+=`<span class="mono" style="font-size:20px;color:#9ff0bf">${m.text}</span> <span class="muted">· ${{dcv:'DC volts',acv:'AC volts',ohm:'resistance'}[DMM.mode]} · key ${S.ctrl.key} · ${DMM.conn==='on'?'plugged in':'unplugged'}</span>`;
-    if(DMM.level!==2&&$('dmmRef').checked&&!m.warn){const good=measureNow(true);h+=`<div class="muted" style="margin-top:4px">Known-good circuit: <span class="mono" style="color:#f2f2f2">${good.text}</span></div>`;}
+    h+=`<span class="mono" style="font-size:20px;color:var(--green-lt)">${m.text}</span> <span class="muted">· ${{dcv:'DC volts',acv:'AC volts',ohm:'resistance'}[DMM.mode]} · key ${S.ctrl.key} · ${DMM.conn==='on'?'plugged in':'unplugged'}</span>`;
+    if(DMM.level!==2&&$('dmmRef').checked&&!m.warn){const good=measureNow(true);h+=`<div class="muted" style="margin-top:4px">Known-good circuit: <span class="mono" style="color:var(--k-14)">${good.text}</span></div>`;}
   }
   if(m.warn)h+=`<div class="bad" style="margin-top:6px">${m.warn}</div>`;
   if(m.note)h+=`<div class="note" style="margin-top:6px">${m.note}</div>`;
   let sees=ecmSees(DMM.cid);if((S.quiz&&S.quiz.cid===DMM.cid)||DMM.level===2)sees=sees.replace(/ → <span class="bad">.*?<\/span>/,'');
-  h+=`<div style="margin-top:8px;padding-top:8px;border-top:1px solid #2a2a2a">${sees}</div></div>`;
+  h+=`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--k-5)">${sees}</div></div>`;
   $('dmmInfo').innerHTML=h;
   if(DMM.red&&DMM.black&&!m.warn){
     const sig=[DMM.cid,S.ctrl.key,DMM.conn,DMM.mode,DMM.red,DMM.black,DMM.spin].join('|');
@@ -868,7 +868,7 @@ function renderExplain(){
   const e=ECUS[s.ecu];
   if(d.spn===639){out.innerHTML=`<h3>SA ${e.sa} (${e.name}) · SPN 639 FMI ${d.fmi}</h3><p><b>SPN 639</b> = J1939 Network #1 (primary vehicle network). <b>FMI ${d.fmi}</b> = ${FMI[d.fmi]}. This module stopped receiving messages it needs. Check the network wiring (Network wiring tab and the meter readings).</p>`;return;}
   const b=dtcBytes(d);
-  const lamps=[d.lamps.includes('R')?'<b style="color:#ff3b30">Red stop lamp</b>':'',d.lamps.includes('A')?'<b style="color:#ffb020">Amber warning lamp</b>':'',d.lamps.includes('M')?'<b style="color:#ffb020">MIL</b> (emissions-related)':'',s.ecu==='abs'?'<b style="color:#ffb020">ABS lamp</b>':''].filter(Boolean).join(' + ');
+  const lamps=[d.lamps.includes('R')?'<b style="color:var(--red)">Red stop lamp</b>':'',d.lamps.includes('A')?'<b style="color:var(--amber)">Amber warning lamp</b>':'',d.lamps.includes('M')?'<b style="color:var(--amber)">MIL</b> (emissions-related)':'',s.ecu==='abs'?'<b style="color:var(--amber)">ABS lamp</b>':''].filter(Boolean).join(' + ');
   const kind=f.cond?'<b>Real-condition fault</b>: the sensor and wiring are fine; the system really is out of range. Verify it with an independent measurement before replacing parts.':[3,4,5,6].includes(d.fmi)?'<b>Circuit fault</b>: the module saw an electrical value that can\'t be valid, so suspect the sensor, connector or wiring first. The module stops trusting the signal, sends the 0xFE error indicator on the bus instead of a value, and uses a default.':d.fmi===9?'<b>Communication fault</b>: the data stopped arriving.':'<b>Signal plausibility fault</b>: the signal is in range electrically but doesn\'t make sense.';
   out.innerHTML=`<h3>SA ${e.sa} (${e.name}) · SPN ${d.spn} FMI ${d.fmi} · OC ${d.oc}</h3>
   <div class="kv"><div>SPN ${d.spn}</div><div>${c.spnName}: <b>${c.name}</b></div>
@@ -1111,7 +1111,7 @@ function hL5Top(j){
   const nf=Object.keys(j.findings).length,B=hBudget(j);
   return`<div style="flex:1;min-width:0"><div class="lab">Work order ${j.wo} · Level 5 · compound faults</div><b>Complaint:</b> ${j.scen.complaint}. <span class="muted">More than one code is set. Read them all, decide which circuits to test, and record a finding for each circuit you test. Some codes may be caused by a fault on a different circuit.</span>
     <div class="bar" style="margin-top:8px;align-items:center;gap:8px;flex-wrap:wrap"><span class="lab" style="margin:0">Circuit on the meter</span><select onchange="hL5Switch(this.value)" style="min-width:260px">${opts}</select><span class="muted small">Switching circuits costs 3 min · ${nf} finding${nf===1?'':'s'} recorded</span></div></div>
-    <div class="labor"><div class="lab">Labor · flat rate ${B} min</div><b style="color:${HX.minutes>B?'#ff3b30':'#9ff0bf'}">${HX.minutes} min</b></div><button onclick="hStartJob()">New job</button>`;
+    <div class="labor"><div class="lab">Labor · flat rate ${B} min</div><b style="color:${HX.minutes>B?'var(--red)':'var(--green-lt)'}">${HX.minutes} min</b></div><button onclick="hStartJob()">New job</button>`;
 }
 function hL5Answer(el){
   const j=HX.job,rt=j.route,t=hType(rt.cid);
@@ -1157,7 +1157,7 @@ function hRenderTop(){
   if(!j){$('hTop').innerHTML=`<div><b>No job open.</b> <span class="muted">Start a job to get a truck with ${DMM.level===5?'several faults at once. Some are linked: one shorted supply or one bad connector can set codes on several circuits':DMM.level===3?'a hidden engine harness fault':'a hidden fault somewhere on the truck: engine, chassis, transmission, air system or aftertreatment'}.${DMM.level>=4?` Labor counts: you lose points past ${DMM.level===5?H5_BUDGET:H4_BUDGET} minutes.`:''}</span></div><button class="dark" onclick="hStartJob()">Start new job</button>`;return;}
   if(j.level===5){$('hTop').innerHTML=hL5Top(j);return;}
   const l4=j.level===4;
-  $('hTop').innerHTML=`<div><div class="lab">Work order ${j.wo} · Level ${j.level}</div><b>Complaint:</b> ${j.fault.complaint||COMPLAINT[j.route.cid]}. <span class="muted">${l4?'The fault could be anywhere on the truck, engine or chassis. Read the codes on the scan tool to work out which circuit to trace.':`Read the codes on the scan tool, then trace the ${j.route.comp.toLowerCase()} circuit.`}</span></div>${l4?`<div class="labor"><div class="lab">Labor · flat rate ${H4_BUDGET} min</div><b style="color:${HX.minutes>H4_BUDGET?'#ff3b30':'#9ff0bf'}">${HX.minutes} min</b></div>`:''}<button onclick="hStartJob()">New job</button>`;
+  $('hTop').innerHTML=`<div><div class="lab">Work order ${j.wo} · Level ${j.level}</div><b>Complaint:</b> ${j.fault.complaint||COMPLAINT[j.route.cid]}. <span class="muted">${l4?'The fault could be anywhere on the truck, engine or chassis. Read the codes on the scan tool to work out which circuit to trace.':`Read the codes on the scan tool, then trace the ${j.route.comp.toLowerCase()} circuit.`}</span></div>${l4?`<div class="labor"><div class="lab">Labor · flat rate ${H4_BUDGET} min</div><b style="color:${HX.minutes>H4_BUDGET?'var(--red)':'var(--green-lt)'}">${HX.minutes} min</b></div>`:''}<button onclick="hStartJob()">New job</button>`;
 }
 function hSections(){if(!HX.job)return[];const rt=HX.job.route,out=[['ov','Overview'],['mod',rt.module+' (module)']];rt.nodes.forEach((nd,j)=>{out.push(['c'+j,nd.name]);if(j<rt.segs.length)out.push(['s'+(j+1),'Harness: '+rt.segs[j].name]);});out.push(['comp',rt.comp]);return out;}
 function hRenderSecs(){
@@ -1168,7 +1168,7 @@ function hGo(sec){if(!HX.job)return;if(sec!==HX.sec&&sec!=='ov'&&HX.sec!=='ov')h
 function hPinRow(j,side,title){
   const rt=HX.job.route,t=hType(rt.cid),nd=rt.nodes[j],un=HX.unplug.has(j),gd=hGender(j,side);
   const gtxt=un?(gd==='male'?' · male pins':' · female terminals'):' · back-probe beside the wire seal';
-  return`<div class="pinrow"><div class="lab">${title}<span style="color:${gd==='male'?'#ffb020':'#4ea4ff'}">${gtxt}</span></div><div class="pins">${HW[t].map((w,i)=>{const nn=`c${j}${side}_${w[0]}`,pin=nd.pins?nd.pins[i]:String(i+1);const cls=HX.red===nn?'r':HX.black===nn?'b':'';
+  return`<div class="pinrow"><div class="lab">${title}<span style="color:${gd==='male'?'var(--amber)':'var(--blue)'}">${gtxt}</span></div><div class="pins">${HW[t].map((w,i)=>{const nn=`c${j}${side}_${w[0]}`,pin=nd.pins?nd.pins[i]:String(i+1);const cls=HX.red===nn?'r':HX.black===nn?'b':'';
     return`<button class="pin ${cls}" data-node="${nn}" title="${hPointLabel(nn)}"><i style="background:${w[2]}"></i><b>${pin}</b><span>${w[1]}</span></button>`;}).join('')}</div></div>`;
 }
 function hUnder(sec){return!!(HX.job&&HX.job.route.under&&HX.job.route.under.includes(sec)&&!HX.cover);}
@@ -1183,7 +1183,7 @@ function hToggleCover(){HX.cover=!HX.cover;hAddTime(25);h3Build();h3Focus(HX.sec
 function hRenderSection(){
   const el=$('hSection');
   if(!HX.job){el.innerHTML='<p class="muted">Pick a level and start a job.</p>';return;}
-  const rt=HX.job.route,s=HX.sec,n=rt.nodes.length,gnd=`<button class="pin gndp ${HX.red==='gnd'?'r':HX.black==='gnd'?'b':''}" data-node="gnd"><i style="background:#4d4d4d"></i><b>⏚</b><span>Chassis ground (nearest)</span></button>`;
+  const rt=HX.job.route,s=HX.sec,n=rt.nodes.length,gnd=`<button class="pin gndp ${HX.red==='gnd'?'r':HX.black==='gnd'?'b':''}" data-node="gnd"><i style="background:var(--k-7)"></i><b>⏚</b><span>Chassis ground (nearest)</span></button>`;
   let h='';
   if(s==='ov')h=`<h3>Overview</h3>${HX.job.level===3?`<div class="bar" style="margin-bottom:8px"><button onclick="hToggleCover()">${HX.cover?'Reinstall valve cover':'Remove valve cover'}</button><span class="small muted">${HX.cover?'Valve cover off: injectors, rocker gear and the injector harness are exposed.':'Take the cover off to inspect the injectors and the harness under it.'}</span></div>`:''}<p class="small">The ${rt.comp.toLowerCase()} circuit runs from the ${rt.module} through ${n-2} inline connector${n>3?'s':''} to the sensor. Pick a section in the list or click the harness in 3D to go there. Leads stay attached when you move, like long test leads.</p>${hMechHTML()}`;
   else if(/^c\d+$/.test(s)){

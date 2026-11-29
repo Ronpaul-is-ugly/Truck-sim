@@ -88,3 +88,9 @@ a:hover{text-decoration-color:var(--ink)}
 .tabsec.on>.panel{animation:tek-rise var(--t-med) var(--ease) both}
 /* collapsible panels already carry a caret; no second marker */
 .panel>h2.togH:before{display:none}
+/* "Home" link the site build adds to the simulator page */
+.tek-home{position:fixed;top:10px;right:14px;z-index:50;font:400 11px/1 var(--f-mono);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--muted);text-decoration:none;border:1px solid var(--line2);border-radius:999px;padding:8px 12px;background:var(--bg)}
+.tek-home:hover{color:var(--ink);border-color:var(--ink)}
+/* the theme toggle sits at the right end of the page header */
+.top{align-items:flex-end}
+.top .tek-theme{flex:none}

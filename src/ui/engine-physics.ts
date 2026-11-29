@@ -43,7 +43,7 @@ const TOPICS: Topic[] = [
       <p>The word <b>internal</b> matters: the fuel burns <i>inside</i> the cylinder, so the hot gas pushes directly on the piston. (A steam engine is external combustion: fire boils water in a separate boiler.)</p>
       <p>No engine turns all of the fuel's energy into work. A modern heavy-duty diesel at its best point delivers a bit over 40%:</p>
       <div class="phBal">
-        <i style="flex:43;background:#3fd47f">43% work at the flywheel</i><i style="flex:29;background:#ff3b30">29% hot exhaust</i><i style="flex:20;background:#4ea4ff">20% coolant &amp; oil</i><i style="flex:8;background:#b3b3b3">8%</i>
+        <i style="flex:43;background:var(--green)">43% work at the flywheel</i><i style="flex:29;background:var(--red)">29% hot exhaust</i><i style="flex:20;background:var(--blue)">20% coolant &amp; oil</i><i style="flex:8;background:var(--k-11)">8%</i>
       </div>
       <p class="small muted">Typical full-load energy balance; the last 8% is friction, pumping and heat radiated from the block. The turbo recovers some exhaust energy; the radiator and charge air cooler throw the rest away.</p>`,
   },
@@ -192,7 +192,7 @@ const TOPICS: Topic[] = [
       ${slider('phBoost', 'Boost', 0, 40, 1, 25, 'psi')}
       ${slider('phRpm2', 'Engine speed', 600, 2100, 50, 1400, 'rpm')}
       <div class="egRead phRead" id="phPvOut"></div>
-      <p>Going around the loop: <b style="color:#4ea4ff">intake</b> fills the cylinder at boost pressure, <b style="color:#ffb020">compression</b> squeezes it (the work comes out of the crank), <b style="color:#ff3b30">power</b> pushes back far harder after the fuel burns, and <b style="color:#b3b3b3">exhaust</b> pushes the gas out. The power stroke gives back more than compression took: that difference is the net work. More fuel makes the loop taller; more boost lets more fuel burn cleanly.</p>
+      <p>Going around the loop: <b style="color:var(--blue)">intake</b> fills the cylinder at boost pressure, <b style="color:var(--amber)">compression</b> squeezes it (the work comes out of the crank), <b style="color:var(--red)">power</b> pushes back far harder after the fuel burns, and <b style="color:var(--k-11)">exhaust</b> pushes the gas out. The power stroke gives back more than compression took: that difference is the net work. More fuel makes the loop taller; more boost lets more fuel burn cleanly.</p>
       <p class="small muted">Same pressure model as the four-stroke animation below. Indicated work is before friction, so it is higher than what reaches the flywheel.</p>`,
     wire: (r) => {
       const fu = r.querySelector('#phFuel') as HTMLInputElement, bo = r.querySelector('#phBoost') as HTMLInputElement, rp = r.querySelector('#phRpm2') as HTMLInputElement;

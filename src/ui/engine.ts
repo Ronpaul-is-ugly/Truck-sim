@@ -49,13 +49,13 @@ sec.innerHTML = `
 <nav class="egJump" id="egJump"><span>On this page</span>
   <a href="#eg-teardown">Teardown</a><a href="#eg-physics">Basic physics</a><a href="#eg-systems">Engine systems</a><a href="#egCyclePanel">Four-stroke cycle</a><a href="#egTimingPanel">Timing</a><a href="#eg-parts">Parts &amp; systems</a><a href="#eg-shop">Engine shop</a>
 </nav>
-<section class="panel" style="--c:#f2f2f2" id="eg-teardown"></section>
-<section class="panel" style="--c:#3fd47f" id="eg-physics"></section>
-<section class="panel" style="--c:#4ea4ff" id="eg-systems"></section>
-<section class="panel" style="--c:#ff3b30" id="egCyclePanel"></section>
-<section class="panel" style="--c:#a78bfa" id="egTimingPanel"></section>
+<section class="panel" style="--c:var(--k-14)" id="eg-teardown"></section>
+<section class="panel" style="--c:var(--green)" id="eg-physics"></section>
+<section class="panel" style="--c:var(--blue)" id="eg-systems"></section>
+<section class="panel" style="--c:var(--red)" id="egCyclePanel"></section>
+<section class="panel" style="--c:var(--violet)" id="egTimingPanel"></section>
 <div class="row r2" id="eg-parts">
-  <section class="panel" style="--c:#ffb020">
+  <section class="panel" style="--c:var(--amber)">
     <h2>Engine construction · parts explorer</h2>
     <div class="egParts">
       <svg id="egPartsSvg" viewBox="0 0 560 600" role="img" aria-label="Cross-section of an inline six diesel engine, viewed from the front"></svg>
@@ -63,7 +63,7 @@ sec.innerHTML = `
       <div class="egCard" id="egPartCard"></div>
     </div>
   </section>
-  <section class="panel" style="--c:#4ea4ff">
+  <section class="panel" style="--c:var(--blue)">
     <h2>Engine systems · live from the truck</h2>
     <div class="egSys" id="egSys"></div>
     <h2 style="margin-top:18px">Cause and effect</h2>
@@ -71,7 +71,7 @@ sec.innerHTML = `
   </section>
 </div>
 <div class="row r2" id="eg-shop">
-  <section class="panel" style="--c:#3fd47f">
+  <section class="panel" style="--c:var(--green)">
     <h2>Engine shop · hands-on checks</h2>
     <div class="bar" style="flex-wrap:wrap;gap:10px;align-items:center">
       <span class="lab" style="margin:0">Key</span><span class="seg" id="egKey"><button data-k="off">Off</button><button data-k="on">On</button><button data-k="run">Run</button></span>
@@ -81,7 +81,7 @@ sec.innerHTML = `
     <div class="egChecks" id="egChecks"></div>
     <div class="egLog" id="egCheckLog" style="margin-top:8px"></div>
   </section>
-  <section class="panel" style="--c:#f2f2f2">
+  <section class="panel" style="--c:var(--k-14)">
     <h2>Mystery engine fault</h2>
     <div id="egMystery"></div>
     <details style="margin-top:14px"><summary class="small muted">Instructor: put engine faults on the truck</summary><div id="egInstr"></div></details>
@@ -227,24 +227,24 @@ function renderSystems() {
   const v = (k: string, val: string) => `<div class="v"><span>${k}</span><b>${val}</b></div>`;
   const run = s.running;
   $('egSys').innerHTML = `
-  <div style="--c:#4ea4ff"><h4>Air: intake, turbo, charge air</h4>
+  <div style="--c:var(--blue)"><h4>Air: intake, turbo, charge air</h4>
     ${v('Intake restriction', run ? `${m.intakeRestrictionInH2O.toFixed(1)} inH₂O` : '—')}
     ${v('Boost', `${(Math.max(0, s.boostKpa) * 0.145).toFixed(1)} psi`)}
     ${v('Intake manifold temp', `${fToC(s.intakeTempC)} °F`)}
     ${v('Exhaust temp', `${fToC(m.exhaustTempC)} °F`)}
     <p>Air filter → turbo compressor → charge air cooler → intake manifold → cylinders → exhaust manifold → turbine → aftertreatment.</p></div>
-  <div style="--c:#ffb020"><h4>Fuel: common rail injection</h4>
+  <div style="--c:var(--amber)"><h4>Fuel: common rail injection</h4>
     ${v('Rail pressure', `${(s.railMpa * 145).toFixed(0)} psi`)}
     ${v('Fuel rate', `${(s.fuelRateLph * 0.264).toFixed(1)} gal/h`)}
     ${v('Smoke', m.smoke)}
-    <div class="small muted">Cylinder contribution 1–6</div><div class="egBars">${s.cylinderContribution.map((x, i) => `<i title="#${i + 1}: ${Math.round(x * 100)}%" style="height:${Math.max(4, x * 100)}%;background:${x < 0.5 ? '#ff3b30' : x < 0.9 ? '#ffb020' : '#3fd47f'}"></i>`).join('')}</div>
+    <div class="small muted">Cylinder contribution 1–6</div><div class="egBars">${s.cylinderContribution.map((x, i) => `<i title="#${i + 1}: ${Math.round(x * 100)}%" style="height:${Math.max(4, x * 100)}%;background:${x < 0.5 ? 'var(--red)' : x < 0.9 ? 'var(--amber)' : 'var(--green)'}"></i>`).join('')}</div>
     <p>Tank → lift pump → filters → high-pressure pump → rail → injectors. The ECM sets rail pressure and injection timing.</p></div>
-  <div style="--c:#ffb020"><h4>Lubrication</h4>
+  <div style="--c:var(--amber)"><h4>Lubrication</h4>
     ${v('Oil pressure', `${(s.oilKpa * 0.145).toFixed(0)} psi`)}
     ${v('Blow-by', run ? `${m.blowbyCfm.toFixed(1)} cfm` : '—')}
     ${v('Engine speed', `${Math.round(s.rpm)} rpm`)}
     <p>Pan → pickup → pump → cooler → filter → main gallery → crank, rod and cam bearings, piston cooling jets, valvetrain, turbo → back to the pan.</p></div>
-  <div style="--c:#4ea4ff"><h4>Cooling</h4>
+  <div style="--c:var(--blue)"><h4>Cooling</h4>
     ${v('Coolant temp', `${fToC(s.coolantC)} °F`)}
     ${v('Coolant level', `${Math.round(m.coolantLevelPct)}%`)}
     ${v('Thermostat opens', `${fToC(ENGINE_SPEC.thermostatOpensC)} °F`)}
@@ -367,7 +367,7 @@ function renderStatus() {
   $('egStatus').innerHTML = [
     s.running ? `ENGINE RUNNING · ${Math.round(s.rpm)} rpm · ${s.speedMph.toFixed(0)} mph · load ${Math.round(s.load * 100)}%` : s.key === 'on' ? 'KEY ON · ENGINE OFF' : s.key === 'off' ? 'KEY OFF' : 'NO START',
     `oil ${oil.toFixed(0)} psi${s.running && oil < 15 ? ' <span class="r">LOW</span>' : ''} · coolant ${fToC(s.coolantC)} °F${s.coolantC >= 102 ? ' <span class="r">HOT</span>' : ''} · level ${Math.round(m.coolantLevelPct)}% · smoke <span class="${m.smoke === 'clear' ? '' : 'w'}">${m.smoke}</span>`,
-    `<span class="egCodes">ECM active codes: ${codes.length ? codes.map((d) => `<span title="${SPN_NAME[d.spn] ?? ''}">SPN ${d.spn} FMI ${d.fmi}${SPN_NAME[d.spn] ? ' · ' + SPN_NAME[d.spn] : ''}</span>`).join('') : '<span style="border-color:#3a3a3a;color:#b3b3b3">none</span>'}</span>`,
+    `<span class="egCodes">ECM active codes: ${codes.length ? codes.map((d) => `<span title="${SPN_NAME[d.spn] ?? ''}">SPN ${d.spn} FMI ${d.fmi}${SPN_NAME[d.spn] ? ' · ' + SPN_NAME[d.spn] : ''}</span>`).join('') : '<span style="border-color:var(--k-6);color:var(--k-11)">none</span>'}</span>`,
   ].join('<br>');
 }
 

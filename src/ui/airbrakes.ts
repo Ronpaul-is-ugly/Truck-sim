@@ -39,11 +39,11 @@ const U = {
 // ---------------- markup ----------------
 const sec = $('sec-air');
 sec.innerHTML = `
-<section class="panel" style="--c:#3fd47f">
+<section class="panel" style="--c:var(--green)">
   <h2>Air brake system · same truck, same engine</h2>
   <div class="abGrid">
     <div><svg id="abSvg" viewBox="0 0 1000 560" role="img" aria-label="Air brake system schematic"></svg>
-      <p class="note">Line brightness follows pressure. <span style="color:#4ea4ff">Blue</span> supply · <span style="color:#3fd47f">green</span> primary (rear) · <span style="color:#ff3b30">red</span> secondary (front) · <span style="color:#ffb020">amber</span> spring brake hold-off. The compressor is gear-driven: it only pumps with the engine running, and faster at higher rpm.</p></div>
+      <p class="note">Line brightness follows pressure. <span style="color:var(--blue)">Blue</span> supply · <span style="color:var(--green)">green</span> primary (rear) · <span style="color:var(--red)">red</span> secondary (front) · <span style="color:var(--amber)">amber</span> spring brake hold-off. The compressor is gear-driven: it only pumps with the engine running, and faster at higher rpm.</p></div>
     <div class="abDash">
       <div class="lab">Dash air gauge</div>
       <svg id="abGauge" viewBox="0 0 220 200"></svg>
@@ -61,11 +61,11 @@ sec.innerHTML = `
   </div>
   <div class="status" id="abStatus"></div>
 </section>
-<section class="panel" style="--c:#4ea4ff">
+<section class="panel" style="--c:var(--blue)">
   <h2>The air system on the truck · 3D</h2>
   <div class="v3wrap">
     <div><div class="v3box" id="ab3d"></div>
-      <p class="note" style="margin:6px 0 0">The same truck chassis and MX-13 engine the multimeter uses, with the air system on it. Lines glow with pressure: <span style="color:#4ea4ff">supply</span>, <span style="color:#3fd47f">primary</span>, <span style="color:#ff3b30">secondary</span>, <span style="color:#ffb020">spring hold-off</span>. Pushrods move with the pedal; travel is drawn twice its real size.</p></div>
+      <p class="note" style="margin:6px 0 0">The same truck chassis and MX-13 engine the multimeter uses, with the air system on it. Lines glow with pressure: <span style="color:var(--blue)">supply</span>, <span style="color:var(--green)">primary</span>, <span style="color:var(--red)">secondary</span>, <span style="color:var(--amber)">spring hold-off</span>. Pushrods move with the pedal; travel is drawn twice its real size.</p></div>
     <div>
       <div class="bar" style="flex-wrap:wrap"><button id="ab3Home">Reset view</button><button id="ab3Wheel">Look at a rear wheel end</button></div>
       <div class="v3chips" id="ab3Chips"></div>
@@ -75,16 +75,16 @@ sec.innerHTML = `
   </div>
 </section>
 <div class="row r2">
-  <section class="panel" style="--c:#ffb020">
+  <section class="panel" style="--c:var(--amber)">
     <h2>Air brake check · stopwatch and observations</h2>
-    <div class="abSw"><div class="lcd"><span>STOPWATCH (sim time)</span><span id="abSwT" class="mono" style="font-size:28px;color:#9ff0bf">0:00.0</span></div>
+    <div class="abSw"><div class="lcd"><span>STOPWATCH (sim time)</span><span id="abSwT" class="mono" style="font-size:28px;color:var(--green-lt)">0:00.0</span></div>
       <div class="bar"><button id="abSwGo">Start</button><button id="abSwMark">Mark gauges</button><button id="abSwReset">Reset</button></div></div>
     <div id="abMarks" class="abLog"></div>
     <div id="abTests"></div>
     <h3 style="margin-top:12px">What you noticed (dash, ears, knob)</h3>
     <div id="abEvents" class="abLog"></div>
   </section>
-  <section class="panel" style="--c:#4ea4ff">
+  <section class="panel" style="--c:var(--blue)">
     <h2>Hands-on checks</h2>
     <div class="bar" id="abChecks"></div>
     <div id="abCheckLog" class="abLog" style="margin-top:8px"></div>

@@ -6,14 +6,39 @@ The simulator teaches diesel technicians to diagnose trucks. The design should r
 
 ## Principles
 
-1. **Black field, white ink.** Every page and diagram sits on `k-0` (#000). Structure is drawn with hairlines (`k-4`), never with shadows or gradients.
+1. **Black field, white ink** (or Cloud Dancer field, black ink in the light theme). Every page sits on `k-0`; diagrams are always dark screens. Structure is drawn with hairlines (`k-4`), never with shadows or gradients.
 2. **Colour is a signal.** Red, amber, green and blue each mean one thing (see Signal colours). If a colour does not carry meaning, it is a grey.
 3. **One dot, one red.** The round dot is the brand's only curve besides the pill button. Red appears once per view in chrome (the active page number, the live dot, the recommended plan) and otherwise only for faults.
 4. **Dots for display, grotesk for reading, mono for data.** Doto is for page titles and big numbers. Inter Tight carries every sentence. IBM Plex Mono labels, codes and live readouts.
 5. **Square and precise.** Radius 0 for every surface. A 4px grid, a 16px dot field.
 6. **Restrained motion.** Things rise 8px and fade in once. Lamps blink in steps, like real LEDs. Nothing bounces.
 
+## Themes
+
+Tek has two themes with the same structure.
+
+- **Dark** (the original look): black ground, white ink.
+- **Light**: built on PANTONE 11-4201 Cloud Dancer (#f0eee9) as the page ground, with warm greys that sit with it, near-black ink, and deeper signal colours so they read on a light ground.
+
+The page follows the viewer's system setting until they press the Light / Dark toggle in the header; the choice is saved in that browser. Diagrams, gauges, the instrument cluster, meter displays and 3D views are **screens**: they stay dark in both themes, like the display on a piece of light-coloured hardware.
+
+| Token | Dark | Light |
+| --- | --- | --- |
+| `k-0` ground | #000000 | #f0eee9 Cloud Dancer |
+| `k-1` panel | #0a0a0a | #f7f6f2 |
+| `k-2` box, control | #111111 | #fbfaf7 |
+| `k-4` hairline | #1f1f1f | #dcd8cf |
+| `k-6` control border | #3a3a3a | #b5b0a5 |
+| `k-10` muted text | #999999 | #5a5751 |
+| `k-14` ink | #f2f2f2 | #161614 |
+| `red` | #ff3b30 | #d92d20 |
+| `amber` | #ffb020 | #d98e00 |
+| `green` | #3fd47f | #1d9a52 |
+| `blue` | #4ea4ff | #1f6fd1 |
+
 ## Colour
+
+The tables below give the dark values; the light theme maps each token to its light value (full list in `tokens.json`).
 
 ### Neutrals
 
@@ -122,5 +147,6 @@ Plain and exact, like a service manual written by someone patient. Name parts an
 - `src/design/tek-sim.css`: the simulator layer.
 - `site/home.css`: the website layer.
 - `src/design/palette.ts`: the same palette for TypeScript-drawn diagrams.
+- `src/design/theme.ts`: the Light / Dark toggle and saved choice.
 
 Live design system page: https://claude.ai/artifact/1SoSVJJ7Vc57z6s7qg397h

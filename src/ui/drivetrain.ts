@@ -36,7 +36,7 @@ const U = {
 // ---------------- markup ----------------
 const sec = $('sec-drive');
 sec.innerHTML = `
-<section class="panel" style="--c:#4ea4ff">
+<section class="panel" style="--c:var(--blue)">
   <h2>The powertrain on the truck · 3D</h2>
   <div class="v3wrap">
     <div><div class="v3box dt3box" id="dt3d"></div>
@@ -56,7 +56,7 @@ sec.innerHTML = `
     </div>
   </div>
 </section>
-<section class="panel" style="--c:#4ea4ff">
+<section class="panel" style="--c:var(--blue)">
   <h2>Driveline · live from the truck</h2>
   <div class="dtGrid">
     <div>
@@ -86,30 +86,30 @@ sec.innerHTML = `
   <div class="status" id="dtStatus"></div>
 </section>
 <div class="row r2">
-  <section class="panel" style="--c:#ffb020">
+  <section class="panel" style="--c:var(--amber)">
     <h2>Follow the power · gears and torque</h2>
     <div id="dtFlow"></div>
     <h3 style="margin-top:14px">The 10 gears (5-speed main box × 2-speed range)</h3>
     <div id="dtGears"></div>
   </section>
-  <section class="panel" style="--c:#a78bfa" id="dtPartPanel">
+  <section class="panel" style="--c:var(--violet)" id="dtPartPanel">
     <h2>Parts explorer</h2>
     <div class="bar" id="dtPartList"></div>
     <div class="egCard" id="dtPartCard" style="margin-top:10px"></div>
   </section>
 </div>
-<section class="panel" style="--c:#ff3b30">
+<section class="panel" style="--c:var(--red)">
   <h2>Vibration analyzer (NVH)</h2>
   <div class="bar"><button id="dtAn" class="dark">Attach the analyzer</button><label class="small"><input type="checkbox" id="dtOrd" checked> Show shaft order lines</label><span class="small muted">Vibration frequency × 60 ÷ shaft rpm = order. 1st order of a shaft: unbalance, a worn U-joint or bearing. 2nd order of the driveshaft: U-joint angles or phasing.</span></div>
   <svg id="dtSpec" viewBox="0 0 1000 220" role="img" aria-label="Vibration spectrum"></svg>
 </section>
 <div class="row r2">
-  <section class="panel" style="--c:#3fd47f">
+  <section class="panel" style="--c:var(--green)">
     <h2>Hands-on checks</h2>
     <div class="bar" id="dtChecks"></div>
     <div id="dtCheckLog" class="dtLog" style="margin-top:8px"></div>
   </section>
-  <section class="panel" style="--c:#4ea4ff">
+  <section class="panel" style="--c:var(--blue)">
     <h2>Mystery powertrain fault</h2>
     <div id="dtMystery"></div>
     <details style="margin-top:14px"><summary class="small muted">Instructor: put powertrain faults on the truck</summary><div id="dtInstr"></div></details>
