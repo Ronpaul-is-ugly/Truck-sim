@@ -7,7 +7,7 @@
 Each prototype's origin is the axle center; +z is outboard. The right side is the same mesh mirrored."""
 import math
 from lib import *
-from tag import comp, pick, flags, spin_group
+from tag import comp, pick, flags, spin_group, td
 from layout import *
 
 
@@ -92,11 +92,13 @@ def slack_and_chamber(cam, slack_z, cam_z0, chamber_kind):
     and the chamber. Applying the brake moves the pushrod toward the cam (-x) and swings the slack."""
     cx, cy = cam
     pick("scam")
+    td("weCam")
     cyl(0.028, cam_z0 - slack_z - 0.02, (cx, cy, (cam_z0 + slack_z) / 2 + 0.01), "z", "paint_black", "camtube", seg=20)
     cyl(0.045, 0.02, (cx, cy, slack_z + 0.06), "z", "paint_black", "camtube", seg=24)
     cyl(0.019, cam_z0 - slack_z + 0.06, (cx, cy, (cam_z0 + slack_z) / 2), "z", "journal", "camtube", seg=16)
     bolt((cx, cy + 0.05, slack_z + 0.06), "y", 0.004, "camtube", kind="plug")
     pick("slack")
+    td("weSlack")
     g = group("slack_n", (cx, cy, slack_z), slack=1, axis="z", pick="slack")
     with in_group(g):
         cast([cyl(0.045, 0.045, (0, 0, 0), "z", "forged", seg=28), box((0.04, SLACK_L, 0.03), (0, SLACK_L / 2, 0), "forged", r=0.008),
@@ -107,11 +109,13 @@ def slack_and_chamber(cam, slack_z, cam_z0, chamber_kind):
     pick("springCh" if chamber_kind == "spring" else "frontCh")
     yc = cy + SLACK_L
     face = cx + (0.2 if chamber_kind == "spring" else 0.17)
+    td("weChamber")
     g = group("pushrod_n", (0, 0, 0), push=1, pick=("springCh" if chamber_kind == "spring" else "frontCh"))
     with in_group(g):
         cyl(0.008, face - cx - 0.02, ((face + cx) / 2 + 0.01, yc, slack_z), "x", "steel_bright", "pushrod", seg=10)
         box((0.04, 0.025, 0.04), (cx + 0.02, yc, slack_z), "forged", "pushrod", r=0.005)  # clevis
         cyl(0.007, 0.05, (cx + 0.0, yc, slack_z), "z", "steel", "pushrod", seg=10)  # clevis pin
+    td("weChamber")
     rs = 0.112 if chamber_kind == "spring" else 0.095
     L1 = 0.09 if chamber_kind == "spring" else 0.08
     prof = [(0.02, 0), (rs * 0.9, 0), (rs, 0.025), (rs + 0.008, L1 * 0.5), (rs, L1 * 0.5 + 0.006), (rs * 0.95, L1), (0.02, L1)]
@@ -136,6 +140,7 @@ def slack_and_chamber(cam, slack_z, cam_z0, chamber_kind):
 
 def abs_sensor(z):
     pick("wheelend")
+    td("weAbs")
     a = math.radians(205)
     p = (math.cos(a) * 0.118, math.sin(a) * 0.118)
     cyl(0.009, 0.06, (p[0], p[1], z - 0.005), "z", "steel", "abs", seg=12)
@@ -153,20 +158,25 @@ def drive_end():
         abs_sensor(SPIDER_Z)
         comp("brakeDrive", "scam")
         with flags(inside=1):
+            td("weShoes")
             shoes(SPIDER_Z + 0.03, SPIDER_Z + 0.2, cam)
         slack_and_chamber(cam, SLACK_Z, SPIDER_Z + 0.02, "spring")
         comp("wheelend")
         g = spin_group("wheel_spin", (0, 0, 0), "wheel", axis="z")
         with in_group(g):
+            td("weHub")
             hub(MOUNT_Z, MOUNT_Z + 0.1)
+            td("weDrum")
             with flags(shell=1):
                 drum(MOUNT_Z, SPIDER_Z + 0.015)
             comp("tire", "wheelend")
+            td("weWheels")
             wheel_disc(INNER_Z, MOUNT_Z - 0.0, "wheels")
             wheel_disc(OUTER_Z, MOUNT_Z + 0.0, "wheels")
             tire(INNER_Z, "tires")
             tire(OUTER_Z, "tires")
             comp("axleshaft")
+            td("shaft")
             zf = MOUNT_Z + 0.1
             lathe([(0, 0), (0.098, 0), (0.098, 0.012), (0.06, 0.018), (0.045, 0.04), (0, 0.042)], (0, 0, zf), "forged", "flange", axis="z", seg=40)
             for k in range(8):

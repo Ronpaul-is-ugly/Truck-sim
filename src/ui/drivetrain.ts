@@ -4,7 +4,8 @@
 // This file only draws and dispatches actions; the physics lives in src/engine/physics/drivetrain.ts.
 import './drivetrain.css';
 import THREE from './three-global';
-import { attachTruckModel, loadTruckModel, paintRig, poseRig, selectPart, setGlow, setSeeInside, BRAKE_OF, type TruckRig, type SpinKey, type WheelKey } from './truck-model';
+import { mountPtTeardown } from './powertrain-teardown';
+import { attachTruckModel, axleGearAngles, loadTruckModel, paintRig, poseRig, selectPart, setGlow, setSeeInside, BRAKE_OF, type TruckRig, type SpinKey, type WheelKey } from './truck-model';
 import {
   DRIVETRAIN_CHECKS, DRIVETRAIN_COMPONENTS, DRIVETRAIN_FAULTS, DRIVETRAIN_SPEC, GEARS, AXLE, REVMI,
   type SimEngine, type DrivetrainCheck, type DrivetrainFault,
@@ -40,8 +41,11 @@ sec.innerHTML = `
   <h2>The powertrain on the truck · 3D</h2>
   <div class="v3wrap">
     <div><div class="v3box dt3box" id="dt3d"></div>
-      <p class="note" style="margin:6px 0 0">The whole truck: the engine, then the clutch, the automated 10-speed, the two-piece driveshaft on its carrier bearing, the tandem drive axles with the power divider, and the wheel ends with their S-cam air brakes. Everything turns with the live truck: drive it with the buttons below or the Vehicle control panel. Click any part.</p></div>
+      <p class="note" style="margin:6px 0 0">The whole truck: the engine, then the clutch, the automated 10-speed, the two-piece driveshaft on its carrier bearing, the tandem drive axles with the power divider, and the wheel ends with their S-cam air brakes. Everything turns with the live truck: drive it with the buttons below or the Vehicle control panel. Click any part. <b>Take it apart</b> pulls the driveline down in shop order, right to the ring and pinion and the spider gears.</p></div>
     <div>
+      <div class="bar" style="margin-bottom:6px"><button id="dt3Td" class="dark">Take it apart</button></div>
+      <div id="dtTd" hidden></div>
+      <div id="dt3Live">
       <div class="bar" style="flex-wrap:wrap">
         <button id="dt3Home">Whole truck</button><button data-cam="under">Underneath</button><button data-cam="trans">Transmission</button><button data-cam="axles">Drive axles</button><button data-cam="wheel">Wheel end and brake</button>
       </div>
@@ -53,6 +57,7 @@ sec.innerHTML = `
       <div class="v3chips" id="dt3Chips"></div>
       <div class="egCard" id="dt3Card"></div>
       <div class="egRead" id="dt3Read" style="grid-template-columns:repeat(2,1fr)"></div>
+      </div>
     </div>
   </div>
 </section>
@@ -357,7 +362,7 @@ const CAMS: Record<string, [V3, V3]> = {
   wheel: [[-2.9, 0.75, 2.0], [-3.9, 0.5, 0.8]],
 };
 interface Viewer { select(id: string): void; home(now?: boolean): void; fly(p: THREE.Vector3, t: THREE.Vector3, now?: boolean): void; build(): void; labels?: HTMLElement; renderer?: THREE.WebGLRenderer; camera?: THREE.Camera; controls?: { target: THREE.Vector3 } }
-const D3 = { rig: null as TruckRig | null, loading: false, speed: 0.08, ang: {} as Partial<Record<SpinKey, number>>, wh: {} as Partial<Record<WheelKey, number>>, tick: 0, failed: false };
+const D3 = { rig: null as TruckRig | null, g: null as THREE.Group | null, loading: false, speed: 0.08, ang: {} as Partial<Record<SpinKey, number>>, wh: {} as Partial<Record<WheelKey, number>>, tick: 0, failed: false };
 (window as unknown as { __dt3: typeof D3 }).__dt3 = D3;
 const vv = (p: V3) => new THREE.Vector3(p[0], p[1], p[2]);
 const dt3 = (window as unknown as { v3Viewer: (box: HTMLElement, o: unknown) => Viewer }).v3Viewer($('dt3d'), {
@@ -366,7 +371,9 @@ const dt3 = (window as unknown as { v3Viewer: (box: HTMLElement, o: unknown) => 
   spots: LABELS.map(([id, label, pos]) => ({ id, label, pos, view: undefined })),
   cams: { truck: CAMS.home },
   extra: (g: THREE.Group, V: Viewer) => {
+    PT.exit();
     D3.rig = null;
+    D3.g = g;
     loadTruckModel().then((src) => {
       if (D3.rig && D3.rig.root.parent === g) return;
       D3.rig = attachTruckModel(g, src, V.renderer);
@@ -380,7 +387,40 @@ const dt3 = (window as unknown as { v3Viewer: (box: HTMLElement, o: unknown) => 
     return {};
   },
   onFrame: () => dt3Frame(),
-  onPick: (id: string) => pickPart(id, false),
+  onPick: (id: string) => {
+    if (!PT.pick(id)) pickPart(id, false);
+  },
+});
+// teardown: the driveline comes apart in shop order and each unit opens up on the inspection bench
+const PT = mountPtTeardown($('dtTd'), {
+  rig: () => D3.rig,
+  group: () => D3.g,
+  camera: () => dt3.camera,
+  fly: (p, t) => dt3.fly(p, t),
+  box: $('dt3d'),
+  onExit: () => {
+    $('dtTd').hidden = true;
+    $('dt3Live').hidden = false;
+    $('dt3Td').hidden = false;
+    $('dt3d').classList.toggle('nolabels', !($('dt3Labels') as HTMLInputElement).checked);
+    if (D3.rig) {
+      setSeeInside(D3.rig, ($('dt3Inside') as HTMLInputElement).checked);
+      selectPart(D3.rig, null);
+    }
+    dt3.fly(vv(CAMS.axles[0]), vv(CAMS.axles[1]));
+  },
+});
+$('dt3Td').addEventListener('click', () => {
+  if (!D3.rig) {
+    $('dt3Card').insertAdjacentHTML('afterbegin', '<p class="small muted">The 3D model is still loading.</p>');
+    return;
+  }
+  if (!PT.enter()) return;
+  $('dtTd').hidden = false;
+  $('dt3Live').hidden = true;
+  $('dt3Td').hidden = true;
+  $('dt3d').classList.add('nolabels');
+  dt3.fly(new THREE.Vector3(-1.2, 1.6, 5.2), new THREE.Vector3(-2.4, 0.7, 0.4));
 });
 function pickPart(id: string, fly: boolean) {
   if (!ALL_PARTS.some((p) => p.id === id)) return;
@@ -421,35 +461,41 @@ function dt3Frame() {
   const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000);
   lastFrame = now;
   if (!rig) return;
+  if (PT.active()) {
+    PT.frame();
+    return;
+  }
   const s = eng().state;
   const d = s.drivetrain;
   const k = (rpm: number) => (rpm / 60) * Math.PI * 2 * dt * D3.speed;
   const lowRange = s.gear > 0 && s.gear <= 5;
-  const ring = lowRange ? 1 / SPEC.rangeLow : 1; // main shaft turns ~4.9x the output in low range
-  const rates: Record<SpinKey, number> = {
-    eng: s.running ? s.rpm : 0,
-    in: s.issRpm,
-    cs: -s.issRpm * 0.72,
-    ms: s.gear ? s.ossRpm / ring : s.issRpm * 0.6,
-    out: s.ossRpm,
-    ring: lowRange ? 0 : s.ossRpm,
-    ds: d.driveshaftRpm,
-    ia: d.driveshaftRpm,
-    ringF: d.wheelRpm,
-    ringR: d.wheelRpm,
-  };
-  for (const key in rates) {
-    const kk = key as SpinKey;
-    D3.ang[kk] = ((D3.ang[kk] ?? 0) + k(rates[kk])) % (Math.PI * 2);
-  }
+  // wheels first (unwrapped, so the differentials can average them), then every gear back to the engine from them
   const kmh = s.wheelsKmh;
   const wrpm = (kmhv: number) => (kmhv / 1.609344) * REVMI / 60;
   const wr: Record<WheelKey, number> = { sL: wrpm(kmh[0] ?? 0), sR: wrpm(kmh[1] ?? 0), fL: wrpm(kmh[2] ?? 0), fR: wrpm(kmh[3] ?? 0), rL: s.speedMph * REVMI / 60, rR: s.speedMph * REVMI / 60 };
   if (d.diffLocked && d.spinning) wr.rL = wr.rR = Math.max(wr.fL, wr.fR);
+  if (d.iadLocked) wr.rL = wr.rR = (wr.fL + wr.fR) / 2; // locked power divider: both axles turn together
   for (const w in wr) {
     const ww = w as WheelKey;
-    D3.wh[ww] = ((D3.wh[ww] ?? 0) - k(wr[ww])) % (Math.PI * 2);
+    D3.wh[ww] = (D3.wh[ww] ?? 0) - k(wr[ww]);
   }
+  const ax = axleGearAngles(D3.wh.fL ?? 0, D3.wh.fR ?? 0, D3.wh.rL ?? 0, D3.wh.rR ?? 0);
+  const dOut = (ax.ds ?? 0) - (D3.ang.ds ?? 0); // driveshaft = transmission output
+  Object.assign(D3.ang, ax);
+  const A = D3.ang as Record<SpinKey, number>;
+  const turn = (key: SpinKey, da: number) => { A[key] = (A[key] ?? 0) + da; };
+  turn('eng', k(s.running ? s.rpm : 0));
+  turn('out', dOut);
+  turn('ring', lowRange ? 0 : dOut); // range ring gear: held in low, locked to the output in high
+  const msBefore = A.ms ?? 0, inBefore = A.in ?? 0;
+  if (s.gear) {
+    turn('ms', dOut * (lowRange ? SPEC.rangeLow : SPEC.rangeHigh)); // sun gear on the main shaft
+    turn('in', (A.ms - msBefore) * MAIN[(s.gear - 1) % 5]);
+  } else {
+    turn('in', k(s.issRpm));
+    turn('ms', k(s.issRpm * 0.6));
+  }
+  turn('cs', -(A.in - inBefore) * 0.72);
   const a = s.air;
   const strokes: Partial<Record<WheelKey, number>> = {};
   for (const w of Object.keys(BRAKE_OF) as WheelKey[]) strokes[w] = (a?.strokeIn?.[BRAKE_OF[w]] ?? 0) * 0.0254;

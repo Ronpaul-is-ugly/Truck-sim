@@ -4,7 +4,8 @@
 // adjusters, spring brake and service chambers, relay / quick release / ABS valves and hoses.
 // The GLB is authored in the same coordinates as h3EnvChassis (app.ts), so it is added to the truck as is and the
 // chassis' simple driveline, axles and wheels are hidden. Moving parts are nodes with glTF extras:
-//   spin: speed key (eng, in, cs, ms, out, ring, ds, ia, ringF, ringR, wheel) turned about local `axis`
+//   spin: speed key (eng, in, cs, ms, out, ring, ds, ia, axle gear keys, wheel) turned about local `axis`
+//   td / sub: the teardown unit a mesh comes off with, and its piece on the inspection bench
 //   wheel: the wheel end it belongs to (fL fR rL rR sL sR), slack / push: brake slack adjuster and pushrod
 //   pick: the part id for clicks, inside: internals for the see-inside view, shell: cases that go clear.
 import THREE from './three-global';
@@ -14,7 +15,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
 const MODEL = 'models/truck_driveline.glb';
 export const SLACK_L = 0.15; // slack adjuster length (m), cam to clevis
-export type SpinKey = 'eng' | 'in' | 'cs' | 'ms' | 'out' | 'ring' | 'ds' | 'ia' | 'ringF' | 'ringR';
+export type SpinKey = 'eng' | 'in' | 'cs' | 'ms' | 'out' | 'ring' | 'ds' | 'ia' | 'ringF' | 'ringR' | 'pinF' | 'pinR' | 'sideFL' | 'sideFR' | 'sideRL' | 'sideRR'
+  | 'spF' | 'spR' | 'iadIn' | 'spI' | 'drive' | 'thru';
 export type WheelKey = 'fL' | 'fR' | 'rL' | 'rR' | 'sL' | 'sR';
 /** air brake wheel (lf rf lr rr) that each wheel end's chamber belongs to */
 export const BRAKE_OF: Record<WheelKey, 'lf' | 'rf' | 'lr' | 'rr'> = { sL: 'lf', sR: 'rf', fL: 'lr', fR: 'rr', rL: 'lr', rR: 'rr' };
@@ -58,7 +60,7 @@ export function loadTruckModel(): Promise<THREE.Group> {
 
 export interface TruckRig {
   root: THREE.Group;
-  spins: { o: THREE.Object3D; key: string; axis: THREE.Vector3; q0: THREE.Quaternion; wheel?: WheelKey }[];
+  spins: { o: THREE.Object3D; key: string; axis: THREE.Vector3; q0: THREE.Quaternion; wheel?: WheelKey; sign: number }[];
   slacks: { o: THREE.Object3D; q0: THREE.Quaternion; wheel: WheelKey }[];
   pushes: { o: THREE.Object3D; x0: number; wheel: WheelKey }[];
   picks: Map<string, THREE.Mesh[]>;
@@ -74,6 +76,9 @@ export interface TruckRig {
   glow: Map<string, number>;
 }
 
+// Shafts that run fore and aft. Their angles are about the forward axis (+x), so a node whose spin axis was
+// authored pointing rearward turns the other way. The axle-width keys (ring, sides) and the spiders are as authored.
+const FORE_AFT = new Set(['eng', 'in', 'cs', 'ms', 'out', 'ring', 'ds', 'ia', 'pinF', 'pinR', 'iadIn', 'drive', 'thru']);
 const AX: Record<string, THREE.Vector3> = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
 
 /** Hide the chassis' simple driveline / rear axles / wheels and add a clone of the model. */
@@ -91,12 +96,19 @@ export function attachTruckModel(g: THREE.Group, src: THREE.Group, renderer?: TH
   }
   const rig: TruckRig = { root, spins: [], slacks: [], pushes: [], picks: new Map(), inside: [], shells: [], base: new Map(), shellMat: new Map(), hiMat: new Map(), shake: [], shakeP0: [], seeInside: false, sel: null, glow: new Map() };
   const mats = new Map<THREE.Material, THREE.Material>();
+  root.updateMatrixWorld(true);
+  const rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const m3 = new THREE.Matrix3();
   root.traverse((o) => {
     const u = o.userData;
     if (u.spin) {
       let w: THREE.Object3D | null = o;
       while (w && !w.userData.wheel) w = w.parent;
-      rig.spins.push({ o, key: u.spin, axis: AX[u.axis || 'x'], q0: o.quaternion.clone(), wheel: w?.userData.wheel });
+      const axis = AX[u.axis || 'x'];
+      // spin axis in the model's frame (+x forward): fore-aft shafts authored pointing rearward turn the other way
+      const wa = axis.clone().applyMatrix3(m3.setFromMatrix4(new THREE.Matrix4().multiplyMatrices(rootInv, o.matrixWorld))).normalize();
+      const sign = FORE_AFT.has(u.spin) && wa.x < -0.5 ? -1 : 1;
+      rig.spins.push({ o, key: u.spin, axis, q0: o.quaternion.clone(), wheel: w?.userData.wheel, sign });
       if (u.spin === 'ds' || u.spin === 'ia') {
         rig.shake.push(o);
         rig.shakeP0.push(o.position.clone());
@@ -212,7 +224,7 @@ const qa = new THREE.Quaternion();
 export function poseRig(rig: TruckRig, angles: Partial<Record<SpinKey, number>>, wheels: Partial<Record<WheelKey, number>>, strokes: Partial<Record<WheelKey, number>>, shake = 0) {
   for (const s of rig.spins) {
     const a = s.key === 'wheel' ? wheels[s.wheel as WheelKey] ?? 0 : angles[s.key as SpinKey] ?? 0;
-    s.o.quaternion.copy(s.q0).multiply(qa.setFromAxisAngle(s.axis, a));
+    s.o.quaternion.copy(s.q0).multiply(qa.setFromAxisAngle(s.axis, a * s.sign));
   }
   for (const s of rig.slacks) {
     const st = strokes[s.wheel] ?? 0;
@@ -225,3 +237,5 @@ export function poseRig(rig: TruckRig, angles: Partial<Record<SpinKey, number>>,
     o.position.set(p0.x, p0.y + Math.sin(t * 47 + i) * shake, p0.z + Math.cos(t * 53 + i * 2) * shake);
   });
 }
+
+export { AXLE_TEETH, axleGearAngles } from './axle-gears';

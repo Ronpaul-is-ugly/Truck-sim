@@ -2,7 +2,7 @@
 lib.mk is wrapped so every helper picks these up."""
 import lib
 
-TAG = {"pick": None, "flags": {}}
+TAG = {"pick": None, "flags": {}, "td": None}
 _mk = lib.mk
 
 
@@ -10,6 +10,8 @@ def _mk_tagged(*a, **k):
     ob = _mk(*a, **k)
     if TAG["pick"]:
         ob["pick"] = TAG["pick"]
+    if TAG["td"]:
+        ob["td"] = TAG["td"]
     for kk, v in TAG["flags"].items():
         ob[kk] = v
     return ob
@@ -23,6 +25,7 @@ def comp(cid, pick=None):
     lib.STATE["comp"] = cid  # keeps the current group, unlike lib.set_comp
     TAG["pick"] = pick or cid
     TAG["flags"] = {}
+    TAG["td"] = None
 
 
 def pick(pid):
@@ -50,3 +53,8 @@ def spin_group(name, p, key, rot=(0, 0, 0), axis="x", **props):
     if TAG["pick"]:
         g["pick"] = TAG["pick"]
     return g
+
+
+def td(tid):
+    """Teardown unit the next meshes belong to (they come off the truck together; `sub` splits them on the bench)."""
+    TAG["td"] = tid
