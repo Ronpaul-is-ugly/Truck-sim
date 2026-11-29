@@ -1,7 +1,7 @@
 # Truck-sim
 
 Simulators for learning and diagnosing medium and heavy trucks. Every module runs on one shared engine, so it is always the same truck:
-the J1939 network and fault code simulator, the engine fundamentals module (the **Engine** tab), the air brake simulator (the **Air brakes** tab), and the transmission and drive axle simulator (the **Drivetrain** tab).
+the J1939 network and fault code simulator, the engine fundamentals module (the **Engine** tab), the air brake simulator (the **Air brakes** tab), and the transmission and drive axle simulator (the **Powertrain** tab).
 
 ## Engine fundamentals
 

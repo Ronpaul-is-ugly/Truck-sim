@@ -395,7 +395,7 @@ const PAGEOF={learn:'learn',engine:'engine',air:'air',drive:'drive',meter:'meter
 const PAGES={learn:['Technician course','Diesel engine and truck systems, organized on the ASE medium/heavy truck test areas'],
   engine:['Diesel engine fundamentals','Construction, the four-stroke cycle, timing and mechanical diagnosis on the MX-13'],
   air:['Air brake system','Compressor, governor, dryer, tanks, foot valve, relay valve and chambers on the same truck'],
-  drive:['Transmission & drive axles','Clutch, 10-speed transmission, driveshaft, inter-axle and wheel differentials on the same truck'],
+  drive:['Powertrain: transmission & drive axles','Clutch, 10-speed transmission, driveshaft, inter-axle and wheel differentials on the same truck'],
   meter:['Electrical · multimeter','Circuits, sensors and harness diagnosis on the 3D engine and chassis'],
   can:['CAN / J1939 network','How CAN works, the truck network, the instrument cluster and every frame on the bus'],
   tools:['Diagnostic tools & reference','Scan tool, fault injection, code library and J1939 reference']};

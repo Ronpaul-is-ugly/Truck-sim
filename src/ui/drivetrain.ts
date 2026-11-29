@@ -88,9 +88,9 @@ sec.innerHTML = `
     <div id="dtCheckLog" class="dtLog" style="margin-top:8px"></div>
   </section>
   <section class="panel" style="--c:#6fd3ff">
-    <h2>Mystery drivetrain fault</h2>
+    <h2>Mystery powertrain fault</h2>
     <div id="dtMystery"></div>
-    <details style="margin-top:14px"><summary class="small muted">Instructor: put drivetrain faults on the truck</summary><div id="dtInstr"></div></details>
+    <details style="margin-top:14px"><summary class="small muted">Instructor: put powertrain faults on the truck</summary><div id="dtInstr"></div></details>
   </section>
 </div>`;
 
@@ -383,7 +383,7 @@ function newMystery() {
 function renderMystery() {
   const m = U.mystery;
   if (!m) {
-    $('dtMystery').innerHTML = `<p class="small muted">The truck gets one hidden drivetrain problem and a driver complaint. Road test it, use the checks and the scan tool (Diagnostic tools page), then pick the cause.</p><button id="dtNew" class="dark">New mystery fault</button>`;
+    $('dtMystery').innerHTML = `<p class="small muted">The truck gets one hidden powertrain problem and a driver complaint. Road test it, use the checks and the scan tool (Diagnostic tools page), then pick the cause.</p><button id="dtNew" class="dark">New mystery fault</button>`;
   } else if (!m.answered) {
     const opts = [...DRIVETRAIN_FAULTS].sort((a, b) => a.label.localeCompare(b.label));
     $('dtMystery').innerHTML = `<div class="box"><b>Driver complaint:</b> ${esc(m.fault.complaint)}</div>
