@@ -14,6 +14,14 @@ export interface PtPart extends TeardownPart {
 }
 
 const S = (id: string, name: string, does: string, made: string) => ({ id, name, does, made });
+const UJ = [
+  S('clip', 'Snap rings and bearing straps', 'Hold the bearing cups in the yoke bores: snap rings in grooves, or bolted half-round straps on the end yokes. They come off first.', 'Spring steel snap rings; stamped straps with grade 8 capscrews.'),
+  S('cup', 'Bearing cups', 'Each trunnion turns in a needle bearing inside a hardened cup. Pressed out of the yoke along the trunnion axis with a U-joint press or a vise and sockets, never hammered.', 'Case-hardened steel cups.'),
+  S('needles', 'Needle rollers', 'A full ring of needle rollers between the cup and the trunnion. Brinelled trunnions (dents worn in by the needles) mean the cross is scrap.', 'Through-hardened bearing steel rollers.'),
+  S('seal', 'Trunnion seals', 'Keep grease in and water out at the base of each trunnion. Purge grease until it comes out of all four seals.', 'Nitrile rubber lip seals.'),
+  S('zerk', 'Grease zerk', 'Fitting for the grease gun; grease reaches all four trunnions through drillings in the cross.', 'Steel fitting with a check ball.'),
+  S('cross', 'Cross (spider)', 'Four trunnions at right angles. They let the shaft bend at an angle while it turns. Check the trunnions for brinelling, spalling and heat marks.', 'Forged, case-hardened alloy steel.'),
+];
 const shaftSubs = [
   S('flange', 'Drive flange and nuts', 'Forged into the outer end of the shaft. Studs from the hub pass through it and nuts with tapered dowels clamp it, so the hub turns with the shaft.', 'Forged medium-carbon steel; tapered split dowels, hardened nuts.'),
   S('shaft', 'Axle shaft and splines', 'Carries the drive torque from the differential side gear (its inner splines) out to the hub. It twists a little under load, like a torsion bar.', 'Induction-hardened forged alloy steel (4140-class), rolled splines.'),
@@ -45,7 +53,7 @@ export const PT_TEARDOWN: PtPart[] = [
     subs: [S('cover', 'Cover, bolts and fill plug', 'Closes the housing; the fill plug sets the oil level.', 'Stamped steel, grade 8 bolts, steel plug.')],
   },
   {
-    id: 'dsRear', name: 'Rear driveshaft (slip section)', area: 'Transmission and driveline', needs: [], pull: [0, -0.25, 0], bench: ['caps', 'cross', 'slip', 'yoke'],
+    id: 'dsRear', name: 'Rear driveshaft (slip section)', area: 'Transmission and driveline', needs: [], pull: [0, -0.25, 0], bench: ['clip', 'cup', 'needles', 'seal', 'zerk', 'cross', 'slip'],
     does: 'The rear half of the two-piece main driveshaft, from the carrier bearing back to the power divider input. Its slip yoke lets the length change as the axles move up and down.',
     made: 'Thin-wall steel tube with forged weld yokes, a splined slip yoke with a seal boot, and a U-joint at the axle end.',
     inspect: 'U-joint play (pry each way: no movement), spline play and the grease boot, tube dents and missing balance weights, the paint-stick phasing marks lined up.',
@@ -54,12 +62,11 @@ export const PT_TEARDOWN: PtPart[] = [
       S('rear', 'Tube and weld yoke', 'Carries torque the length of the shaft; balance weights are welded on.', 'Welded steel tube, forged steel yoke.'),
       S('slip', 'Slip yoke and seal boot', 'Splined to the stub from the carrier bearing so the shaft can change length.', 'Forged steel, coated splines, rubber boot.'),
       S('yoke', 'Yoke ears', 'Hold the U-joint bearing caps.', 'Forged steel.'),
-      S('cross', 'U-joint cross (spider)', 'The four trunnions let the shaft bend at an angle while it turns.', 'Case-hardened alloy steel, grease zerk in the center.'),
-      S('caps', 'Bearing caps and straps', 'Needle bearings on the trunnions, held in the yoke by straps or bolts.', 'Hardened steel cups, needle rollers, seals.'),
+      ...UJ,
     ],
   },
   {
-    id: 'dsFront', name: 'Front driveshaft and carrier bearing', area: 'Transmission and driveline', needs: ['dsRear'], pull: [0, -0.25, 0], bench: ['bracket', 'cushion', 'bearing', 'caps', 'cross'],
+    id: 'dsFront', name: 'Front driveshaft and carrier bearing', area: 'Transmission and driveline', needs: ['dsRear'], pull: [0, -0.25, 0], bench: ['clip', 'cup', 'needles', 'seal', 'zerk', 'cross', 'bracket', 'cushion', 'bearing'],
     does: 'The front half of the main driveshaft, from the transmission output yoke to the center carrier bearing. The carrier bearing holds the middle of the long shaft up on a crossmember.',
     made: 'Steel tube shaft with a stub that runs through a sealed ball bearing in a rubber cushion and a steel bracket.',
     inspect: 'Carrier bearing noise and play, a torn or soaked rubber cushion, the bracket bolts; U-joints as on the rear shaft.',
@@ -70,8 +77,7 @@ export const PT_TEARDOWN: PtPart[] = [
       S('cushion', 'Rubber cushion', 'Isolates driveline vibration from the frame.', 'Molded rubber.'),
       S('bracket', 'Carrier bracket and bolts', 'Bolts the bearing to the crossmember.', 'Stamped steel, grade 8 bolts.'),
       S('yoke', 'Yoke ears', 'Hold the U-joint bearing caps.', 'Forged steel.'),
-      S('cross', 'U-joint crosses', 'Let the shaft bend at the transmission and the carrier bearing.', 'Case-hardened alloy steel.'),
-      S('caps', 'Bearing caps and straps', 'Needle bearings on the trunnions.', 'Hardened steel cups, needle rollers.'),
+      ...UJ,
     ],
   },
   {
@@ -101,7 +107,7 @@ export const PT_TEARDOWN: PtPart[] = [
     ],
   },
   {
-    id: 'dsInter', name: 'Inter-axle shaft', area: 'Transmission and driveline', needs: [], pull: [0, -0.25, 0], bench: ['caps', 'cross', 'yoke'],
+    id: 'dsInter', name: 'Inter-axle shaft', area: 'Transmission and driveline', needs: [], pull: [0, -0.25, 0], bench: ['clip', 'cup', 'needles', 'seal', 'zerk', 'cross'],
     does: 'Short shaft from the forward-rear thru-shaft to the rear-rear pinion. Its slip joint takes up the change in distance as the two axles move.',
     made: 'Steel tube with a splined slip joint and two U-joints.',
     inspect: 'U-joint play, slip spline wear and boot, the working angles (equal at both ends).',
@@ -109,8 +115,7 @@ export const PT_TEARDOWN: PtPart[] = [
     subs: [
       S('inter', 'Tube and slip joint', 'Carries torque between the axles and changes length.', 'Steel tube, splined slip yoke, rubber boot.'),
       S('yoke', 'Yoke ears', 'Hold the U-joint caps.', 'Forged steel.'),
-      S('cross', 'U-joint crosses', 'Let the shaft run at an angle.', 'Case-hardened alloy steel.'),
-      S('caps', 'Bearing caps', 'Needle bearings on the trunnions.', 'Hardened steel.'),
+      ...UJ,
     ],
   },
   shaft('frShaftL', 'Forward-rear left axle shaft', 'left'),
