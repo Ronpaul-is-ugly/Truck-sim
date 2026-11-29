@@ -2,7 +2,8 @@
 forward-rear with the power divider (input shaft, inter-axle differential with its air lockout, helical drive and
 driven gears, thru-shaft), rear-rear with a straight pinion. Inside both: a spiral bevel pinion and ring gear
 (11:37 = 3.36:1) on a common apex, a two-piece differential case with four spider pinions on a cross and two side
-gears splined to full-length axle shafts. All gear pairs mesh: the app turns them from the wheel speeds.
+gears splined to full-length axle shafts. The forward-rear ring gear is on the right of its pinion (the helical
+pair turns that pinion backward). All gear pairs mesh: the app turns them from the wheel speeds.
 
 Spin keys: ringF/ringR (diff case + ring), pinF/pinR (pinion), sideFL/sideFR/sideRL/sideRR (side gear + axle shaft),
 spF/spR (spider pinions on the cross, relative), iadIn (input shaft + IAD cross), spI (IAD spiders), drive (helical
@@ -27,7 +28,29 @@ NS, NSP = 16, 10
 G_S = math.atan2(NS, NSP)
 G_SP = math.pi / 2 - G_S
 # helical pair in the power divider
-NA, ND = 26, 35
+NA, ND = 30, 30  # 1:1, so both axles turn the same with the IAD locked
+
+
+def walk(o):
+    yield o
+    for c in o.children:
+        yield from walk(c)
+
+
+def mirror_z(objs):
+    """Mirror meshes through the world z = 0 plane in place (their nodes and spin axes stay as they are)."""
+    import bmesh
+    from mathutils import Matrix
+    bpy.context.view_layer.update()
+    S = Matrix.Scale(-1, 4, (0, 0, 1))
+    for o in objs:
+        M = o.matrix_world
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        bm.transform(M.inverted() @ S @ M)
+        bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        bm.to_mesh(o.data)
+        bm.free()
 
 
 def rot_y90_z(phi):
@@ -182,6 +205,10 @@ def ringpinion():
     for o in bpy.data.objects:  # place the case/side groups (built at the origin) at this axle
         if o.type == "EMPTY" and o.parent is None and o.name.startswith(("case_F", "side_F")):
             o.location = (xa, Y, 0)
+    # The helical pair reverses the forward-rear pinion, so its ring gear sits on the other (right) side of the
+    # pinion with the opposite spiral hand, as on a real tandem. Mirror the ring, case halves and pinion teeth.
+    mirror_z([o for o in walk(bpy.data.objects["case_F"]) if o.type == "MESH" and o.get("sub") in ("ring", "caseFlange", "casePlain")] +
+             [o for o in walk(g) if o.type == "MESH" and o.get("sub") in ("pinion", "pinionBrg")])
     # power divider: input shaft + IAD cross and spiders, helical drive gear (front side gear), rear side gear + thru-shaft
     pick("iad")
     Rs = 0.05

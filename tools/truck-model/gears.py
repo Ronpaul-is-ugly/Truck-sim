@@ -33,7 +33,7 @@ def bevel_gear(N, R, gamma, face, surf, sub=None, phase=0.0, spiral=0.0, add=1.0
         for i in range(stations):
             s = A0 - face * i / (stations - 1)
             sc = s / A0
-            hp = math.pi * m * sc / 4 * 0.92  # half tooth thickness at the pitch line, a little backlash
+            hp = math.pi * m * sc / 4 * 0.84  # half tooth thickness at the pitch line, with backlash (straight-sided teeth)
             a, d = add * m * sc, ded * m * sc * 0.98
             th = th0 + spiral * (s - Am) / (s * sg) if spiral else th0
             ct, st = math.cos(th), math.sin(th)
@@ -84,7 +84,7 @@ def helical_gear(N, R, width, surf, sub=None, helix=0.35, phase=0.0, bore=0.0, n
         for k in range(N):
             a0 = phase + math.tau * k / N + tw
             da = math.tau / N
-            for f, rad in ((-0.5, rr), (-0.3, rr), (-0.16, ra), (0.16, ra), (0.3, rr)):
+            for f, rad in ((-0.5, rr), (-0.28, rr), (-0.14, ra), (0.14, ra), (0.28, rr)):
                 a = a0 + f * da
                 pts.append(bm.verts.new((rad * math.cos(a), rad * math.sin(a), z)))
         rings.append(pts)
