@@ -68,6 +68,18 @@ export const TEARDOWN: TeardownPart[] = [
     ],
   },
   {
+    id: 'fuelFilter', name: 'Fuel filter module', needs: [],
+    does: 'Cleans the fuel and takes the water out of it before the high-pressure pump. A common-rail system at over 2,000 bar is ruined by grit or water, so modern engines use two stages: a primary filter / water separator on the suction side and a fine secondary filter.',
+    made: 'Cast aluminum filter head with a hand primer pump; spin-on or cartridge filters with synthetic media; clear water bowl with a drain and water-in-fuel (WIF) sensor.',
+    inspect: 'Water in the bowl (drain it daily), restriction (low fuel pressure codes, hard starting), leaks at the seals, WIF sensor working. Prime the system with the hand pump after changing filters.',
+    removal: 'Drain the bowl, unplug the WIF sensor and heater, disconnect the fuel lines (catch the fuel, cap the ports), unbolt the module from the block.',
+    subs: [
+      { id: 'ffHead', name: 'Filter head and primer', does: 'Routes fuel through both filters; the hand primer pushes fuel through after a filter change so the engine does not have to crank to prime.', made: 'Cast aluminum, plastic primer.' },
+      { id: 'ffPrimary', name: 'Primary filter / water separator', does: 'Stops large particles and makes water drop out into the clear bowl, where the WIF sensor warns the driver.', made: 'Synthetic media, steel can, clear bowl.' },
+      { id: 'ffSecondary', name: 'Secondary filter', does: 'The final, finer filter (about 4 micron) right before the high-pressure pump.', made: 'Synthetic media, steel can.' },
+    ],
+  },
+  {
     id: 'egr', name: 'EGR cooler, valve and pipes', needs: [],
     does: 'Takes a metered amount of exhaust from the manifold, cools it in a coolant-jacketed cooler, and feeds it into the intake to lower combustion temperature and NOx.',
     made: 'Stainless steel tube-and-shell cooler and pipes, cast valve body with an electric actuator, stainless bellows joints.',
@@ -80,7 +92,20 @@ export const TEARDOWN: TeardownPart[] = [
     ],
   },
   {
-    id: 'turbo', name: 'Turbocharger', needs: [],
+    id: 'exhaustOutlet', name: 'Exhaust outlet and aftertreatment connection', needs: [],
+    does: 'Carries exhaust from the turbine outlet down to the aftertreatment system on the truck (DOC, DPF and SCR). On a Tier 4 / EPA engine this pipe also carries the engine-out NOx and temperature sensors and the hydrocarbon doser that sprays fuel for active DPF regeneration.',
+    made: 'Ductile iron or stainless elbow, stainless braided flex pipe, V-band clamps; sensors with ceramic elements; doser with a fuel-cooled nozzle.',
+    inspect: 'Soot tracks at the V-band and flange (leaks upset the NOx readings and regen), cracked flex section, sensor wiring heat damage, doser nozzle coking.',
+    removal: 'Unplug the NOx sensor box, temperature sensor and doser. Disconnect the doser fuel and coolant lines, loosen the V-band at the turbo and the flange clamp at the aftertreatment, and lift the pipe out.',
+    subs: [
+      { id: 'xoElbow', name: 'Turbo outlet elbow', does: 'Turns the exhaust from the turbine outlet down toward the aftertreatment; clamps to the turbo with a V-band.', made: 'Heat-resistant ductile iron.' },
+      { id: 'xoFlex', name: 'Flex pipe', does: 'Lets the engine rock on its mounts without cracking the exhaust.', made: 'Stainless bellows and braid.' },
+      { id: 'xoSensors', name: 'NOx and temperature sensors', does: 'The engine-out NOx sensor tells the ECM how much NOx the SCR has to remove (and how much DEF to dose); the temperature sensor watches regen.', made: 'Zirconia sensing element, stainless body, separate control box.' },
+      { id: 'xoDoser', name: 'Aftertreatment hydrocarbon doser', does: 'The "7th injector": sprays a little diesel into the exhaust so it burns in the DOC and heats the DPF enough to burn off the soot (active regeneration).', made: 'Stainless nozzle, solenoid, fuel and coolant lines.' },
+    ],
+  },
+  {
+    id: 'turbo', name: 'Turbocharger', needs: ['exhaustOutlet'],
     does: 'Uses exhaust energy that would otherwise go out the stack. Hot exhaust spins the turbine wheel; the compressor wheel on the same shaft packs more air into the cylinders, so more fuel can be burned cleanly. A variable geometry (VGT) turbo lets the ECM change how hard the exhaust drives the turbine.',
     made: 'Turbine housing: high-silicon-molybdenum ductile iron or cast stainless steel. Turbine wheel: nickel superalloy (Inconel-type). Compressor wheel: cast or forged aluminum. Center housing: cast iron with oil and coolant passages.',
     inspect: 'Shaft end play and radial play with a dial indicator; wheels for rub marks, bent or chipped blades; oil in the compressor outlet (worn seals); VGT linkage free and full travel.',
@@ -107,13 +132,14 @@ export const TEARDOWN: TeardownPart[] = [
   },
   {
     id: 'intakeManifold', name: 'Intake manifold', needs: ['egr'],
-    does: 'Distributes cooled, compressed air from the charge air cooler evenly to all six intake ports. Often carries the boost/intake temperature sensor and the grid heater.',
+    does: 'Distributes cooled, compressed air from the charge air cooler evenly to all six intake ports. Carries the boost / intake temperature sensor, the grid heater, the intake throttle valve and the mixer where cooled EGR gas joins the fresh air.',
     made: 'Cast aluminum (some engines use composite plastic); rubber or silicone gaskets.',
     inspect: 'Cracks, oil or soot inside (turbo seals or EGR), gasket condition, grid heater terminals.',
     removal: 'Loosen the charge air boot clamp, unplug the sensor, remove the bolts and lift it away from the head.',
     subs: [
       { id: 'imPlenum', name: 'Plenum', does: 'The large chamber that evens out pressure so every cylinder gets the same air.', made: 'Cast aluminum.' },
       { id: 'imInlet', name: 'Air inlet and grid heater', does: 'Where the charge air pipe connects. A grid heater warms the air for cold starts.', made: 'Aluminum; nickel-chrome heating element.' },
+      { id: 'imThrottle', name: 'Intake throttle valve', does: 'An electronic butterfly the ECM closes partway to cut airflow and raise exhaust temperature during DPF regeneration and at light load.', made: 'Cast aluminum body, steel plate, electric actuator.' },
     ],
   },
   {
