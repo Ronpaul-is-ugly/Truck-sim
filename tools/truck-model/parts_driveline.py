@@ -2,7 +2,7 @@
 Each shaft is a node with its local +x along the shaft, so the app spins it about local x."""
 import math
 from lib import *
-from tag import comp, pick, flags, spin_group
+from tag import comp, pick, flags, spin_group, td
 from layout import *
 
 
@@ -22,6 +22,7 @@ def ears(x, plane, r=0.055, surf="forged", sub="yoke", w=0.032):
 def driveshaft():
     comp("driveshaft")
     # front shaft: tube yoke at the transmission, tube, carrier stub, end yoke
+    td("dsFront")
     (x0, y0), L, a = seg("j0", "j1")
     g = spin_group("ds_front", (x0, y0, 0), "ds", rot=(0, 0, a))
     lc = (x0 - CARRIER_X) / abs(math.cos(a))
@@ -40,6 +41,7 @@ def driveshaft():
         ears(L - 0.015, "z")
         box((0.03, 0.005, 0.006), (0.3, 0.063, 0), "yellow", "front")
     # rear shaft: slip yoke at the front (splined into the tube shaft), tube, weld yoke at the axle
+    td("dsRear")
     (x0, y0), L, a = seg("j1", "j2")
     g = spin_group("ds_rear", (x0, y0, 0), "ds", rot=(0, 0, a))
     with in_group(g):
@@ -59,6 +61,7 @@ def driveshaft():
         box((0.04, 0.004, 0.03), (0.9, 0.061, 0), "steel", "rear", r=0.001)
         box((0.03, 0.005, 0.006), (0.6, 0.063, 0), "yellow", "rear")
     # inter-axle shaft (forward-rear thru-shaft to rear-rear pinion)
+    td("dsInter")
     (x0, y0), L, a = seg("j3", "j4")
     g = spin_group("ds_inter", (x0, y0, 0), "ia", rot=(0, 0, a))
     with in_group(g):
@@ -78,6 +81,7 @@ def ujoint():
         (x1, y1) = J[after]
         a = math.atan2(y1 - y0, x1 - x0) if jn not in ("j2", "j4") else math.atan2(y0 - y1, x0 - x1)
         r = 0.048 if key == "ia" else 0.055
+        td({"j0": "dsFront", "j1": "dsFront", "j2": "dsRear", "j3": "dsInter", "j4": "dsInter"}[jn])
         g = spin_group("uj_" + jn, (x0, y0, 0), key, rot=(0, 0, a))
         with in_group(g):
             cast([cyl(0.017, 2 * r - 0.02, (0, 0, 0), "y", "forged", seg=16), cyl(0.017, 2 * r - 0.02, (0, 0, 0), "z", "forged", seg=16),
@@ -93,6 +97,7 @@ def ujoint():
 
 def carrier():
     comp("carrier")
+    td("dsFront")
     (x0, y0), L, a = seg("j0", "j1")
     yc = y0 + (CARRIER_X - x0) * math.tan(a)
     torus(0.07, 0.025, (CARRIER_X, yc, 0), "x", "rubber", "cushion", seg=40, rseg=12)

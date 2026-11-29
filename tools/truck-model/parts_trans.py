@@ -4,7 +4,7 @@ Internals (clutch pack, input shaft, countershafts, main shaft, range planetary)
 see-inside view; the cases are flagged `shell` so they can go clear."""
 import math
 from lib import *
-from tag import comp, pick, flags, spin_group
+from tag import comp, pick, flags, spin_group, td
 from layout import *
 
 Y = TR_Y
@@ -12,6 +12,7 @@ Y = TR_Y
 
 def clutch():
     comp("clutch")
+    td("trans")
     with flags(shell=1):
         prof = [(0.25, 0.0), (0.318, 0.0), (0.318, -0.028), (0.29, -0.034), (0.262, -0.12), (0.226, -0.24), (0.226, -0.275),
                 (0.2, -0.275), (0.2, -0.24), (0.236, -0.12), (0.262, -0.034), (0.25, 0.0)]
@@ -49,6 +50,7 @@ def clutch():
 
 def mainbox():
     comp("mainbox")
+    td("trans")
     cy = Y + 0.01
     with flags(shell=1):
         L = CASE_F - CASE_R
@@ -118,6 +120,7 @@ def mainbox():
 
 def range_section():
     comp("range")
+    td("trans")
     with flags(shell=1):
         cast([cyl(0.19, CASE_R - AUX_R, ((CASE_R + AUX_R) / 2, Y + 0.01, 0), "x", "alu", seg=40, r2=0.205),
               cyl(0.21, 0.03, (CASE_R - 0.012, Y + 0.01, 0), "x", "alu", seg=48),
@@ -153,6 +156,7 @@ def range_section():
 
 def output():
     comp("output")
+    td("trans")
     lathe([(0, 0), (0.11, 0), (0.11, -0.02), (0.08, -0.035), (0.06, -0.045), (0, -0.045)], (AUX_R, Y, 0), "alu_cast", "cover", axis="x", seg=40)
     bolt_circle_x(AUX_R - 0.015, Y, 0, 0.095, 8, "-x", 0.005, "cover")
     # output shaft speed sensor (OSS)

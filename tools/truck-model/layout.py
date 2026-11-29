@@ -12,8 +12,13 @@ J = {                # U-joint centers (x, y)
     "j1": (-1.84, 1.08),    # behind the center carrier bearing
     "j2": (-3.58, 0.84),    # forward-rear axle (power divider) input
     "j3": (-4.30, 0.74),    # forward-rear thru-shaft output
-    "j4": (-4.98, 0.66),    # rear-rear pinion input
+    "j4": (-4.98, 0.5904),  # rear-rear pinion input (on the rear-rear pinion axis)
 }
+import math as _m
+# pinion axis tilt (nose up): forward-rear follows the power divider input / thru-shaft line (j2 -> j3),
+# rear-rear points along the inter-axle shaft. Both pinion axes pass through their ring gear apex (axle center).
+PHI_F = _m.atan2(0.84 - 0.74, -3.58 + 4.30)
+PHI_R = _m.atan2(0.74 - 0.52, -4.30 + 5.3)
 CARRIER_X = -1.72
 AXLES = {"fr": -4.0, "rr": -5.3}  # forward-rear and rear-rear axle centers
 AXLE_Y = 0.52        # axle / wheel center height (tire radius 0.52 on the ground)

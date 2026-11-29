@@ -44,6 +44,16 @@ VIEWS = {
  "axles": ((-2.6, 2.2, -1.6), (-4.6, 0.6, 0)),
  "steer": ((3.4, 1.1, 2.4), (2.2, 0.5, 0.9)),
 }
+if os.environ.get("HIDE_SHELL"):
+    for o in sc.objects:
+        if o.get("shell") or (o.type == "MESH" and o.get("surf") in ("axle_paint",)):
+            o.hide_render = True
+VIEWS.update({
+ "diffF": ((-3.35, 0.95, 0.55), (-4.0, 0.56, 0.05)),
+ "diffTop": ((-3.9, 1.35, 0.12), (-3.98, 0.55, 0.0)),
+ "iad": ((-3.4, 1.0, -0.45), (-3.75, 0.72, 0.0)),
+ "spider": ((-3.86, 0.62, 0.02), (-4.0, 0.52, 0.0)),
+})
 want = sys.argv[3].split(",") if len(sys.argv) > 3 else list(VIEWS)
 for n in want:
     p, t = VIEWS[n]

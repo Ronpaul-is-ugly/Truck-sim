@@ -27,15 +27,15 @@ os.makedirs(B.TEX, exist_ok=True)
 B.HERO.clear()
 B.HERO.update({"mainbox": 1024, "clutch": 1024, "ringpinion": 1024, "diff": 1024, "wheelend": 1024, "tire": 1024, "steerend": 1024,
                "range": 512, "driveshaft": 1024, "brakeDrive": 512, "brakeFront": 512, "airvalves": 512, "ujoint": 512, "output": 512, "carrier": 256})
-KEEP = ("pick", "inside", "shell", "spin", "axis", "slack", "push", "proto", "wheel", "side")
+KEEP = ("pick", "inside", "shell", "spin", "axis", "slack", "push", "proto", "wheel", "side", "td", "sub")
 
 
 def join_all():
     buckets = {}
     for o in [o for o in bpy.data.objects if o.type == "MESH"]:
-        key = (o.parent.name if o.parent else "", o.get("comp"), o.get("pick", ""), o.get("sub", ""), int(o.get("inside", 0)), int(o.get("shell", 0)))
+        key = (o.parent.name if o.parent else "", o.get("comp"), o.get("pick", ""), o.get("sub", ""), int(o.get("inside", 0)), int(o.get("shell", 0)), o.get("td", ""))
         buckets.setdefault(key, []).append(o)
-    for (par, cid, pick, sub, ins, sh), group in buckets.items():
+    for (par, cid, pick, sub, ins, sh, tdn), group in buckets.items():
         if len(group) > 1:
             B.select_only(group)
             bpy.ops.object.join()
