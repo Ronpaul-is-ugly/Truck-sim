@@ -19,6 +19,8 @@ export const SOURCES: Source[] = [
   { id: 'ali-lift', title: 'ANSI/ALI ALOIM, Automotive Lifts: Safety Requirements for Operation, Inspection and Maintenance', publisher: 'Automotive Lift Institute', url: 'https://www.autolift.org' },
   { id: 'epa-279', title: '40 CFR Part 279, Standards for the Management of Used Oil', publisher: 'U.S. EPA', url: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-I/part-279' },
   { id: 'epa-1036', title: '40 CFR Part 1036: Control of Emissions from New and In-Use Heavy-Duty Highway Engines', publisher: 'U.S. EPA', url: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-U/part-1036' },
+  { id: 'epa-1039', title: '40 CFR Part 1039: Control of Emissions from New and In-Use Nonroad Compression-Ignition Engines (Tier 4)', publisher: 'U.S. EPA', url: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-U/part-1039' },
+  { id: 'epa-tamper', title: 'EPA Tampering Policy: enforcement of Clean Air Act prohibitions on removing or defeating emission controls', publisher: 'U.S. EPA', url: 'https://www.epa.gov/enforcement/epa-tampering-policy' },
   { id: 'epa-86', title: '40 CFR Part 86: heavy-duty engine standards (2007/2010 rule) and heavy-duty OBD (86.010-18)', publisher: 'U.S. EPA', url: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-86' },
   { id: 'epa-2027', title: 'Final Rule: Control of Air Pollution from New Motor Vehicles: Heavy-Duty Engine and Vehicle Standards (Dec 2022)', publisher: 'U.S. EPA', url: 'https://www.epa.gov/regulations-emissions-vehicles-and-engines/final-rule-and-related-materials-control-air-pollution' },
   { id: 'epa-ulsd', title: '40 CFR Part 1090 (formerly 80.510): 15 ppm sulfur standard for highway diesel fuel', publisher: 'U.S. EPA', url: 'https://www.epa.gov/diesel-fuel-standards' },
@@ -36,6 +38,7 @@ export const SOURCES: Source[] = [
   // Public OEM / government technical references
   { id: 'doe-fund', title: 'DOE Fundamentals Handbook: Mechanical Science (DOE-HDBK-1018/1-93), Module 1: Diesel Engine Fundamentals', publisher: 'U.S. Department of Energy', url: 'https://www.standards.doe.gov/standards-documents/1000/1018-bhdbk-1993-v1' },
   { id: 'dieselnet', title: 'DieselNet Technology Guide (engine design, emissions, aftertreatment)', publisher: 'DieselNet / Ecopoint Inc.', url: 'https://dieselnet.com/tech/' },
+  { id: 'bosch-ve', title: 'Diesel Distributor Fuel-Injection Pumps VE (Technical Instruction, 4th ed., 1999)', publisher: 'Robert Bosch GmbH', note: 'Used for VE pump operation and the injection system comparison table; text paraphrased, figures redrawn as original schematics.' },
   { id: 'oem-pub', title: 'Publicly posted OEM service literature, owner and operator manuals and technical bulletins (Cummins, Detroit, PACCAR, Volvo/Mack, Navistar, Caterpillar, Bendix, Meritor, Eaton, Allison)', publisher: 'Various OEMs', note: 'General practice only; always use the service information for the exact engine and model.' },
   { id: 'nhtsa-cdl', title: 'CDL Manual model (Section 5 Air Brakes) / AAMVA model Commercial Driver License manual', publisher: 'AAMVA / FMCSA', url: 'https://www.aamva.org/' },
 ];
