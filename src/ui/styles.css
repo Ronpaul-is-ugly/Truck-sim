@@ -282,3 +282,9 @@ button{font-family:'Inter Tight',system-ui,sans-serif;text-transform:none;letter
 .nav button.on{border-bottom-color:var(--ink)}
 input[type=range]{accent-color:var(--ink)}
 .pnav button b{font-family:'Inter Tight',system-ui,sans-serif;text-transform:none;letter-spacing:-.01em;font-size:19px;font-weight:300;color:var(--k-15)}
+.abKnob.abKnobRed{background:var(--red);border-color:var(--red);color:var(--k-15)}
+.abKnob.abKnobRed:hover:not(:disabled){background:var(--red)!important;color:var(--k-15)}
+.abKnob.abKnobRed.set{background:var(--red-tint);color:var(--red)}
+#abSvg .abPart{cursor:pointer}
+#abSvg .abPart:hover rect{stroke:var(--k-12)}
+#abSvg .abPart.sel rect{stroke:var(--blue)}

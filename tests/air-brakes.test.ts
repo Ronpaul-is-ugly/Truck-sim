@@ -233,3 +233,58 @@ describe('same truck: the air system is tied to the engine, the cluster and the 
     expect(e.state.speedMph).toBeGreaterThan(5);
   });
 });
+
+describe('the rest of the valves', () => {
+  it('governor that never cuts out: the supply tank safety valve blows off near 150 and reseats', () => {
+    const e = idling(['governorNoCutOut']);
+    let peak = 0;
+    let blew = false;
+    for (let i = 0; i < 1800; i++) {
+      e.run(100);
+      peak = Math.max(peak, e.state.air.supplyPsi);
+      blew ||= e.state.air.safetyVenting;
+    }
+    expect(blew).toBe(true);
+    expect(peak).toBeLessThan(155);
+    expect(peak).toBeGreaterThan(145);
+    const r = e.dispatch({ type: 'airCheck', check: 'listen' });
+    expect(e.state.air.safetyVenting ? r.text : 'safety valve').toMatch(/safety valve/);
+  });
+
+  it('pressure protection valve shuts the accessories off below about 55 psi', () => {
+    const e = idling([], true);
+    e.run(200);
+    expect(e.state.air.accessoryOpen).toBe(false);
+    for (let i = 0; i < 1200 && e.state.air.supplyPsi < 70; i++) e.run(100);
+    expect(e.state.air.accessoryOpen).toBe(true);
+  });
+
+  it('trailer supply knob pops out as air falls, and the tractor protection valve seals the service line', () => {
+    const e = engine({ initial: { key: 'on', speedMph: 0, driver: { setMph: 0 } } });
+    expect(e.state.driver.trailerSupply).toBe(true);
+    e.dispatch({ type: 'setBrakePedal', pct: 60 });
+    e.run(2000);
+    expect(e.state.air.trailerServicePsi).toBeGreaterThan(40);
+    // fan the brakes down with the engine off
+    for (let i = 0; i < 400 && e.state.driver.trailerSupply; i++) {
+      e.dispatch({ type: 'setBrakePedal', pct: i % 2 ? 0 : 100 });
+      e.run(500);
+    }
+    const lo = Math.max(e.state.airPrimaryPsi, e.state.airSecondaryPsi);
+    expect(e.state.driver.trailerSupply).toBe(false);
+    expect(e.state.air.trailerPopped).toBe(true);
+    expect(lo).toBeGreaterThan(20);
+    expect(lo).toBeLessThan(50);
+    e.dispatch({ type: 'setBrakePedal', pct: 100 });
+    e.run(2000);
+    expect(e.state.air.trailerServicePsi).toBeLessThan(5);
+  });
+
+  it('pulling the park knob also exhausts the trailer supply', () => {
+    const e = engine({ initial: { speedMph: 0, driver: { setMph: 0 } } });
+    e.dispatch({ type: 'setParkBrake', applied: true });
+    expect(e.state.driver.trailerSupply).toBe(false);
+    e.dispatch({ type: 'setTrailerSupply', charged: true });
+    expect(e.state.driver.trailerSupply).toBe(true);
+  });
+});

@@ -51,6 +51,14 @@ export const AIR_SPEC = {
   /** Foot valve delivery at full pedal travel (limited by tank pressure). */
   footValveMaxPsi: 130,
   lowAirWarningPsi: 60,
+  /** Supply tank safety valve: opens at this pressure and reseats about 10 psi lower. */
+  safetyValvePsi: 150,
+  safetyReseatPsi: 140,
+  /** Pressure protection valve for the air accessories: opens above, closes below. */
+  ppvOpenPsi: 65,
+  ppvClosePsi: 55,
+  /** Tractor protection valve closes the trailer lines below this trailer supply pressure. */
+  tpvClosePsi: 45,
   /** Default leak rate for a tank leak with no size given: psi/min at 100 psi (a big leak: ~55 psi at cruise rpm). */
   defaultLeakPsiPerMin: 360,
   chambers: {
@@ -72,7 +80,8 @@ export const AIR_SPEC = {
  *   mech.brakeLine.secondary leak  value = psi/min at a 100 psi application
  *   mech.springChamber.lr|rr leak  spring brake diaphragm: leaks hold-off air while the park brake is released
  *   mech.compressor damaged        worn compressor: low output
- *   mech.governor stuck            value = cut-out pressure (0 = stuck unloaded, never pumps)
+ *   mech.governor stuck            value = cut-out pressure (0 = stuck unloaded, never pumps;
+ *                                  above 150 = never cuts out: the supply tank safety valve blows off)
  *   mech.airDryerPurge stuck       purge valve stuck open: compressor air blows out the purge
  *   mech.airDryer damaged          saturated desiccant: water in the tanks
  *   mech.parkValve stuck           value = pressure where the park knob pops out
@@ -141,6 +150,16 @@ export class AirBrakeSystem implements System {
     a.purging = (purgeStuck && s.running && a.compressorLoaded) || ctx.timeMs < this.purgeUntil;
     sup += q * SCFM * dt;
 
+    // ---- supply tank safety valve: blows off at 150 psi, reseats about 10 psi lower ----
+    const pSup = pressure(sup, V.supply);
+    if (pSup >= AIR_SPEC.safetyValvePsi) a.safetyVenting = true;
+    else if (pSup <= AIR_SPEC.safetyReseatPsi) a.safetyVenting = false;
+    if (a.safetyVenting) sup -= Math.max(0, pSup - AIR_SPEC.safetyReseatPsi + 2) * 400 * dt;
+
+    // ---- pressure protection valve: shuts the accessories off before the brakes run short ----
+    if (pSup >= AIR_SPEC.ppvOpenPsi) a.accessoryOpen = true;
+    else if (pSup < AIR_SPEC.ppvClosePsi) a.accessoryOpen = false;
+
     // ---- single check valves: supply tank feeds the primary and secondary tanks ----
     const G = 150; // free-air in³/s per psi of difference
     const ps = pressure(sup, V.supply);
@@ -166,6 +185,12 @@ export class AirBrakeSystem implements System {
     if (!s.driver.parkBrake && parkSupply < popAt) {
       s.driver.parkBrake = true;
       a.parkPopped = true;
+    }
+    // the red trailer supply knob pops out in the same 20–45 psi band (the trailer's own valve is
+    // normally set a little higher than the park knob, so it goes first)
+    if (s.driver.trailerSupply && parkSupply < popAt + 5) {
+      s.driver.trailerSupply = false;
+      a.trailerPopped = true;
     }
     const takeFromHigher = (amt: number) => {
       if (pp >= pse) pri -= amt;
@@ -217,6 +242,14 @@ export class AirBrakeSystem implements System {
       effort += a.wheelForce[w] * AIR_SPEC.share[w];
     }
     a.brakeEffort = clamp(effort, 0, 1);
+
+    // ---- tractor protection valve: trailer supply from the red knob, trailer service from the higher
+    // of the two foot valve deliveries; it seals both tractor lines if the trailer supply drops.
+    // (The trailer's own tanks are not modelled: the gladhands are treated as dead-ended.)
+    const ts = s.driver.trailerSupply ? parkSupply : 0;
+    a.trailerSupplyPsi += (ts - a.trailerSupplyPsi) * (1 - Math.exp(-dt / 0.25));
+    const svc = a.trailerSupplyPsi >= AIR_SPEC.tpvClosePsi ? Math.max(a.appPrimaryPsi, a.appSecondaryPsi) : 0;
+    a.trailerServicePsi += (svc - a.trailerServicePsi) * k;
 
     // ---- applied leaks: air lost on the service side while the brakes are applied ----
     const lp = leakRate(F, 'mech.brakeLine.primary');
@@ -284,6 +317,7 @@ export function airInspect(s: TruckState, F: FaultSet, check: AirCheck): string 
     if (!r) return;
     if (fine || r >= 3) found.push(fine ? `Bubbles at ${where}.` : `A ${size(r)} hiss from ${where}.`);
   };
+  if (a.safetyVenting) found.push(fine ? 'Air blasting out of the safety valve on the supply (wet) tank.' : 'A loud blast of air from the safety valve on the supply (wet) tank: it is blowing off at about 150 psi.');
   tank('mech.airSupply', 'the supply (wet) tank drain valve');
   tank('mech.airPrimary', 'a fitting on the primary (rear circuit) tank');
   tank('mech.airSecondary', 'a fitting on the secondary (front circuit) tank');

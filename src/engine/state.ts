@@ -16,6 +16,8 @@ export interface DriverInputs {
   brakePedalPct: number;
   /** Park control knob (yellow diamond) pulled out: spring brakes applied. */
   parkBrake: boolean;
+  /** Trailer air supply knob (red octagon) pushed in: the tractor protection valve feeds the trailer. */
+  trailerSupply: boolean;
   /** Inter-axle differential lock (power divider lockout) switch on the dash. */
   iadLock: boolean;
   /** Wheel differential (cross) lock switch. */
@@ -52,6 +54,15 @@ export interface AirBrakeState {
   brakeEffort: number;
   /** The park knob popped out on its own because supply pressure fell. */
   parkPopped: boolean;
+  /** Supply tank safety valve is blowing off (it opens at 150 psi). */
+  safetyVenting: boolean;
+  /** Pressure protection valve open: the air accessories (seats, horn, wipers) are fed. */
+  accessoryOpen: boolean;
+  /** Tractor protection valve outputs at the gladhands: trailer supply (emergency) and trailer service. */
+  trailerSupplyPsi: number;
+  trailerServicePsi: number;
+  /** The red trailer supply knob popped out on its own because air fell. */
+  trailerPopped: boolean;
 }
 
 /** Real-world conditions that are not faults (a nearly empty DEF tank is not a broken part). */
@@ -131,7 +142,8 @@ export const DEFAULT_CONDITIONS: Conditions = { defLevelPct: 65, dpf: 'normal', 
 
 /** Simulator 5.5 start-up: key RUN, 62 mph, loaded, dry road. */
 export function createTruckState(init: InitialState = {}): TruckState {
-  const driver: DriverInputs = { setMph: 62, load: 'loaded', road: 'dry', brake: false, brakePedalPct: 0, parkBrake: false, iadLock: false, diffLock: false, ...init.driver };
+  const driver: DriverInputs = { setMph: 62, load: 'loaded', road: 'dry', brake: false, brakePedalPct: 0, parkBrake: false, iadLock: false, diffLock: false, ...init.driver } as DriverInputs;
+  if (init.driver?.trailerSupply === undefined) driver.trailerSupply = !driver.parkBrake && driver.load !== 'bobtail';
   const conditions: Conditions = { ...DEFAULT_CONDITIONS, ...init.conditions };
   return {
     timeMs: 0,
@@ -194,6 +206,11 @@ export function createTruckState(init: InitialState = {}): TruckState {
       wheelForce: { lf: 0, rf: 0, lr: 0, rr: 0 },
       brakeEffort: 0,
       parkPopped: false,
+      safetyVenting: false,
+      accessoryOpen: true,
+      trailerSupplyPsi: driver.trailerSupply ? 118 : 0,
+      trailerServicePsi: 0,
+      trailerPopped: false,
     },
     engineMech: initialEngineMech(),
     drivetrain: initialDrivetrain(),
