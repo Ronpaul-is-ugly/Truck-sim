@@ -3,6 +3,7 @@
 // This file only draws and dispatches actions; the physics lives in src/engine/physics/airbrakes.ts.
 import THREE from './three-global';
 import { attachTruckModel, loadTruckModel, poseRig, BRAKE_OF, type TruckRig, type WheelKey } from './truck-model';
+import { K, SIGNAL, FONT } from '../design/palette';
 import { AIR_CHECKS, AIR_FAULTS, AIR_SPEC, AIR_TESTS, WHEEL_IDS, type SimEngine, type Wheel, type AirCheck, type AirFault } from '../engine';
 
 declare global {
@@ -103,95 +104,134 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, 
   return e;
 }
 function text(x: number, y: number, s: string, attrs: Record<string, string | number> = {}, parent: Element = svg) {
-  const t = el('text', { x, y, fill: '#cccccc', 'font-size': 13, 'font-family': 'IBM Plex Mono, monospace', ...attrs }, parent);
+  const t = el('text', { x, y, fill: K[12], 'font-size': 13, 'font-family': FONT.mono, ...attrs }, parent);
   t.textContent = s;
   return t;
 }
-const COL = { sup: '#4ea4ff', pri: '#3fd47f', sec: '#ff3b30', hold: '#ffb020' };
+// Tek: black ground with the dot field (CSS), k-2 boxes with a k-6 stroke, mono caps labels, 2px lines.
+// A line is drawn in its circuit's base colour while it holds air and in the -dk step when it is empty.
+const COL = { sup: SIGNAL.blue.base, pri: SIGNAL.green.base, sec: SIGNAL.red.base, hold: SIGNAL.amber.base };
+const DK: Record<string, string> = { [COL.sup]: SIGNAL.blue.dk, [COL.pri]: SIGNAL.green.dk, [COL.sec]: SIGNAL.red.dk, [COL.hold]: SIGNAL.amber.dk };
+const LBL = { 'font-size': 10, fill: K[10], 'letter-spacing': 1.4 };
+const box = (x: number, y: number, w: number, h: number, parent: Element = svg) =>
+  el('rect', { x, y, width: w, height: h, fill: K[2], stroke: K[6], 'stroke-width': 1 }, parent);
+const label = (x: number, y: number, s: string, anchor = 'middle', parent: Element = svg) => text(x, y, s, { 'text-anchor': anchor, ...LBL }, parent);
+const dot = (x: number, y: number, col: string, r = 3, parent: Element = svg) => el('circle', { cx: x, cy: y, r, fill: col }, parent);
 type LineKey = 'comp' | 'sup' | 'supPri' | 'supSec' | 'priFoot' | 'secFoot' | 'appFront' | 'appRear' | 'relayRear' | 'park' | 'hold';
 const lines = {} as Record<LineKey, SVGPathElement>;
 function line(k: LineKey, d: string, col: string, dash = '') {
-  lines[k] = el('path', { d, stroke: col, 'stroke-width': 4, fill: 'none', 'stroke-dasharray': dash, 'stroke-linejoin': 'round' });
+  lines[k] = el('path', { d, stroke: col, 'stroke-width': 2, fill: 'none', 'stroke-dasharray': dash, 'stroke-linejoin': 'miter', 'data-col': col });
 }
-function tank(x: number, y: number, label: string, col: string) {
-  el('rect', { x, y, width: 170, height: 52, rx: 26, fill: '#171717', stroke: col, 'stroke-width': 2 });
-  const fill = el('rect', { x: x + 4, y: y + 4, width: 0, height: 44, rx: 22, fill: col, opacity: 0.25 });
-  text(x + 85, y - 8, label, { 'text-anchor': 'middle', 'font-size': 11, fill: col });
-  const v = text(x + 85, y + 33, '-- psi', { 'text-anchor': 'middle', 'font-size': 17, fill: '#ffffff' });
-  return { fill, v };
+// section index down the right edge, like the site's numbered sections
+const zone = (y: number, n: string, s: string) => {
+  el('rect', { x: 984 - (s.length + 4) * 7.4 - 4, y: y - 11, width: (s.length + 4) * 7.4 + 8, height: 15, fill: K[0] });
+  text(984, y, n, { 'text-anchor': 'end', 'font-size': 10, fill: K[8], 'letter-spacing': 1.4, dx: -(s.length * 7.4 + 14) });
+  label(984, y, s, 'end');
+};
+// a tank: square shell, drain cock underneath, Doto pressure and a 15-segment level (10 psi a segment)
+const SEG = 15;
+function tank(x: number, y: number, name: string, col: string) {
+  dot(x + 3, y - 12, col);
+  label(x + 12, y - 8, name, 'start');
+  box(x, y, 170, 52);
+  el('line', { x1: x + 6, y1: y, x2: x + 6, y2: y + 52, stroke: K[5] });
+  el('line', { x1: x + 164, y1: y, x2: x + 164, y2: y + 52, stroke: K[5] });
+  el('line', { x1: x + 148, y1: y + 52, x2: x + 148, y2: y + 58, stroke: K[6], 'stroke-width': 2 });
+  el('rect', { x: x + 144, y: y + 58, width: 8, height: 4, fill: K[6] });
+  const v = text(x + 16, y + 30, '--', { 'font-size': 28, 'font-weight': 700, fill: K[15], 'font-family': FONT.display });
+  text(x + 154, y + 30, 'PSI', { 'text-anchor': 'end', ...LBL });
+  const segs: SVGRectElement[] = [];
+  const sw = (170 - 32 - (SEG - 1) * 2) / SEG;
+  for (let i = 0; i < SEG; i++) segs.push(el('rect', { x: x + 16 + i * (sw + 2), y: y + 40, width: sw, height: 4, fill: K[4] }));
+  return { v, segs, col };
 }
-function check(x: number, y: number) {
-  el('circle', { cx: x, cy: y, r: 9, fill: '#000000', stroke: '#b3b3b3', 'stroke-width': 2 });
-  text(x, y + 4, '▸', { 'text-anchor': 'middle', 'font-size': 11, fill: '#b3b3b3' });
+function check(x: number, y: number, dir: 'down' | 'right') {
+  el('circle', { cx: x, cy: y, r: 8, fill: K[0], stroke: K[10], 'stroke-width': 1 });
+  const d = dir === 'down' ? `M${x - 4} ${y - 2} L${x + 4} ${y - 2} L${x} ${y + 4} Z` : `M${x - 2} ${y - 4} L${x - 2} ${y + 4} L${x + 4} ${y} Z`;
+  el('path', { d, fill: K[10] });
 }
 
 // supply side
-el('rect', { x: 20, y: 40, width: 120, height: 80, fill: '#171717', stroke: '#3a3a3a' });
-text(80, 66, 'ENGINE', { 'text-anchor': 'middle', 'font-size': 11, fill: '#b3b3b3' });
-const tRpm = text(80, 94, '0 rpm', { 'text-anchor': 'middle', 'font-size': 15, fill: '#ffffff' });
-el('rect', { x: 170, y: 55, width: 100, height: 52, fill: '#171717', stroke: '#3a3a3a' });
-text(220, 50, 'COMPRESSOR', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' });
-const tComp = text(220, 78, 'UNLOADED', { 'text-anchor': 'middle', 'font-size': 12 });
-const tScfm = text(220, 97, '0.0 scfm', { 'text-anchor': 'middle', 'font-size': 12, fill: '#b3b3b3' });
-el('line', { x1: 140, y1: 80, x2: 170, y2: 80, stroke: '#4d4d4d', 'stroke-width': 6, 'stroke-dasharray': '3 3' });
-el('rect', { x: 175, y: 6, width: 90, height: 28, fill: '#171717', stroke: '#3a3a3a' });
-const tGov = text(220, 25, 'GOV 125', { 'text-anchor': 'middle', 'font-size': 11, fill: '#b3b3b3' });
-el('rect', { x: 300, y: 48, width: 50, height: 66, rx: 8, fill: '#171717', stroke: '#3a3a3a' });
-text(325, 40, 'DRYER', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' });
+label(80, 32, 'ENGINE');
+box(20, 40, 120, 80);
+const tRpm = text(80, 88, '0', { 'text-anchor': 'middle', 'font-size': 28, 'font-weight': 700, fill: K[15], 'font-family': FONT.display });
+text(80, 108, 'RPM', { 'text-anchor': 'middle', ...LBL });
+el('line', { x1: 140, y1: 80, x2: 170, y2: 80, stroke: K[7], 'stroke-width': 6, 'stroke-dasharray': '2 3' });
+label(220, 47, 'COMPRESSOR');
+box(170, 55, 100, 52);
+const compDot = dot(184, 74, K[8]);
+const tComp = text(192, 78, 'UNLOADED', { 'font-size': 11, fill: K[11], 'letter-spacing': 1 });
+const tScfm = text(220, 97, '0.0 scfm', { 'text-anchor': 'middle', 'font-size': 11, fill: K[10] });
+box(175, 8, 90, 26);
+const tGov = text(220, 25, 'GOV 125', { 'text-anchor': 'middle', ...LBL, fill: K[11] });
+el('line', { x1: 220, y1: 34, x2: 220, y2: 55, stroke: K[6], 'stroke-dasharray': '2 2' });
+label(325, 40, 'DRYER');
+box(304, 48, 42, 66);
+for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) dot(314 + j * 11, 60 + i * 11, K[6], 1.5);
 const purge = el('g', { opacity: 0 });
-for (let i = 0; i < 3; i++) el('circle', { cx: 316 + i * 9, cy: 128 + (i % 2) * 8, r: 5, fill: '#f2f2f2', opacity: 0.6 }, purge);
-text(325, 152, 'PURGE', { 'text-anchor': 'middle', 'font-size': 10, fill: '#f2f2f2' }, purge);
-line('comp', 'M270 80 H300', COL.sup);
-line('sup', 'M350 80 H400', COL.sup);
-const tSup = tank(400, 54, 'SUPPLY (WET) TANK', COL.sup);
+for (let i = 0; i < 5; i++) dot(311 + i * 7, 126 + (i % 2) * 6, K[14], 2, purge);
+text(325, 150, 'PURGE', { 'text-anchor': 'middle', ...LBL, fill: K[14] }, purge);
+line('comp', 'M270 80 H304', COL.sup);
+line('sup', 'M346 80 H400', COL.sup);
+const tSup = tank(400, 54, 'SUPPLY · WET TANK', COL.sup);
 
 // primary / secondary
 line('supPri', 'M485 106 V200', COL.sup);
-check(485, 150);
-const tPri = tank(400, 200, 'PRIMARY · REAR CIRCUIT', COL.pri);
+check(485, 153, 'down');
+const tPri = tank(400, 200, 'PRIMARY · REAR', COL.pri);
 line('supSec', 'M570 80 H805 V200', COL.sup);
-check(650, 80);
-const tSec = tank(650, 200, 'SECONDARY · FRONT CIRCUIT', COL.sec);
+check(650, 80, 'right');
+dot(805, 80, COL.sup, 3);
+const tSec = tank(650, 200, 'SECONDARY · FRONT', COL.sec);
 
 // foot valve and park valve
-el('rect', { x: 560, y: 300, width: 80, height: 56, fill: '#171717', stroke: '#3a3a3a' });
-text(600, 293, 'FOOT VALVE', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' });
-const tFoot = text(600, 333, '0 / 0', { 'text-anchor': 'middle', 'font-size': 12 });
+label(600, 294, 'FOOT VALVE');
+box(560, 300, 80, 56);
+text(572, 322, 'P', { ...LBL, fill: COL.pri });
+text(628, 322, 'S', { ...LBL, fill: COL.sec, 'text-anchor': 'end' });
+const tFoot = text(600, 344, '0 / 0', { 'text-anchor': 'middle', 'font-size': 12, fill: K[14] });
 line('priFoot', 'M485 252 V320 H560', COL.pri);
 line('secFoot', 'M700 252 V320 H640', COL.sec);
-const knob = el('rect', { x: 828, y: 298, width: 40, height: 40, fill: '#ffb020', stroke: '#000000', transform: 'rotate(45 848 318)' });
-text(848, 280, 'PARK VALVE', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' });
-const tKnob = text(848, 362, 'IN', { 'text-anchor': 'middle', 'font-size': 11, fill: '#ffb020' });
-line('park', 'M770 252 V318 H818', COL.hold, '6 4');
-text(780, 290, 'dbl check', { 'font-size': 9, fill: '#b3b3b3' });
+label(848, 280, 'PARK VALVE');
+const knob = el('rect', { x: 834, y: 304, width: 28, height: 28, fill: COL.hold, transform: 'rotate(45 848 318)' });
+const tKnob = text(848, 366, 'IN', { 'text-anchor': 'middle', ...LBL, fill: COL.hold });
+line('park', 'M770 252 V318 H826', COL.hold, '6 4');
+dot(770, 318, K[10], 3);
+text(778, 306, 'DBL CHECK', { 'font-size': 8, fill: K[8], 'letter-spacing': 1.2 });
 
 // chassis plan view
-el('rect', { x: 60, y: 400, width: 900, height: 150, fill: 'none', stroke: '#2a2a2a', 'stroke-dasharray': '4 6' });
-text(70, 418, 'FRONT', { 'font-size': 10, fill: '#b3b3b3' });
-text(950, 418, 'REAR', { 'font-size': 10, fill: '#b3b3b3', 'text-anchor': 'end' });
-el('line', { x1: 150, y1: 410, x2: 150, y2: 540, stroke: '#3a3a3a', 'stroke-width': 6 });
-el('line', { x1: 860, y1: 410, x2: 860, y2: 540, stroke: '#3a3a3a', 'stroke-width': 6 });
+el('rect', { x: 60, y: 400, width: 900, height: 150, fill: 'none', stroke: K[4] });
+label(72, 540, 'FRONT', 'start');
+label(948, 540, 'REAR', 'end');
+el('line', { x1: 150, y1: 410, x2: 150, y2: 540, stroke: K[6], 'stroke-width': 4 });
+el('line', { x1: 860, y1: 410, x2: 860, y2: 540, stroke: K[6], 'stroke-width': 4 });
 line('appFront', 'M560 340 H250 V430 M250 430 V520', COL.sec);
-line('appRear', 'M640 340 H700 V475', COL.pri);
-el('rect', { x: 680, y: 460, width: 44, height: 30, fill: '#171717', stroke: '#3a3a3a' });
-text(702, 505, 'RELAY', { 'text-anchor': 'middle', 'font-size': 9, fill: '#b3b3b3' });
+line('appRear', 'M640 340 H700 V460', COL.pri);
+dot(250, 430, COL.sec, 3);
+box(680, 460, 44, 30);
+label(702, 505, 'RELAY');
 line('relayRear', 'M724 475 H760 V430 M760 475 V520', COL.pri);
-line('hold', 'M868 318 H915 V440 M915 440 V505', COL.hold, '6 4');
-const chamber: Record<Wheel, { rod: SVGLineElement; p: SVGTextElement; s: SVGTextElement; bar: SVGRectElement }> = {} as never;
+dot(760, 475, COL.pri, 3);
+line('hold', 'M870 318 H915 V440 M915 440 V505', COL.hold, '6 4');
+const chamber: Record<Wheel, { rod: SVGLineElement; p: SVGTextElement; s: SVGTextElement; segs: SVGRectElement[] }> = {} as never;
 const CH_POS: Record<Wheel, [number, number, boolean]> = { lf: [210, 430, false], rf: [210, 520, false], lr: [780, 430, true], rr: [780, 520, true] };
 for (const w of WHEEL_IDS) {
   const [x, y, rear] = CH_POS[w];
-  el('rect', { x: x, y: y - 14, width: rear ? 70 : 40, height: 28, rx: 6, fill: '#171717', stroke: rear ? COL.pri : COL.sec });
-  if (rear) el('rect', { x: x + 40, y: y - 14, width: 30, height: 28, rx: 6, fill: '#171717', stroke: COL.hold });
-  const rod = el('line', { x1: x, y1: y, x2: x - 20, y2: y, stroke: '#f2f2f2', 'stroke-width': 3 });
-  const p = text(rear ? x + 35 : x + 20, y - 20, '0 psi', { 'text-anchor': 'middle', 'font-size': 11 });
-  const s = text(rear ? x - 6 : x - 6, y + 28, '', { 'text-anchor': 'end', 'font-size': 10, fill: '#b3b3b3' });
-  el('rect', { x: rear ? x + 82 : x - 60, y: y - 4, width: 40, height: 8, fill: '#1f1f1f' });
-  const bar = el('rect', { x: rear ? x + 82 : x - 60, y: y - 4, width: 0, height: 8, fill: '#f2f2f2' });
-  chamber[w] = { rod, p, s, bar };
-  text(rear ? x + 102 : x - 40, y - 8, w.toUpperCase(), { 'text-anchor': 'middle', 'font-size': 9, fill: '#b3b3b3' });
+  el('rect', { x, y: y - 13, width: 40, height: 26, fill: K[2], stroke: rear ? COL.pri : COL.sec, 'stroke-width': 1 });
+  if (rear) el('rect', { x: x + 40, y: y - 13, width: 30, height: 26, fill: K[2], stroke: COL.hold, 'stroke-width': 1 });
+  const rod = el('line', { x1: x, y1: y, x2: x - 20, y2: y, stroke: K[14], 'stroke-width': 3 });
+  const p = text(rear ? x + 35 : x + 20, y - 19, '0 psi', { 'text-anchor': 'middle', 'font-size': 11, fill: K[14] });
+  const s = text(x - 6, y + 26, '', { 'text-anchor': 'end', 'font-size': 10, fill: K[10] });
+  // braking force: five segments, Nothing-style
+  const segs: SVGRectElement[] = [];
+  for (let i = 0; i < 5; i++) segs.push(el('rect', { x: (rear ? x + 82 : x - 60) + i * 8, y: y - 3, width: 6, height: 6, fill: K[4] }));
+  chamber[w] = { rod, p, s, segs };
+  label(rear ? x + 100 : x - 42, y - 9, w.toUpperCase());
 }
-text(500, 545, 'Pushrod travel shown at each chamber · bar = braking force at that wheel', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' });
+zone(22, '01', 'SUPPLY');
+zone(176, '02', 'STORAGE');
+zone(392, '03', 'WHEEL ENDS');
+text(500, 543, 'PUSHROD TRAVEL AT EACH CHAMBER · SEGMENTS = BRAKING FORCE AT THAT WHEEL', { 'text-anchor': 'middle', 'font-size': 9, fill: K[8], 'letter-spacing': 1.2 });
 
 // dash gauge
 const gauge = $('abGauge') as unknown as SVGSVGElement;
@@ -199,15 +239,15 @@ const ang = (psi: number) => -225 + (Math.max(0, Math.min(150, psi)) / 150) * 27
 for (let p = 0; p <= 150; p += 10) {
   const a = (ang(p) * Math.PI) / 180;
   const r1 = p % 30 === 0 ? 72 : 78;
-  el('line', { x1: 110 + r1 * Math.cos(a), y1: 105 + r1 * Math.sin(a), x2: 110 + 86 * Math.cos(a), y2: 105 + 86 * Math.sin(a), stroke: p <= 60 ? '#ff3b30' : '#b3b3b3', 'stroke-width': p % 30 === 0 ? 2 : 1 }, gauge);
-  if (p % 30 === 0) text(110 + 58 * Math.cos(a), 109 + 58 * Math.sin(a), String(p), { 'text-anchor': 'middle', 'font-size': 11, fill: '#cccccc' }, gauge);
+  el('line', { x1: 110 + r1 * Math.cos(a), y1: 105 + r1 * Math.sin(a), x2: 110 + 86 * Math.cos(a), y2: 105 + 86 * Math.sin(a), stroke: p <= 60 ? SIGNAL.red.base : K[14], 'stroke-width': p % 30 === 0 ? 2 : 1 }, gauge);
+  if (p % 30 === 0) text(110 + 58 * Math.cos(a), 109 + 58 * Math.sin(a), String(p), { 'text-anchor': 'middle', 'font-size': 11, fill: K[12] }, gauge);
 }
 const needle = (col: string) => el('line', { x1: 110, y1: 105, x2: 110, y2: 30, stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round' }, gauge);
 const nSec = needle(COL.sec);
 const nPri = needle(COL.pri);
-el('circle', { cx: 110, cy: 105, r: 6, fill: '#f2f2f2' }, gauge);
+el('circle', { cx: 110, cy: 105, r: 6, fill: K[14] }, gauge);
 const gTxt = text(110, 160, '', { 'text-anchor': 'middle', 'font-size': 12 }, gauge);
-text(110, 182, 'PSI', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' }, gauge);
+text(110, 182, 'PSI', { 'text-anchor': 'middle', 'font-size': 10, fill: K[10], 'letter-spacing': 1.4 }, gauge);
 
 // ---------------- controls ----------------
 function setPedal(pct: number) {
@@ -412,19 +452,21 @@ function note(s: string) {
   if (U.events.length > 40) U.events.pop();
 }
 
-const shade = (psi: number) => String(0.18 + 0.82 * Math.min(1, Math.max(0, psi) / 125));
 function render() {
   const e = eng();
   const s = e.state;
   const a = s.air;
-  tRpm.textContent = `${Math.round(s.rpm)} rpm`;
-  tComp.textContent = !s.running ? 'STOPPED' : a.compressorLoaded ? 'PUMPING' : 'UNLOADED';
-  tComp.setAttribute('fill', s.running && a.compressorLoaded ? '#3fd47f' : '#b3b3b3');
+  tRpm.textContent = `${Math.round(s.rpm)}`;
+  const pumping = s.running && a.compressorLoaded;
+  tComp.textContent = !s.running ? 'STOPPED' : pumping ? 'PUMPING' : 'UNLOADED';
+  tComp.setAttribute('fill', pumping ? K[14] : K[11]);
+  compDot.setAttribute('fill', pumping ? SIGNAL.green.base : K[8]);
   tScfm.textContent = `${a.compressorScfm.toFixed(1)} scfm`;
   purge.setAttribute('opacity', a.purging ? '1' : '0');
-  const setTank = (t: { fill: SVGRectElement; v: SVGTextElement }, psi: number) => {
-    t.fill.setAttribute('width', String(Math.max(0, Math.min(1, psi / 150)) * 162));
-    t.v.textContent = `${psi.toFixed(0)} psi`;
+  const setTank = (t: { segs: SVGRectElement[]; v: SVGTextElement; col: string }, psi: number) => {
+    const lit = Math.round(Math.max(0, Math.min(150, psi)) / 10);
+    t.segs.forEach((r, i) => r.setAttribute('fill', i < lit ? t.col : K[4]));
+    t.v.textContent = psi.toFixed(0);
   };
   setTank(tSup, a.supplyPsi);
   setTank(tPri, s.airPrimaryPsi);
@@ -434,7 +476,10 @@ function render() {
     priFoot: s.airPrimaryPsi, secFoot: s.airSecondaryPsi, appFront: a.appSecondaryPsi, appRear: a.appPrimaryPsi,
     relayRear: Math.max(a.chamberPsi.lr, a.chamberPsi.rr), park: Math.max(s.airPrimaryPsi, s.airSecondaryPsi), hold: a.holdoffPsi,
   };
-  for (const k of Object.keys(lines) as LineKey[]) lines[k].setAttribute('opacity', shade(op[k]));
+  for (const k of Object.keys(lines) as LineKey[]) {
+    const col = lines[k].dataset.col!;
+    lines[k].setAttribute('stroke', op[k] > 3 ? col : DK[col]);
+  }
   tFoot.textContent = `${Math.round(a.appPrimaryPsi)} / ${Math.round(a.appSecondaryPsi)}`;
   knob.setAttribute('transform', `rotate(45 848 318) translate(${s.driver.parkBrake ? -10 : 0} ${s.driver.parkBrake ? 10 : 0})`);
   tKnob.textContent = s.driver.parkBrake ? (a.parkPopped ? 'POPPED OUT' : 'OUT · SET') : 'IN · RELEASED';
@@ -444,10 +489,11 @@ function render() {
     const st = a.strokeIn[w];
     c.rod.setAttribute('x2', String(x - 20 - st * 22));
     c.rod.setAttribute('y2', String(y));
-    c.rod.setAttribute('stroke', st > AIR_SPEC.chambers[w].limit + 0.01 ? '#ff3b30' : '#f2f2f2');
+    c.rod.setAttribute('stroke', st > AIR_SPEC.chambers[w].limit + 0.01 ? SIGNAL.red.base : K[14]);
     c.p.textContent = `${Math.round(a.chamberPsi[w])} psi`;
     c.s.textContent = st > 0 ? `${st.toFixed(2)}"` : '';
-    c.bar.setAttribute('width', String(40 * a.wheelForce[w]));
+    const f = Math.round(5 * Math.max(0, Math.min(1, a.wheelForce[w])));
+    c.segs.forEach((r, i) => r.setAttribute('fill', i < f ? K[14] : K[4]));
   }
   // dash: the cluster's own sensors, exactly what the driver sees
   const D = e.module('clu').display();
@@ -459,7 +505,7 @@ function render() {
   rot(nPri, D?.air.primaryPsi);
   rot(nSec, D?.air.secondaryPsi);
   gTxt.textContent = D ? `${D.air.primaryPsi} / ${D.air.secondaryPsi}` : 'key off';
-  gTxt.setAttribute('fill', '#f2f2f2');
+  gTxt.setAttribute('fill', K[14]);
   $('abLow').classList.toggle('on', !!D?.lamps.lowAir);
   $('abLow').classList.toggle('blink', !!D?.lamps.lowAir);
   $('abPark').classList.toggle('on', !!D?.lamps.park);
