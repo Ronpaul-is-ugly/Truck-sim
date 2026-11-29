@@ -186,6 +186,64 @@ const CIRC = svg(720, 250, [
   label(110, 22, 'feed side', AMBER), label(110, 192, 'ground side', MUTED),
 ].join(''), [LINE]);
 
+const MECHFUEL = svg(760, 290, [
+  box({ x: 10, y: 40, w: 100, h: 46, t: 'Tank', c: COLD }),
+  box({ x: 140, y: 40, w: 110, h: 46, t: 'Primary filter', s: 'water separator', c: COLD }),
+  box({ x: 280, y: 40, w: 110, h: 46, t: 'Transfer pump', s: 'a few bar', c: COLD }),
+  box({ x: 420, y: 40, w: 110, h: 46, t: 'Secondary filter', s: 'fine', c: COLD }),
+  box({ x: 560, y: 30, w: 190, h: 66, t: 'Injection pump', s: 'pressurize · meter · time', c: AMBER }),
+  box({ x: 560, y: 130, w: 120, h: 40, t: 'Governor', s: 'flyweights + spring', c: AMBER }),
+  box({ x: 560, y: 220, w: 190, h: 46, t: 'Nozzles', s: 'one per cylinder', c: HOT }),
+  path('M110 63 H136', COLD), path('M250 63 H276', COLD), path('M390 63 H416', COLD), path('M530 63 H556', COLD),
+  path('M620 130 V100', AMBER, true), path('M440 150 H556', AMBER), label(498, 142, 'throttle lever', AMBER),
+  path('M720 96 V216', HOT), label(712, 150, 'high-pressure', HOT, 'end'), label(712, 164, 'lines', HOT, 'end'),
+  path('M655 30 V12 H60 V36', COLD, true), label(360, 24, 'overflow return (cools, removes air)', COLD),
+  path('M556 243 H60 V90', COLD, true), label(300, 236, 'nozzle leak-off return', COLD),
+  label(270, 112, 'LOW PRESSURE SIDE', COLD), label(655, 206, 'HIGH PRESSURE SIDE', HOT),
+].join(''), [LINE, COLD, HOT, AMBER]);
+
+function helixCol(x0: number, px: number, title: string, note: string, c: string): string {
+  const yh = px <= x0 + 14 ? 70 : 100 + (px - x0 - 14) * (100 / 106);
+  const out = [
+    label(x0 + 60, 26, title, INK),
+    `<rect x="${x0}" y="70" width="120" height="150" fill="#171717" stroke="${LINE}" stroke-width="1.5"/>`,
+    `<path d="M${x0} 70 H${x0 + 14} V100 L${x0 + 120} 200 V220 H${x0} Z" fill="#2a2a2a" stroke="${LINE}" stroke-width="1"/>`,
+    `<circle cx="${px}" cy="56" r="7" fill="none" stroke="${COLD}" stroke-width="2"/>`,
+    label(px + 12, 50, 'port', COLD, 'start'),
+  ];
+  if (yh > 70) {
+    out.push(`<path d="M${px} 70 V${yh.toFixed(0)}" stroke="${c}" stroke-width="3"/>`);
+    out.push(`<path d="M${px - 6} ${yh.toFixed(0)} h12" stroke="${c}" stroke-width="2"/>`);
+  }
+  out.push(label(x0 + 60, 240, note, c));
+  return out.join('');
+}
+
+const HELIX = svg(720, 260, [
+  helixCol(60, 67, 'STOP', 'slot under port: no delivery', HOT),
+  helixCol(300, 350, 'PART LOAD', 'short effective stroke', AMBER),
+  helixCol(540, 645, 'FULL LOAD', 'long effective stroke', GREEN),
+  label(360, 256, 'Rack turns the plunger; the port meets the helix at a different height', MUTED),
+].join(''), [LINE]);
+
+const VE = svg(740, 230, [
+  box({ x: 10, y: 40, w: 80, h: 46, t: 'Tank', s: 'via filter', c: COLD }),
+  box({ x: 120, y: 40, w: 120, h: 46, t: 'Vane supply pump', s: 'output rises with rpm', c: COLD }),
+  box({ x: 270, y: 40, w: 130, h: 46, t: 'Pump interior', s: 'fuel-filled, lubricates', c: COLD }),
+  box({ x: 430, y: 40, w: 140, h: 46, t: 'Distributor plunger', s: 'cam plate on rollers' }),
+  box({ x: 600, y: 40, w: 130, h: 46, t: 'Delivery valves', s: 'to nozzles, firing order', c: HOT }),
+  box({ x: 120, y: 150, w: 120, h: 46, t: 'Pressure valve', s: 'returns excess', c: COLD }),
+  box({ x: 270, y: 150, w: 130, h: 46, t: 'Timing piston', s: 'turns roller ring', c: AMBER }),
+  box({ x: 430, y: 150, w: 140, h: 46, t: 'Control collar', s: 'sets effective stroke', c: AMBER }),
+  box({ x: 600, y: 150, w: 130, h: 46, t: 'Governor', s: 'flyweights + lever', c: AMBER }),
+  path('M90 63 H116', COLD), path('M240 63 H266', COLD), path('M400 63 H426', COLD), path('M570 63 H596', HOT),
+  path('M180 86 V146', COLD), path('M335 86 V146', COLD, true), label(340, 120, 'pressure', COLD, 'start'),
+  path('M400 160 L470 90', AMBER, true), label(452, 136, 'advance', AMBER),
+  path('M500 150 V90', AMBER), path('M600 173 H574', AMBER),
+  path('M335 40 V18 H50 V36', COLD, true), label(190, 30, 'overflow restriction to tank', COLD),
+  label(415, 32, 'ELAB', AMBER),
+].join(''), [LINE, COLD, HOT, AMBER]);
+
 export const FIGURES: Record<string, { svg: string; caption: string }> = {
   'air-dual': { svg: AIR, caption: 'Simplified dual air brake system: supply, primary (rear) and secondary (front) circuits, relay and quick release valves, and parking (spring) brake control.' },
   'aftertreatment': { svg: AFTER, caption: 'Typical 2010-and-later exhaust aftertreatment layout and its sensors. Order and packaging vary by maker; many put DOC, DPF and SCR in one box.' },
@@ -196,4 +254,7 @@ export const FIGURES: Record<string, { svg: string; caption: string }> = {
   'powertrain-flow': { svg: PT, caption: 'Power flow in a tandem-drive tractor: engine, clutch or torque converter, transmission (with PTO opening), driveshaft, forward axle with inter-axle differential, and rear axle.' },
   'circuit-faults': { svg: CIRC, caption: 'A simple circuit from battery through fuse, switch and connector to the load and back through ground, with the three faults marked: an open, a short to ground and high resistance.' },
   'can-backbone': { svg: CAN, caption: 'J1939 backbone: twisted CAN-H/CAN-L pair with 120 Ω terminators at both ends, modules on short stubs, and the diagnostic connector.' },
+  'mech-fuel-flow': { svg: MECHFUEL, caption: 'Mechanical fuel system: the low-pressure side (blue) supplies clean fuel to the injection pump; the governor sets fuel; the high-pressure side (red) feeds each nozzle. Overflow and leak-off fuel return to the tank.' },
+  'helix-metering': { svg: HELIX, caption: 'Port-and-helix metering, plunger surface shown unrolled. Delivery starts when the plunger top covers the port and ends when the helix uncovers it. The coloured bar is the effective stroke.' },
+  've-pump': { svg: VE, caption: 'Bosch VE axial distributor pump: one plunger pressurizes and distributes fuel; interior pressure drives the timing piston; the governor moves the control collar to meter fuel. Original schematic, simplified.' },
 };
