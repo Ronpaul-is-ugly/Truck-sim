@@ -49,6 +49,7 @@ if os.environ.get("HIDE_SHELL"):
         if o.get("shell") or (o.type == "MESH" and o.get("surf") in ("axle_paint",)):
             o.hide_render = True
 VIEWS.update({
+ "uj": ((-1.62, 1.16, 0.2), (-1.84, 1.08, 0.0)),
  "diffF": ((-3.35, 0.95, 0.55), (-4.0, 0.56, 0.05)),
  "diffTop": ((-3.9, 1.35, 0.12), (-3.98, 0.55, 0.0)),
  "iad": ((-3.4, 1.0, -0.45), (-3.75, 0.72, 0.0)),
