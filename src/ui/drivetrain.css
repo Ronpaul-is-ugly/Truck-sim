@@ -19,3 +19,4 @@
 #dtPartList button.on{background:#f4f3ef;color:#000}
 #dtFlow,#dtGears{overflow-x:auto;max-width:100%}
 @media (max-width:600px){.dtFlowTab td.mono{white-space:normal}.sct.dtGearTab td,.sct.dtGearTab th{padding:5px 4px}}
+.dt3box.nolabels .h3lab{display:none}

@@ -2,6 +2,7 @@
 // the engine, the dash gauges are the cluster's pressure sensors, and the codes go out on the J1939 bus.
 // This file only draws and dispatches actions; the physics lives in src/engine/physics/airbrakes.ts.
 import THREE from './three-global';
+import { attachTruckModel, loadTruckModel, poseRig, BRAKE_OF, type TruckRig, type WheelKey } from './truck-model';
 import { AIR_CHECKS, AIR_FAULTS, AIR_SPEC, AIR_TESTS, WHEEL_IDS, type SimEngine, type Wheel, type AirCheck, type AirFault } from '../engine';
 
 declare global {
@@ -613,8 +614,9 @@ function ab3Build(g: THREE.Group): AirParts {
   knob.rotation.z = Math.PI / 4;
   const kg = new THREE.Group(); kg.add(knob); add(kg, [0.75, 1.85, 0.15], 'park');
   // relay valve and quick release valve on crossmembers
-  add(box([0.13, 0.1, 0.13], dark), [-4.65, 0.98, 0], 'relay');
-  add(cyl(0.05, 0.06, dark, 'y'), [2.05, 0.98, 0], 'qr');
+  // simple stand-ins, hidden once the detailed brake hardware (truck-model.ts) has loaded
+  add(box([0.13, 0.1, 0.13], dark), [-4.65, 0.98, 0], 'relay').userData.crude = true;
+  add(cyl(0.05, 0.06, dark, 'y'), [2.05, 0.98, 0], 'qr').userData.crude = true;
   // chambers, pushrods, slack adjusters
   const rods: AirParts['rods'] = [];
   const chamber = (w: Wheel, x: number, z: number, spring: boolean) => {
@@ -622,12 +624,13 @@ function ab3Build(g: THREE.Group): AirParts {
     const svc = cyl(0.085, 0.09, ab3Mat(0x202226), 'x'); cgp.add(svc);
     if (spring) { const sp = cyl(0.09, 0.14, ab3Mat(0x2a2620), 'x'); sp.position.x = 0.115; cgp.add(sp); }
     const y = spring ? 0.5 : 0.66;
-    add(cgp, [x, y, z], spring ? 'springCh' : 'frontCh');
+    add(cgp, [x, y, z], spring ? 'springCh' : 'frontCh').userData.crude = true;
     const rod = cyl(0.009, 1, ab3Mat(0xd8dde3), 'x', 8);
+    rod.userData.crude = true;
     g.add(rod);
     const arm = new THREE.Group();
     const lever = box([0.03, 0.2, 0.03], ab3Mat(0x8a8f96)); lever.position.y = 0.08; arm.add(lever);
-    arm.position.set(x - 0.12, y - 0.08, z); arm.userData.spot = 'slack';
+    arm.position.set(x - 0.12, y - 0.08, z); arm.userData.spot = 'slack'; arm.userData.crude = true;
     g.add(arm);
     rods.push({ w, mesh: rod, arm, base: x - 0.045, y });
   };
@@ -652,10 +655,23 @@ function ab3Build(g: THREE.Group): AirParts {
   return { lines, rods, purge, comp, tanks, knob: kg };
 }
 const lit = (m: THREE.MeshStandardMaterial | undefined, psi: number) => { if (m) m.emissiveIntensity = 0.08 + 1.1 * Math.max(0, Math.min(1, psi / 125)); };
+let ab3Rig: TruckRig | null = null;
+const ab3Wheel: Partial<Record<WheelKey, number>> = {};
+let ab3Last = 0;
 function ab3Frame() {
   const P = airParts;
   if (!P) return;
   const s = eng().state, a = s.air;
+  if (ab3Rig) {
+    const now = performance.now(), dt = Math.min(0.1, (now - (ab3Last || now)) / 1000);
+    ab3Last = now;
+    const strokes: Partial<Record<WheelKey, number>> = {};
+    for (const w of Object.keys(BRAKE_OF) as WheelKey[]) {
+      strokes[w] = a.strokeIn[BRAKE_OF[w]] * 0.0254 * 2; // drawn at twice real travel, like the overlay
+      ab3Wheel[w] = ((ab3Wheel[w] ?? 0) - (s.speedMph * 0.447 / 0.52) * dt * 0.08) % (Math.PI * 2);
+    }
+    poseRig(ab3Rig, {}, ab3Wheel, strokes);
+  }
   const L: Record<string, number> = {
     comp: s.running && a.compressorLoaded ? a.supplyPsi : 0, sup: a.supplyPsi, supPri: a.supplyPsi, supSec: a.supplyPsi,
     priFoot: s.airPrimaryPsi, secFoot: s.airSecondaryPsi, appFront: a.appSecondaryPsi, appRear: a.appPrimaryPsi,
@@ -690,7 +706,16 @@ const ab3 = (window as unknown as { v3Viewer: (box: HTMLElement, o: unknown) => 
   envLabels: false,
   spots: AIR3D,
   cams: { truck: [[3.4, 4.2, 6.6], [-1.4, 0.9, 0]] },
-  extra: (g: THREE.Group) => { airParts = ab3Build(g); return airParts; },
+  extra: (g: THREE.Group, V: { renderer?: THREE.WebGLRenderer }) => {
+    airParts = ab3Build(g);
+    ab3Rig = null;
+    loadTruckModel().then((src) => {
+      if (ab3Rig && ab3Rig.root.parent === g) return;
+      ab3Rig = attachTruckModel(g, src, V.renderer);
+      g.traverse((o) => { if (o.userData.crude) o.visible = false; });
+    }).catch(() => undefined);
+    return airParts;
+  },
   onFrame: ab3Frame,
   onPick: (id: string) => ab3Show(id),
 });

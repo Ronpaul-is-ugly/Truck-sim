@@ -1673,27 +1673,36 @@ function h3EnvEngineBuiltIn(g,inTruck){
 function h3EnvChassis(g){
   const M={frame:h3mat(0x26292e,{metalness:.55,roughness:.5}),stl:h3mat(0xcfd4db,{metalness:.9,roughness:.2}),alu:h3mat(0xb7bdc5,{metalness:.8,roughness:.3}),tire:h3mat(0x121212,{roughness:.95,metalness:0}),blk:h3mat(0x1c1d20,{metalness:.3,roughness:.65}),dark:h3mat(0x33363c,{metalness:.5,roughness:.5}),bag:h3mat(0x161616,{roughness:.9}),def:h3mat(0x2a5d9e,{metalness:.3,roughness:.5}),tank:h3mat(0x8e949c,{metalness:.6,roughness:.4})};
   const X0=3.05,X1=-6.0,L=X0-X1,XC=(X0+X1)/2;
+  const sd=new THREE.Group();sd.userData.stockDrive=true;g.add(sd);
   // C-channel rails, flanges open inward, crossmembers
   [1,-1].forEach(s=>{h3box(g,[L,.28,.012],[XC,.95,s*.445],M.frame);h3box(g,[L,.012,.08],[XC,1.084,s*.405],M.frame);h3box(g,[L,.012,.08],[XC,.816,s*.405],M.frame);});
-  [2.95,2.0,0.95,-0.6,-1.6,-2.7,-3.35,-4.65,-5.95].forEach(x=>h3box(g,[.1,.2,.8],[x,.95,0],M.frame));
+  // crossmembers; the three the driveshaft runs through are full rail depth with a clearance opening for it
+  const dsY=x=>x>-1.84?1.18-(-0.36-x)/1.48*0.10:1.08-(-1.84-x)/1.74*0.24;
+  [2.95,2.0,0.95,-0.6,-1.6,-2.7,-3.35,-4.65,-5.95].forEach(x=>{
+    if(![-1.6,-2.7,-3.35].includes(x)){h3box(g,[.1,.2,.8],[x,.95,0],M.frame);return;}
+    const y=dsY(x),lo=y-.11,hi=y+.11,B=.82,T=1.078;
+    [1,-1].forEach(s=>h3box(g,[.1,T-B,.3],[x,(B+T)/2,s*.29],M.frame));
+    if(hi<T-.01)h3box(g,[.1,T-hi,.28],[x,(hi+T)/2,0],M.frame);
+    if(lo>B+.01)h3box(g,[.1,lo-B,.28],[x,(B+lo)/2,0],M.frame);});
   // front end: bumper, set-forward axle, taper-leaf springs, steering gear, tie rod, radiator + CAC
   h3box(g,[.14,.32,2.45],[3.18,.86,0],M.stl);
   h3box(g,[.14,.13,1.85],[2.2,.5,0],M.dark);
-  [1,-1].forEach(s=>{for(let k=0;k<4;k++)h3box(g,[1.3-k*0.22,.022,.08],[2.2,.6+k*.024,s*.445],M.dark);h3cyl(g,.04,.2,[2.2,.52,s*.9],'y',M.dark,12);h3cyl(g,.08,.06,[2.2,.52,s*.84],'z',M.blk,16);});
+  [1,-1].forEach(s=>{for(let k=0;k<4;k++)h3box(g,[1.3-k*0.22,.022,.08],[2.2,.6+k*.024,s*.445],M.dark);h3cyl(g,.04,.2,[2.2,.52,s*.9],'y',M.dark,12);h3cyl(sd,.08,.06,[2.2,.52,s*.84],'z',M.blk,16);});
   h3rbox(g,[.2,.2,.18],[2.85,.95,.56],M.blk,.03);h3cyl(g,.02,1.6,[2.45,.5,0],'z',M.stl,10);
   h3box(g,[.06,1.0,1.0],[2.66,1.6,0],M.blk);h3box(g,[.05,.95,1.0],[2.74,1.6,0],M.dark);
   // wheels
-  const wheel=(x,z)=>{h3cyl(g,.52,.28,[x,.52,z],'z',M.tire,44);[-0.08,0,0.08].forEach(o=>h3torus(g,.52,.008,[x,.52,z+o],'z',M.blk));
-    h3cyl(g,.3,.29,[x,.52,z],'z',M.alu,32);h3cyl(g,.1,.31,[x,.52,z],'z',M.stl,20);};
+  // simple driveline, drive axles, wheels and brake chambers; hidden where the detailed model (truck-model.ts) is loaded
+  const wheel=(x,z)=>{h3cyl(sd,.52,.28,[x,.52,z],'z',M.tire,44);[-0.08,0,0.08].forEach(o=>h3torus(sd,.52,.008,[x,.52,z+o],'z',M.blk));
+    h3cyl(sd,.3,.29,[x,.52,z],'z',M.alu,32);h3cyl(sd,.1,.31,[x,.52,z],'z',M.stl,20);};
   [1,-1].forEach(s=>wheel(2.2,s*1.02));
   [-4.0,-5.3].forEach(x=>{
-    h3cyl(g,.08,2.0,[x,.52,0],'z',M.dark,16);const d=new THREE.Mesh(new THREE.SphereGeometry(.24,24,16),M.dark);d.position.set(x,.52,0);g.add(d);h3cyl(g,.14,.3,[x+.2,.52,0],'x',M.dark,20);
-    [1,-1].forEach(s=>{wheel(x,s*.98);wheel(x,s*1.3);h3cyl(g,.09,.1,[x+.25,.64,s*.65],'x',M.blk,16);
+    h3cyl(sd,.08,2.0,[x,.52,0],'z',M.dark,16);const d=new THREE.Mesh(new THREE.SphereGeometry(.24,24,16),M.dark);d.position.set(x,.52,0);sd.add(d);h3cyl(sd,.14,.3,[x+.2,.52,0],'x',M.dark,20);
+    [1,-1].forEach(s=>{wheel(x,s*.98);wheel(x,s*1.3);h3cyl(sd,.09,.1,[x+.25,.64,s*.65],'x',M.blk,16);
       h3cyl(g,.13,.2,[x-.38,.72,s*.45],'y',M.bag,24);h3box(g,[1.05,.08,.1],[x+.1,.62,s*.45],M.dark);h3box(g,[.12,.3,.1],[x+.6,.74,s*.45],M.dark);});
   });
   // driveline
-  h3rbox(g,[.75,.42,.42],[0.40,1.18,0],M.alu,.08);
-  h3tube(g,[[0.0,1.12,0],[-1.8,0.88,0],[-3.75,0.62,0]],.05,M.stl);h3tube(g,[[-4.2,.6,0],[-5.1,.6,0]],.045,M.stl);
+  h3rbox(sd,[.75,.42,.42],[0.40,1.18,0],M.alu,.08);
+  h3tube(sd,[[0.0,1.12,0],[-1.8,0.88,0],[-3.75,0.62,0]],.05,M.stl);h3tube(sd,[[-4.2,.6,0],[-5.1,.6,0]],.045,M.stl);
   [-1.15,-1.4].forEach(x=>h3cyl(g,.14,.78,[x,.88,0],'z',M.dark,24));
   // LH: battery box with step, fuel tank. RH: DPF/SCR, tailpipe, DEF tank, fuel tank
   h3box(g,[.7,.48,.6],[0.4,.6,.82],M.stl);h3box(g,[.72,.02,.62],[0.4,.855,.82],M.alu);
