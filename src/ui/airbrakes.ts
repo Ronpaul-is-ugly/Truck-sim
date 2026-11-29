@@ -39,11 +39,11 @@ const U = {
 // ---------------- markup ----------------
 const sec = $('sec-air');
 sec.innerHTML = `
-<section class="panel" style="--c:#69db7c">
+<section class="panel" style="--c:var(--green)">
   <h2>Air brake system · same truck, same engine</h2>
   <div class="abGrid">
     <div><svg id="abSvg" viewBox="0 0 1000 560" role="img" aria-label="Air brake system schematic"></svg>
-      <p class="note">Line brightness follows pressure. <span style="color:#6fd3ff">Blue</span> supply · <span style="color:#69db7c">green</span> primary (rear) · <span style="color:#ff6b6b">red</span> secondary (front) · <span style="color:#f5a623">amber</span> spring brake hold-off. The compressor is gear-driven: it only pumps with the engine running, and faster at higher rpm.</p></div>
+      <p class="note">Line brightness follows pressure. <span style="color:var(--blue)">Blue</span> supply · <span style="color:var(--green)">green</span> primary (rear) · <span style="color:var(--red)">red</span> secondary (front) · <span style="color:var(--amber)">amber</span> spring brake hold-off. The compressor is gear-driven: it only pumps with the engine running, and faster at higher rpm.</p></div>
     <div class="abDash">
       <div class="lab">Dash air gauge</div>
       <svg id="abGauge" viewBox="0 0 220 200"></svg>
@@ -61,11 +61,11 @@ sec.innerHTML = `
   </div>
   <div class="status" id="abStatus"></div>
 </section>
-<section class="panel" style="--c:#6fd3ff">
+<section class="panel" style="--c:var(--blue)">
   <h2>The air system on the truck · 3D</h2>
   <div class="v3wrap">
     <div><div class="v3box" id="ab3d"></div>
-      <p class="note" style="margin:6px 0 0">The same truck chassis and MX-13 engine the multimeter uses, with the air system on it. Lines glow with pressure: <span style="color:#6fd3ff">supply</span>, <span style="color:#69db7c">primary</span>, <span style="color:#ff6b6b">secondary</span>, <span style="color:#f5a623">spring hold-off</span>. Pushrods move with the pedal; travel is drawn twice its real size.</p></div>
+      <p class="note" style="margin:6px 0 0">The same truck chassis and MX-13 engine the multimeter uses, with the air system on it. Lines glow with pressure: <span style="color:var(--blue)">supply</span>, <span style="color:var(--green)">primary</span>, <span style="color:var(--red)">secondary</span>, <span style="color:var(--amber)">spring hold-off</span>. Pushrods move with the pedal; travel is drawn twice its real size.</p></div>
     <div>
       <div class="bar" style="flex-wrap:wrap"><button id="ab3Home">Reset view</button><button id="ab3Wheel">Look at a rear wheel end</button></div>
       <div class="v3chips" id="ab3Chips"></div>
@@ -75,16 +75,16 @@ sec.innerHTML = `
   </div>
 </section>
 <div class="row r2">
-  <section class="panel" style="--c:#f5a623">
+  <section class="panel" style="--c:var(--amber)">
     <h2>Air brake check · stopwatch and observations</h2>
-    <div class="abSw"><div class="lcd"><span>STOPWATCH (sim time)</span><span id="abSwT" class="mono" style="font-size:28px;color:#b8ffcf">0:00.0</span></div>
+    <div class="abSw"><div class="lcd"><span>STOPWATCH (sim time)</span><span id="abSwT" class="mono" style="font-size:28px;color:var(--green-lt)">0:00.0</span></div>
       <div class="bar"><button id="abSwGo">Start</button><button id="abSwMark">Mark gauges</button><button id="abSwReset">Reset</button></div></div>
     <div id="abMarks" class="abLog"></div>
     <div id="abTests"></div>
     <h3 style="margin-top:12px">What you noticed (dash, ears, knob)</h3>
     <div id="abEvents" class="abLog"></div>
   </section>
-  <section class="panel" style="--c:#6fd3ff">
+  <section class="panel" style="--c:var(--blue)">
     <h2>Hands-on checks</h2>
     <div class="bar" id="abChecks"></div>
     <div id="abCheckLog" class="abLog" style="margin-top:8px"></div>
@@ -103,44 +103,44 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, 
   return e;
 }
 function text(x: number, y: number, s: string, attrs: Record<string, string | number> = {}, parent: Element = svg) {
-  const t = el('text', { x, y, fill: '#c9c8c3', 'font-size': 13, 'font-family': 'IBM Plex Mono, monospace', ...attrs }, parent);
+  const t = el('text', { x, y, fill: '#cccccc', 'font-size': 13, 'font-family': 'IBM Plex Mono, monospace', ...attrs }, parent);
   t.textContent = s;
   return t;
 }
-const COL = { sup: '#6fd3ff', pri: '#69db7c', sec: '#ff6b6b', hold: '#f5a623' };
+const COL = { sup: '#4ea4ff', pri: '#3fd47f', sec: '#ff3b30', hold: '#ffb020' };
 type LineKey = 'comp' | 'sup' | 'supPri' | 'supSec' | 'priFoot' | 'secFoot' | 'appFront' | 'appRear' | 'relayRear' | 'park' | 'hold';
 const lines = {} as Record<LineKey, SVGPathElement>;
 function line(k: LineKey, d: string, col: string, dash = '') {
   lines[k] = el('path', { d, stroke: col, 'stroke-width': 4, fill: 'none', 'stroke-dasharray': dash, 'stroke-linejoin': 'round' });
 }
 function tank(x: number, y: number, label: string, col: string) {
-  el('rect', { x, y, width: 170, height: 52, rx: 26, fill: '#141516', stroke: col, 'stroke-width': 2 });
+  el('rect', { x, y, width: 170, height: 52, rx: 26, fill: '#171717', stroke: col, 'stroke-width': 2 });
   const fill = el('rect', { x: x + 4, y: y + 4, width: 0, height: 44, rx: 22, fill: col, opacity: 0.25 });
   text(x + 85, y - 8, label, { 'text-anchor': 'middle', 'font-size': 11, fill: col });
-  const v = text(x + 85, y + 33, '-- psi', { 'text-anchor': 'middle', 'font-size': 17, fill: '#fff' });
+  const v = text(x + 85, y + 33, '-- psi', { 'text-anchor': 'middle', 'font-size': 17, fill: '#ffffff' });
   return { fill, v };
 }
 function check(x: number, y: number) {
-  el('circle', { cx: x, cy: y, r: 9, fill: '#000', stroke: '#a9a7a0', 'stroke-width': 2 });
-  text(x, y + 4, '▸', { 'text-anchor': 'middle', 'font-size': 11, fill: '#a9a7a0' });
+  el('circle', { cx: x, cy: y, r: 9, fill: '#000000', stroke: '#b3b3b3', 'stroke-width': 2 });
+  text(x, y + 4, '▸', { 'text-anchor': 'middle', 'font-size': 11, fill: '#b3b3b3' });
 }
 
 // supply side
-el('rect', { x: 20, y: 40, width: 120, height: 80, fill: '#18191b', stroke: '#3a3b3e' });
-text(80, 66, 'ENGINE', { 'text-anchor': 'middle', 'font-size': 11, fill: '#a9a7a0' });
-const tRpm = text(80, 94, '0 rpm', { 'text-anchor': 'middle', 'font-size': 15, fill: '#fff' });
-el('rect', { x: 170, y: 55, width: 100, height: 52, fill: '#18191b', stroke: '#3a3b3e' });
-text(220, 50, 'COMPRESSOR', { 'text-anchor': 'middle', 'font-size': 10, fill: '#a9a7a0' });
+el('rect', { x: 20, y: 40, width: 120, height: 80, fill: '#171717', stroke: '#3a3a3a' });
+text(80, 66, 'ENGINE', { 'text-anchor': 'middle', 'font-size': 11, fill: '#b3b3b3' });
+const tRpm = text(80, 94, '0 rpm', { 'text-anchor': 'middle', 'font-size': 15, fill: '#ffffff' });
+el('rect', { x: 170, y: 55, width: 100, height: 52, fill: '#171717', stroke: '#3a3a3a' });
+text(220, 50, 'COMPRESSOR', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' });
 const tComp = text(220, 78, 'UNLOADED', { 'text-anchor': 'middle', 'font-size': 12 });
-const tScfm = text(220, 97, '0.0 scfm', { 'text-anchor': 'middle', 'font-size': 12, fill: '#a9a7a0' });
-el('line', { x1: 140, y1: 80, x2: 170, y2: 80, stroke: '#555', 'stroke-width': 6, 'stroke-dasharray': '3 3' });
-el('rect', { x: 175, y: 6, width: 90, height: 28, fill: '#141516', stroke: '#3a3b3e' });
-const tGov = text(220, 25, 'GOV 125', { 'text-anchor': 'middle', 'font-size': 11, fill: '#a9a7a0' });
-el('rect', { x: 300, y: 48, width: 50, height: 66, rx: 8, fill: '#18191b', stroke: '#3a3b3e' });
-text(325, 40, 'DRYER', { 'text-anchor': 'middle', 'font-size': 10, fill: '#a9a7a0' });
+const tScfm = text(220, 97, '0.0 scfm', { 'text-anchor': 'middle', 'font-size': 12, fill: '#b3b3b3' });
+el('line', { x1: 140, y1: 80, x2: 170, y2: 80, stroke: '#4d4d4d', 'stroke-width': 6, 'stroke-dasharray': '3 3' });
+el('rect', { x: 175, y: 6, width: 90, height: 28, fill: '#171717', stroke: '#3a3a3a' });
+const tGov = text(220, 25, 'GOV 125', { 'text-anchor': 'middle', 'font-size': 11, fill: '#b3b3b3' });
+el('rect', { x: 300, y: 48, width: 50, height: 66, rx: 8, fill: '#171717', stroke: '#3a3a3a' });
+text(325, 40, 'DRYER', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' });
 const purge = el('g', { opacity: 0 });
-for (let i = 0; i < 3; i++) el('circle', { cx: 316 + i * 9, cy: 128 + (i % 2) * 8, r: 5, fill: '#f4f3ef', opacity: 0.6 }, purge);
-text(325, 152, 'PURGE', { 'text-anchor': 'middle', 'font-size': 10, fill: '#f4f3ef' }, purge);
+for (let i = 0; i < 3; i++) el('circle', { cx: 316 + i * 9, cy: 128 + (i % 2) * 8, r: 5, fill: '#f2f2f2', opacity: 0.6 }, purge);
+text(325, 152, 'PURGE', { 'text-anchor': 'middle', 'font-size': 10, fill: '#f2f2f2' }, purge);
 line('comp', 'M270 80 H300', COL.sup);
 line('sup', 'M350 80 H400', COL.sup);
 const tSup = tank(400, 54, 'SUPPLY (WET) TANK', COL.sup);
@@ -154,44 +154,44 @@ check(650, 80);
 const tSec = tank(650, 200, 'SECONDARY · FRONT CIRCUIT', COL.sec);
 
 // foot valve and park valve
-el('rect', { x: 560, y: 300, width: 80, height: 56, fill: '#18191b', stroke: '#3a3b3e' });
-text(600, 293, 'FOOT VALVE', { 'text-anchor': 'middle', 'font-size': 10, fill: '#a9a7a0' });
+el('rect', { x: 560, y: 300, width: 80, height: 56, fill: '#171717', stroke: '#3a3a3a' });
+text(600, 293, 'FOOT VALVE', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' });
 const tFoot = text(600, 333, '0 / 0', { 'text-anchor': 'middle', 'font-size': 12 });
 line('priFoot', 'M485 252 V320 H560', COL.pri);
 line('secFoot', 'M700 252 V320 H640', COL.sec);
-const knob = el('rect', { x: 828, y: 298, width: 40, height: 40, fill: '#f5c518', stroke: '#000', transform: 'rotate(45 848 318)' });
-text(848, 280, 'PARK VALVE', { 'text-anchor': 'middle', 'font-size': 10, fill: '#a9a7a0' });
-const tKnob = text(848, 362, 'IN', { 'text-anchor': 'middle', 'font-size': 11, fill: '#f5c518' });
+const knob = el('rect', { x: 828, y: 298, width: 40, height: 40, fill: '#ffb020', stroke: '#000000', transform: 'rotate(45 848 318)' });
+text(848, 280, 'PARK VALVE', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' });
+const tKnob = text(848, 362, 'IN', { 'text-anchor': 'middle', 'font-size': 11, fill: '#ffb020' });
 line('park', 'M770 252 V318 H818', COL.hold, '6 4');
-text(780, 290, 'dbl check', { 'font-size': 9, fill: '#a9a7a0' });
+text(780, 290, 'dbl check', { 'font-size': 9, fill: '#b3b3b3' });
 
 // chassis plan view
-el('rect', { x: 60, y: 400, width: 900, height: 150, fill: 'none', stroke: '#2a2b2d', 'stroke-dasharray': '4 6' });
-text(70, 418, 'FRONT', { 'font-size': 10, fill: '#a9a7a0' });
-text(950, 418, 'REAR', { 'font-size': 10, fill: '#a9a7a0', 'text-anchor': 'end' });
-el('line', { x1: 150, y1: 410, x2: 150, y2: 540, stroke: '#3a3b3e', 'stroke-width': 6 });
-el('line', { x1: 860, y1: 410, x2: 860, y2: 540, stroke: '#3a3b3e', 'stroke-width': 6 });
+el('rect', { x: 60, y: 400, width: 900, height: 150, fill: 'none', stroke: '#2a2a2a', 'stroke-dasharray': '4 6' });
+text(70, 418, 'FRONT', { 'font-size': 10, fill: '#b3b3b3' });
+text(950, 418, 'REAR', { 'font-size': 10, fill: '#b3b3b3', 'text-anchor': 'end' });
+el('line', { x1: 150, y1: 410, x2: 150, y2: 540, stroke: '#3a3a3a', 'stroke-width': 6 });
+el('line', { x1: 860, y1: 410, x2: 860, y2: 540, stroke: '#3a3a3a', 'stroke-width': 6 });
 line('appFront', 'M560 340 H250 V430 M250 430 V520', COL.sec);
 line('appRear', 'M640 340 H700 V475', COL.pri);
-el('rect', { x: 680, y: 460, width: 44, height: 30, fill: '#18191b', stroke: '#3a3b3e' });
-text(702, 505, 'RELAY', { 'text-anchor': 'middle', 'font-size': 9, fill: '#a9a7a0' });
+el('rect', { x: 680, y: 460, width: 44, height: 30, fill: '#171717', stroke: '#3a3a3a' });
+text(702, 505, 'RELAY', { 'text-anchor': 'middle', 'font-size': 9, fill: '#b3b3b3' });
 line('relayRear', 'M724 475 H760 V430 M760 475 V520', COL.pri);
 line('hold', 'M868 318 H915 V440 M915 440 V505', COL.hold, '6 4');
 const chamber: Record<Wheel, { rod: SVGLineElement; p: SVGTextElement; s: SVGTextElement; bar: SVGRectElement }> = {} as never;
 const CH_POS: Record<Wheel, [number, number, boolean]> = { lf: [210, 430, false], rf: [210, 520, false], lr: [780, 430, true], rr: [780, 520, true] };
 for (const w of WHEEL_IDS) {
   const [x, y, rear] = CH_POS[w];
-  el('rect', { x: x, y: y - 14, width: rear ? 70 : 40, height: 28, rx: 6, fill: '#18191b', stroke: rear ? COL.pri : COL.sec });
-  if (rear) el('rect', { x: x + 40, y: y - 14, width: 30, height: 28, rx: 6, fill: '#1a1408', stroke: COL.hold });
-  const rod = el('line', { x1: x, y1: y, x2: x - 20, y2: y, stroke: '#f4f3ef', 'stroke-width': 3 });
+  el('rect', { x: x, y: y - 14, width: rear ? 70 : 40, height: 28, rx: 6, fill: '#171717', stroke: rear ? COL.pri : COL.sec });
+  if (rear) el('rect', { x: x + 40, y: y - 14, width: 30, height: 28, rx: 6, fill: '#171717', stroke: COL.hold });
+  const rod = el('line', { x1: x, y1: y, x2: x - 20, y2: y, stroke: '#f2f2f2', 'stroke-width': 3 });
   const p = text(rear ? x + 35 : x + 20, y - 20, '0 psi', { 'text-anchor': 'middle', 'font-size': 11 });
-  const s = text(rear ? x - 6 : x - 6, y + 28, '', { 'text-anchor': 'end', 'font-size': 10, fill: '#a9a7a0' });
-  el('rect', { x: rear ? x + 82 : x - 60, y: y - 4, width: 40, height: 8, fill: '#222325' });
-  const bar = el('rect', { x: rear ? x + 82 : x - 60, y: y - 4, width: 0, height: 8, fill: '#f4f3ef' });
+  const s = text(rear ? x - 6 : x - 6, y + 28, '', { 'text-anchor': 'end', 'font-size': 10, fill: '#b3b3b3' });
+  el('rect', { x: rear ? x + 82 : x - 60, y: y - 4, width: 40, height: 8, fill: '#1f1f1f' });
+  const bar = el('rect', { x: rear ? x + 82 : x - 60, y: y - 4, width: 0, height: 8, fill: '#f2f2f2' });
   chamber[w] = { rod, p, s, bar };
-  text(rear ? x + 102 : x - 40, y - 8, w.toUpperCase(), { 'text-anchor': 'middle', 'font-size': 9, fill: '#a9a7a0' });
+  text(rear ? x + 102 : x - 40, y - 8, w.toUpperCase(), { 'text-anchor': 'middle', 'font-size': 9, fill: '#b3b3b3' });
 }
-text(500, 545, 'Pushrod travel shown at each chamber · bar = braking force at that wheel', { 'text-anchor': 'middle', 'font-size': 10, fill: '#a9a7a0' });
+text(500, 545, 'Pushrod travel shown at each chamber · bar = braking force at that wheel', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' });
 
 // dash gauge
 const gauge = $('abGauge') as unknown as SVGSVGElement;
@@ -199,15 +199,15 @@ const ang = (psi: number) => -225 + (Math.max(0, Math.min(150, psi)) / 150) * 27
 for (let p = 0; p <= 150; p += 10) {
   const a = (ang(p) * Math.PI) / 180;
   const r1 = p % 30 === 0 ? 72 : 78;
-  el('line', { x1: 110 + r1 * Math.cos(a), y1: 105 + r1 * Math.sin(a), x2: 110 + 86 * Math.cos(a), y2: 105 + 86 * Math.sin(a), stroke: p <= 60 ? '#ff3b30' : '#a9a7a0', 'stroke-width': p % 30 === 0 ? 2 : 1 }, gauge);
-  if (p % 30 === 0) text(110 + 58 * Math.cos(a), 109 + 58 * Math.sin(a), String(p), { 'text-anchor': 'middle', 'font-size': 11, fill: '#c9c8c3' }, gauge);
+  el('line', { x1: 110 + r1 * Math.cos(a), y1: 105 + r1 * Math.sin(a), x2: 110 + 86 * Math.cos(a), y2: 105 + 86 * Math.sin(a), stroke: p <= 60 ? '#ff3b30' : '#b3b3b3', 'stroke-width': p % 30 === 0 ? 2 : 1 }, gauge);
+  if (p % 30 === 0) text(110 + 58 * Math.cos(a), 109 + 58 * Math.sin(a), String(p), { 'text-anchor': 'middle', 'font-size': 11, fill: '#cccccc' }, gauge);
 }
 const needle = (col: string) => el('line', { x1: 110, y1: 105, x2: 110, y2: 30, stroke: col, 'stroke-width': 3, 'stroke-linecap': 'round' }, gauge);
 const nSec = needle(COL.sec);
 const nPri = needle(COL.pri);
-el('circle', { cx: 110, cy: 105, r: 6, fill: '#f4f3ef' }, gauge);
+el('circle', { cx: 110, cy: 105, r: 6, fill: '#f2f2f2' }, gauge);
 const gTxt = text(110, 160, '', { 'text-anchor': 'middle', 'font-size': 12 }, gauge);
-text(110, 182, 'PSI', { 'text-anchor': 'middle', 'font-size': 10, fill: '#a9a7a0' }, gauge);
+text(110, 182, 'PSI', { 'text-anchor': 'middle', 'font-size': 10, fill: '#b3b3b3' }, gauge);
 
 // ---------------- controls ----------------
 function setPedal(pct: number) {
@@ -419,7 +419,7 @@ function render() {
   const a = s.air;
   tRpm.textContent = `${Math.round(s.rpm)} rpm`;
   tComp.textContent = !s.running ? 'STOPPED' : a.compressorLoaded ? 'PUMPING' : 'UNLOADED';
-  tComp.setAttribute('fill', s.running && a.compressorLoaded ? '#69db7c' : '#a9a7a0');
+  tComp.setAttribute('fill', s.running && a.compressorLoaded ? '#3fd47f' : '#b3b3b3');
   tScfm.textContent = `${a.compressorScfm.toFixed(1)} scfm`;
   purge.setAttribute('opacity', a.purging ? '1' : '0');
   const setTank = (t: { fill: SVGRectElement; v: SVGTextElement }, psi: number) => {
@@ -444,7 +444,7 @@ function render() {
     const st = a.strokeIn[w];
     c.rod.setAttribute('x2', String(x - 20 - st * 22));
     c.rod.setAttribute('y2', String(y));
-    c.rod.setAttribute('stroke', st > AIR_SPEC.chambers[w].limit + 0.01 ? '#ff6b6b' : '#f4f3ef');
+    c.rod.setAttribute('stroke', st > AIR_SPEC.chambers[w].limit + 0.01 ? '#ff3b30' : '#f2f2f2');
     c.p.textContent = `${Math.round(a.chamberPsi[w])} psi`;
     c.s.textContent = st > 0 ? `${st.toFixed(2)}"` : '';
     c.bar.setAttribute('width', String(40 * a.wheelForce[w]));
@@ -459,7 +459,7 @@ function render() {
   rot(nPri, D?.air.primaryPsi);
   rot(nSec, D?.air.secondaryPsi);
   gTxt.textContent = D ? `${D.air.primaryPsi} / ${D.air.secondaryPsi}` : 'key off';
-  gTxt.setAttribute('fill', '#f4f3ef');
+  gTxt.setAttribute('fill', '#f2f2f2');
   $('abLow').classList.toggle('on', !!D?.lamps.lowAir);
   $('abLow').classList.toggle('blink', !!D?.lamps.lowAir);
   $('abPark').classList.toggle('on', !!D?.lamps.park);

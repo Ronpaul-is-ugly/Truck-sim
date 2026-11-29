@@ -123,15 +123,15 @@ function drawScope(m){
   const sc=$('scope');sc.innerHTML='';
   if(!m){return;}
   const bits=buildBits(m.id,m.bytes),n=bits.length,x0=60,x1=990,bw=(x1-x0)/n,vy=v=>130-(v-1)/3*100;
-  const col={SOF:'#adb5bd',ID:'#ff922b',CTL:'#cc5de8',DATA:'#4dabf7',CRC:'#51cf66',ACK:'#fcc419',EOF:'#adb5bd'};
+  const col={SOF:'#b3b3b3',ID:'#ffb020',CTL:'#a78bfa',DATA:'#4ea4ff',CRC:'#3fd47f',ACK:'#ffb020',EOF:'#b3b3b3'};
   const lab={SOF:'',ID:'29-bit ID (+SRR/IDE/RTR)',CTL:'Ctl',DATA:'Data',CRC:'CRC',ACK:'ACK',EOF:'EOF'};
   let i=0;while(i<n){let j=i;while(j<n&&bits[j].g===bits[i].g)j++;const x=x0+i*bw,w=(j-i)*bw;el('rect',{x,y:22,width:w,height:115,fill:col[bits[i].g],opacity:.13},sc);if(w>30)tx(sc,x+w/2,153,lab[bits[i].g],{'text-anchor':'middle','font-size':12,'font-weight':700,fill:col[bits[i].g]});i=j;}
-  [[3.5,'3.5 V'],[2.5,'2.5 V'],[1.5,'1.5 V']].forEach(([v,l])=>{el('line',{x1:x0,x2:x1,y1:vy(v),y2:vy(v),stroke:'#2b3a48','stroke-dasharray':'4 4'},sc);tx(sc,6,vy(v)+4,l,{'font-size':11,fill:'#8aa0b3'});});
+  [[3.5,'3.5 V'],[2.5,'2.5 V'],[1.5,'1.5 V']].forEach(([v,l])=>{el('line',{x1:x0,x2:x1,y1:vy(v),y2:vy(v),stroke:'#3a3a3a','stroke-dasharray':'4 4'},sc);tx(sc,6,vy(v)+4,l,{'font-size':11,fill:'#4ea4ff'});});
   let h='',l='';bits.forEach((b,k)=>{const xa=x0+k*bw,xb=xa+bw,d=b.v===0;h+=`${xa},${vy(d?3.5:2.5)} ${xb},${vy(d?3.5:2.5)} `;l+=`${xa},${vy(d?1.5:2.5)} ${xb},${vy(d?1.5:2.5)} `;
-    if(b.stuff)el('circle',{cx:xa+bw/2,cy:16,r:2.2,fill:'#ff922b'},sc);});
-  el('polyline',{points:h,fill:'none',stroke:'#e0b000','stroke-width':2},sc);
-  el('polyline',{points:l,fill:'none',stroke:'#2f9e44','stroke-width':2},sc);
-  tx(sc,990,12,`${n} bits incl. ${bits.filter(b=>b.stuff).length} stuff bits (orange dots) · ${(n*4)} µs at 250 kbit/s`,{'text-anchor':'end','font-size':11,fill:'#8aa0b3'});
+    if(b.stuff)el('circle',{cx:xa+bw/2,cy:16,r:2.2,fill:'#ffb020'},sc);});
+  el('polyline',{points:h,fill:'none',stroke:'#ffb020','stroke-width':2},sc);
+  el('polyline',{points:l,fill:'none',stroke:'#3fd47f','stroke-width':2},sc);
+  tx(sc,990,12,`${n} bits incl. ${bits.filter(b=>b.stuff).length} stuff bits (orange dots) · ${(n*4)} µs at 250 kbit/s`,{'text-anchor':'end','font-size':11,fill:'#4ea4ff'});
 }
 
 // ===================== decoder =====================
@@ -175,69 +175,69 @@ function layoutPills(){
 }
 function buildDiagram(){
   layoutPills();net.innerHTML='';
-  const grp=(x,y,w,h,label,lx,ly)=>{el('rect',{x,y,width:w,height:h,rx:10,fill:'#111213',stroke:'#26262c','stroke-dasharray':'4 3'},net);tx(net,lx,ly,label,{'font-size':10.5,fill:'#868e96','font-style':'italic'});};
+  const grp=(x,y,w,h,label,lx,ly)=>{el('rect',{x,y,width:w,height:h,rx:10,fill:'#111111',stroke:'#2a2a2a','stroke-dasharray':'4 3'},net);tx(net,lx,ly,label,{'font-size':10.5,fill:'#999999','font-style':'italic'});};
   grp(40,6,420,104,'hardwired sensors & injectors',258,123);grp(600,6,330,104,'NOx = smart CAN sensors',773,123);
   grp(20,370,190,96,'hardwired',123,367);grp(232,370,276,96,'hardwired',378,367);grp(530,370,210,66,'hardwired',643,367);
-  tx(net,872,380,'9-pin Deutsch: C = CAN-H,',{'text-anchor':'middle','font-size':11,fill:'#868e96'});tx(net,872,395,'D = CAN-L, E = shield',{'text-anchor':'middle','font-size':11,fill:'#868e96'});
+  tx(net,872,380,'9-pin Deutsch: C = CAN-H,',{'text-anchor':'middle','font-size':11,fill:'#999999'});tx(net,872,395,'D = CAN-L, E = shield',{'text-anchor':'middle','font-size':11,fill:'#999999'});
   // harness lines
-  const harn=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'#3a3a42','stroke-width':6,'stroke-linecap':'round'},net);
+  const harn=(x1,y1,x2,y2)=>el('line',{x1,y1,x2,y2,stroke:'#3a3a3a','stroke-width':6,'stroke-linecap':'round'},net);
   harn(250,110,250,128);harn(765,110,765,128);harn(115,358,115,370);harn(370,358,370,370);harn(635,358,635,370);
   // backbone stubs
   for(const k in POS){const p=POS[k],cx=p.x+p.w/2,top=p.y<BUS_H;
     const y=top?p.y+p.h:p.y;
-    ECUS[k].stubH=el('line',{x1:cx-7,x2:cx-7,y1:y,y2:BUS_H,stroke:'#e0b000','stroke-width':2.5},net);
-    ECUS[k].stubL=el('line',{x1:cx+7,x2:cx+7,y1:y,y2:BUS_L,stroke:'#2f9e44','stroke-width':2.5},net);
+    ECUS[k].stubH=el('line',{x1:cx-7,x2:cx-7,y1:y,y2:BUS_H,stroke:'#ffb020','stroke-width':2.5},net);
+    ECUS[k].stubL=el('line',{x1:cx+7,x2:cx+7,y1:y,y2:BUS_L,stroke:'#3fd47f','stroke-width':2.5},net);
     ECUS[k].cx=cx;}
-  el('line',{x1:20,x2:980,y1:BUS_H,y2:BUS_H,stroke:'#e0b000','stroke-width':4},net);
-  el('line',{x1:20,x2:980,y1:BUS_L,y2:BUS_L,stroke:'#2f9e44','stroke-width':4},net);
-  tx(net,30,BUS_H-6,'CAN-H',{'font-size':11,'font-weight':700,fill:'#e0b000'});tx(net,30,BUS_L+15,'CAN-L',{'font-size':11,'font-weight':700,fill:'#2f9e44'});
-  tx(net,500,BUS_H-8,'J1939 backbone · 250 kbit/s · twisted pair',{'text-anchor':'middle','font-size':11.5,fill:'#868e96'});
+  el('line',{x1:20,x2:980,y1:BUS_H,y2:BUS_H,stroke:'#ffb020','stroke-width':4},net);
+  el('line',{x1:20,x2:980,y1:BUS_L,y2:BUS_L,stroke:'#3fd47f','stroke-width':4},net);
+  tx(net,30,BUS_H-6,'CAN-H',{'font-size':11,'font-weight':700,fill:'#ffb020'});tx(net,30,BUS_L+15,'CAN-L',{'font-size':11,'font-weight':700,fill:'#3fd47f'});
+  tx(net,500,BUS_H-8,'J1939 backbone · 250 kbit/s · twisted pair',{'text-anchor':'middle','font-size':11.5,fill:'#999999'});
   ECUS.termL=termRes(14,'L');ECUS.termR=termRes(986,'R');
   netFx=el('g',{},net);
   // ECU boxes
   for(const k in POS){const p=POS[k],e=ECUS[k];
     e.g=el('g',{},net);
-    e.box=el('rect',{x:p.x,y:p.y,width:p.w,height:p.h,rx:2,fill:'#111213',stroke:e.color,'stroke-width':2.5},e.g);
+    e.box=el('rect',{x:p.x,y:p.y,width:p.w,height:p.h,rx:2,fill:'#111111',stroke:e.color,'stroke-width':2.5},e.g);
     tx(e.g,p.x+12,p.y+22,e.name,{'font-size':14.5,'font-weight':700,fill:e.color});
-    tx(e.g,p.x+12,p.y+40,`SA 0x${hex(e.sa,2)} (${e.sa})`,{'font-size':12,fill:'#a9a7a0'});
-    e.st=tx(e.g,p.x+p.w-10,p.y+40,'',{'text-anchor':'end','font-size':12,'font-weight':700,fill:'#2b8a3e'});
-    e.lampDot=el('circle',{cx:p.x+p.w-14,cy:p.y+16,r:6,fill:'#2c2d2f'},e.g);
+    tx(e.g,p.x+12,p.y+40,`SA 0x${hex(e.sa,2)} (${e.sa})`,{'font-size':12,fill:'#b3b3b3'});
+    e.st=tx(e.g,p.x+p.w-10,p.y+40,'',{'text-anchor':'end','font-size':12,'font-weight':700,fill:'#1f7a45'});
+    e.lampDot=el('circle',{cx:p.x+p.w-14,cy:p.y+16,r:6,fill:'#2a2a2a'},e.g);
   }
   // pills
   C.forEach(c=>{const p=PILLS[c.id];if(!p)return;
     const g=el('g',{class:'pill'},net);g.addEventListener('click',()=>{tab=c.ecu;S.focus=c.id;renderTabs();renderFaultPanel();const r=document.querySelector(`[data-cid="${c.id}"]`);showTab('faults');if(r)r.scrollIntoView({block:'center',behavior:'smooth'});});
-    c.r=el('rect',{x:p.x,y:p.y,width:p.w,height:p.h,rx:2,fill:'#101014',stroke:ECUS[c.ecu].color,'stroke-width':1.3},g);
-    c.t=tx(g,p.x+p.w/2,p.y+16,c.label,{'text-anchor':'middle','font-size':c.ecu==='ecm'?10:11,'font-weight':600,fill:'#d9d9de'});
+    c.r=el('rect',{x:p.x,y:p.y,width:p.w,height:p.h,rx:2,fill:'#111111',stroke:ECUS[c.ecu].color,'stroke-width':1.3},g);
+    c.t=tx(g,p.x+p.w/2,p.y+16,c.label,{'text-anchor':'middle','font-size':c.ecu==='ecm'?10:11,'font-weight':600,fill:'#e6e6e6'});
     const ti=el('title',{},g);ti.textContent=`${c.name} · SPN ${c.spn} · click to inject a fault`;
   });
   packetLayer=el('g',{},net);
 }
-function termRes(x,side){const g=el('g',{style:'cursor:pointer'},net);const ti=el('title',{},g);ti.textContent='Click to remove or reinstall this 120 Ω terminating resistor';g.addEventListener('click',()=>toggleTerm(side));el('rect',{x:x-14,y:BUS_H-10,width:28,height:BUS_L-BUS_H+40,fill:'transparent'},g);el('rect',{x:x-8,y:BUS_H-6,width:16,height:BUS_L-BUS_H+12,rx:1,fill:'#000',stroke:'#aaa','stroke-width':1.5},g);el('path',{d:`M${x} ${BUS_H-4} l3 3 l-6 3 l6 3 l-6 3 l3 3`,fill:'none',stroke:'#aaa','stroke-width':1.2},g);tx(g,x,BUS_L+24,'120Ω',{'text-anchor':'middle','font-size':10.5,'font-weight':600,fill:'#aaa'});return g;}
+function termRes(x,side){const g=el('g',{style:'cursor:pointer'},net);const ti=el('title',{},g);ti.textContent='Click to remove or reinstall this 120 Ω terminating resistor';g.addEventListener('click',()=>toggleTerm(side));el('rect',{x:x-14,y:BUS_H-10,width:28,height:BUS_L-BUS_H+40,fill:'transparent'},g);el('rect',{x:x-8,y:BUS_H-6,width:16,height:BUS_L-BUS_H+12,rx:1,fill:'#000000',stroke:'#b3b3b3','stroke-width':1.5},g);el('path',{d:`M${x} ${BUS_H-4} l3 3 l-6 3 l6 3 l-6 3 l3 3`,fill:'none',stroke:'#b3b3b3','stroke-width':1.2},g);tx(g,x,BUS_L+24,'120Ω',{'text-anchor':'middle','font-size':10.5,'font-weight':600,fill:'#b3b3b3'});return g;}
 function renderDiagram(){
   // pills
   C.forEach(c=>{if(!c.r)return;const d=S.dtc[c.ecu].find(x=>x.cid===c.id);
     const st=d?d.status:null;
-    c.r.setAttribute('fill',st==='active'?'#3a0d0d':st==='pending'?'#2b2205':'#101014');
+    c.r.setAttribute('fill',st==='active'?'#2a0d0b':st==='pending'?'#1f1f1f':'#111111');
     c.r.setAttribute('stroke',st?'#ff3b30':ECUS[c.ecu].color);c.r.setAttribute('stroke-width',st?2.4:1.3);
     c.t.textContent=(st==='active'?'⚠ ':'')+c.label;});
   // ECU status
   for(const k in POS){const e=ECUS[k];const act=S.dtc[k].filter(d=>d.status==='active');
-    if(S.ctrl.key==='off'){e.st.textContent=k==='tool'?'no bus traffic':'asleep';e.st.setAttribute('fill','#a9a7a0');e.lampDot.setAttribute('fill','#2c2d2f');continue;}
-    if(k==='tool'){e.st.textContent=busDead()?'NO COMM':'connected';e.st.setAttribute('fill',busDead()?'#e03131':'#69db7c');continue;}
-    if(!onBus(k)){e.st.textContent='OFF BUS';e.st.setAttribute('fill','#e03131');}
-    else{e.st.textContent=act.length?`${act.length} active DTC${act.length>1?'s':''}`:'no active DTCs';e.st.setAttribute('fill',act.length?'#ff6b6b':'#69db7c');}
-    const lb=lampByte(act);e.lampDot.setAttribute('fill',lb&0x10?'#e03131':lb&0x44?'#f5a623':'#2c2d2f');}
+    if(S.ctrl.key==='off'){e.st.textContent=k==='tool'?'no bus traffic':'asleep';e.st.setAttribute('fill','#b3b3b3');e.lampDot.setAttribute('fill','#2a2a2a');continue;}
+    if(k==='tool'){e.st.textContent=busDead()?'NO COMM':'connected';e.st.setAttribute('fill',busDead()?'#ff3b30':'#3fd47f');continue;}
+    if(!onBus(k)){e.st.textContent='OFF BUS';e.st.setAttribute('fill','#ff3b30');}
+    else{e.st.textContent=act.length?`${act.length} active DTC${act.length>1?'s':''}`:'no active DTCs';e.st.setAttribute('fill',act.length?'#ff3b30':'#3fd47f');}
+    const lb=lampByte(act);e.lampDot.setAttribute('fill',lb&0x10?'#ff3b30':lb&0x44?'#ffb020':'#2a2a2a');}
   // network fx
   netFx.innerHTML='';
   const rOut=S.net==='term'||S.termOut.R;
   ECUS.termL.setAttribute('opacity',S.termOut.L?0.15:1);ECUS.termR.setAttribute('opacity',rOut?0.15:1);
-  if(S.termOut.L)tx(netFx,14,BUS_H-14,'✕',{'text-anchor':'middle','font-size':20,'font-weight':800,fill:'#e03131'});
-  if(rOut)tx(netFx,986,BUS_H-14,'✕',{'text-anchor':'middle','font-size':20,'font-weight':800,fill:'#e03131'});
-  if(termCount()===0){el('rect',{x:310,y:BUS_L+6,width:380,height:18,rx:3,fill:'#111213',stroke:'#e03131','stroke-width':1},netFx);}if(termCount()===0)tx(netFx,500,BUS_L+19,'no termination: bus signals reflect, frames corrupted',{'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#e03131'});
-  if(S.net==='hl'){el('path',{d:`M500 ${BUS_H-2} l-6 6 l8 0 l-6 8`,stroke:'#e03131','stroke-width':3.5,fill:'none'},netFx);tx(netFx,512,BUS_L+18,'H–L short',{'font-size':12,'font-weight':700,fill:'#e03131'});}
-  if(S.net==='hg'){el('line',{x1:540,x2:540,y1:BUS_H,y2:BUS_H+38,stroke:'#e03131','stroke-width':3},netFx);[0,1,2].forEach(i=>el('line',{x1:540-12+i*4,x2:540+12-i*4,y1:BUS_H+38+i*5,y2:BUS_H+38+i*5,stroke:'#e03131','stroke-width':2.5},netFx));tx(netFx,550,BUS_H+30,'CAN-H to ground',{'font-size':12,'font-weight':700,fill:'#e03131'});}
+  if(S.termOut.L)tx(netFx,14,BUS_H-14,'✕',{'text-anchor':'middle','font-size':20,'font-weight':800,fill:'#ff3b30'});
+  if(rOut)tx(netFx,986,BUS_H-14,'✕',{'text-anchor':'middle','font-size':20,'font-weight':800,fill:'#ff3b30'});
+  if(termCount()===0){el('rect',{x:310,y:BUS_L+6,width:380,height:18,rx:3,fill:'#111111',stroke:'#ff3b30','stroke-width':1},netFx);}if(termCount()===0)tx(netFx,500,BUS_L+19,'no termination: bus signals reflect, frames corrupted',{'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#ff3b30'});
+  if(S.net==='hl'){el('path',{d:`M500 ${BUS_H-2} l-6 6 l8 0 l-6 8`,stroke:'#ff3b30','stroke-width':3.5,fill:'none'},netFx);tx(netFx,512,BUS_L+18,'H–L short',{'font-size':12,'font-weight':700,fill:'#ff3b30'});}
+  if(S.net==='hg'){el('line',{x1:540,x2:540,y1:BUS_H,y2:BUS_H+38,stroke:'#ff3b30','stroke-width':3},netFx);[0,1,2].forEach(i=>el('line',{x1:540-12+i*4,x2:540+12-i*4,y1:BUS_H+38+i*5,y2:BUS_H+38+i*5,stroke:'#ff3b30','stroke-width':2.5},netFx));tx(netFx,550,BUS_H+30,'CAN-H to ground',{'font-size':12,'font-weight':700,fill:'#ff3b30'});}
   const tcmOpen=S.net==='tcm';ECUS.tcm.stubH.setAttribute('stroke-dasharray',tcmOpen?'6 6':'');ECUS.tcm.stubL.setAttribute('stroke-dasharray',tcmOpen?'6 6':'');
-  if(tcmOpen)tx(netFx,ECUS.tcm.cx+16,BUS_L+30,'open',{'font-size':12,'font-weight':700,fill:'#e03131'});
+  if(tcmOpen)tx(netFx,ECUS.tcm.cx+16,BUS_L+30,'open',{'font-size':12,'font-weight':700,fill:'#ff3b30'});
 }
 // packets
 let lastPkt=0;
@@ -247,8 +247,8 @@ function spawnPacket(){
   // weight by rate, but cap
   const r=rows[Math.floor(Math.random()*rows.length)];
   const cx=ECUS[r.ecu].cx,col=ECUS[r.ecu].color;const y=(BUS_H+BUS_L)/2;
-  const a=el('circle',{cx,cy:y,r:5,fill:r.acr.startsWith('DM')||r.acr.startsWith('TP')?'#e03131':col,stroke:'#fff','stroke-width':1.2},packetLayer);
-  const b=el('circle',{cx,cy:y,r:5,fill:a.getAttribute('fill'),stroke:'#fff','stroke-width':1.2},packetLayer);
+  const a=el('circle',{cx,cy:y,r:5,fill:r.acr.startsWith('DM')||r.acr.startsWith('TP')?'#ff3b30':col,stroke:'#ffffff','stroke-width':1.2},packetLayer);
+  const b=el('circle',{cx,cy:y,r:5,fill:a.getAttribute('fill'),stroke:'#ffffff','stroke-width':1.2},packetLayer);
   const t0=performance.now(),dur=900;
   (function an(){const p=(performance.now()-t0)/dur;if(p>=1||S.paused){a.remove();b.remove();return;}
     a.setAttribute('cx',cx-(cx-25)*p);b.setAttribute('cx',cx+(975-cx)*p);a.setAttribute('opacity',1-p*.6);b.setAttribute('opacity',1-p*.6);requestAnimationFrame(an);})();
@@ -257,13 +257,13 @@ function spawnPacket(){
 // ===================== fault panel =====================
 const TABS=[['ecm','Engine ECM'],['acm','Aftertreatment'],['tcm','Transmission'],['abs','ABS'],['clu','Cluster'],['net','Network wiring']];
 function renderTabs(){
-  $('tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}" style="--c:${k==='net'?'#e0b000':ECUS[k].color}">${n}</button>`).join('');
+  $('tabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}" style="--c:${k==='net'?'var(--amber)':ECUS[k].color}">${n}</button>`).join('');
 }
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;tab=b.dataset.t;renderTabs();renderFaultPanel();});
 function qHas(cid){return !!(S.quiz&&(S.quiz.cid===cid||(S.quiz.cids&&S.quiz.cids.includes(cid))));}
 function reading(c,v){
   if(qHas(c.id))return '<i class="muted">hidden: use the meter</i>';
-  const f=faultObj(c.id);if(f)return `<span style="color:#c92a2a">${f.reading}</span>`;
+  const f=faultObj(c.id);if(f)return `<span style="color:var(--red)">${f.reading}</span>`;
   const V=(val,max)=>(0.5+4*Math.max(0,Math.min(1,val/max))).toFixed(2)+' V';
   switch(c.id){
     case'crank':return`${Math.round(v.rpm)} rpm · tooth pulses ≈ ${Math.round(v.rpm/60*60)} Hz (60-tooth wheel)`;
@@ -303,8 +303,8 @@ function renderFaultPanel(){
   const v=S.v||values();
   if(tab==='net'){
     $('faultPanel').innerHTML=`<p class="note" style="margin-top:0">Wiring faults on the backbone affect <b>every</b> module. Check the meter readings (panel 5) for each one.</p>`+
-    NETF.map(n=>`<label style="display:block;padding:6px 4px;border-bottom:1px solid #eee"><input type="radio" name="netf" value="${n.key}" ${S.net===n.key&&!(S.quiz&&S.quiz.cid==='net')?'checked':''} ${S.quiz&&S.quiz.cid==='net'?'disabled':''}> ${n.label}</label>`).join('')+(S.quiz&&S.quiz.cid==='net'?'<p class="bad">A mystery wiring fault is active.</p>':'');
-    {const b=(sd,nm)=>{const out=S.termOut[sd];return`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid #eee"><span>${nm}: <b style="color:${out?'#e03131':'#2b8a3e'}">${out?'removed':'installed'}</b></span><button data-term="${sd}">${out?'Reinstall':'Remove'}</button></div>`;};
+    NETF.map(n=>`<label style="display:block;padding:6px 4px;border-bottom:1px solid var(--k-14)"><input type="radio" name="netf" value="${n.key}" ${S.net===n.key&&!(S.quiz&&S.quiz.cid==='net')?'checked':''} ${S.quiz&&S.quiz.cid==='net'?'disabled':''}> ${n.label}</label>`).join('')+(S.quiz&&S.quiz.cid==='net'?'<p class="bad">A mystery wiring fault is active.</p>':'');
+    {const b=(sd,nm)=>{const out=S.termOut[sd];return`<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px;border-bottom:1px solid var(--k-14)"><span>${nm}: <b style="color:${out?'var(--red)':'var(--green-dk)'}">${out?'removed':'installed'}</b></span><button data-term="${sd}">${out?'Reinstall':'Remove'}</button></div>`;};
      const n=termCount();
      $('faultPanel').insertAdjacentHTML('beforeend',`<h4 style="margin:14px 0 4px">Terminating resistors (hands-on)</h4><p class="note" style="margin-top:0">Pull or reinstall a 120 Ω terminator, then measure C to D at the 9-pin with the key off. You can also click a terminator on the network diagram.</p>`+b('L','Terminator 1 (left end of backbone)')+b('R','Terminator 2 (right end of backbone)')+(S.net==='term'?'<p class="note">The wiring fault above also has terminator 2 missing.</p>':'')+(n===0?'<p class="bad">No termination: modules stop communicating and log SPN 639 FMI 2. Reinstall a terminator, then read the stored codes.</p>':''));
      document.querySelectorAll('button[data-term]').forEach(x=>x.onclick=()=>toggleTerm(x.dataset.term));}
@@ -440,7 +440,7 @@ function renderToolCodes(){
   const sig=scanSignature();
   if(sig!==S.scanSig){S.scanSig=sig;renderScan();}
   else if(S.scanTab==='live')updateLive();
-  $('scanStatus').innerHTML=!eng.scan.connected()?'<span style="color:#ff8787">● No communication on J1939</span>':'<span style="color:#8ce99a">● Connected · J1939 250 kbit/s · 9-pin adapter</span>';
+  $('scanStatus').innerHTML=!eng.scan.connected()?'<span style="color:var(--red-lt)">● No communication on J1939</span>':'<span style="color:var(--green)">● Connected · J1939 250 kbit/s · 9-pin adapter</span>';
 }
 function renderScan(){
   $('scanTabs').innerHTML=SCAN_TABS.map(([k,n])=>`<button data-st="${k}" class="${S.scanTab===k?'on':''}">${n}</button>`).join('');
@@ -504,11 +504,11 @@ function scanLiveShell(){
 }
 function updateLive(){
   eng.scan.liveData().forEach((p,i)=>{const c=$('live'+i);if(!c)return;const v=p.value;
-    c.textContent=v;c.style.color=v==='ERR'?'#e03131':v==='No data'||v==='N/A'?'#6a6a73':'#f4f3ef';});
+    c.textContent=v;c.style.color=v==='ERR'?'#ff3b30':v==='No data'||v==='N/A'?'#666666':'#f2f2f2';});
 }
 function scanTests(){
   let h='<div class="testbox"><b>Cylinder cutout test</b> (truck parked, engine at idle). The tool turns off one injector at a time and measures how much engine speed drops. A cylinder that is already weak or dead barely changes the speed.<div class="bar" style="margin:6px 0"><button onclick="runCutout()">Run cylinder cutout test</button></div>';
-  if(S.cutout){h+='<div class="bars">'+S.cutout.map((d,i)=>`<div class="cb"><span>Cyl ${i+1}</span><i style="width:${d*4}px;background:${d<15?'#e03131':'#4dabf7'}"></i><b>${d.toFixed(0)} rpm drop</b>${d<15?' <span class="bad">← weak/dead cylinder</span>':''}</div>`).join('')+'</div><p class="note">Illustrative numbers. Compare cylinders against each other and against the OEM spec.</p>';}
+  if(S.cutout){h+='<div class="bars">'+S.cutout.map((d,i)=>`<div class="cb"><span>Cyl ${i+1}</span><i style="width:${d*4}px;background:${d<15?'var(--red)':'var(--blue)'}"></i><b>${d.toFixed(0)} rpm drop</b>${d<15?' <span class="bad">← weak/dead cylinder</span>':''}</div>`).join('')+'</div><p class="note">Illustrative numbers. Compare cylinders against each other and against the OEM spec.</p>';}
   h+='</div><div class="testbox"><b>Parked DPF regeneration</b> (truck parked, in neutral, parking brake set). The ACM raises exhaust temperature to burn off soot.<div class="bar" style="margin:6px 0"><button onclick="runRegen()" '+(S.regen==='running'?'disabled':'')+'>Request parked regen</button> <span>'+(S.regen==='running'?'Regen in progress… exhaust temperature rising':'')+'</span></div></div>';
   return h;
 }
@@ -560,14 +560,14 @@ function layoutFor(cid){
   const t=circuitType(cid),c=cid==='net'?null:C.find(x=>x.id===cid);
   const L=(lab,w,col)=>({lab,L:'c0u_'+w,H:'c1u_'+w,R:'c1d_'+w,col});
   switch(t){
-    case'A':return{left:ownerName(cid),right:c.name,lines:[L('5 V reference','ref','#e03131'),L('Signal','sig','#f59f00'),L('Sensor return','ret','#343a40')]};
-    case'B':return{left:ownerName(cid),right:c.name+' (NTC thermistor)',lines:[L('Signal','sig','#f59f00'),L('Sensor return','ret','#343a40')]};
-    case'C':return{left:ownerName(cid),right:c.name+' (2-wire magnetic)',lines:[L('Signal +','a','#f59f00'),L('Signal −','b','#868e96')]};
-    case'D':return{left:'Engine ECM (injector drivers)',right:c.name,lines:[L('High side','hi','#e03131'),L('Low side','lo','#1971c2')]};
-    case'E':return{left:'Batteries & fuse panel',right:cid==='batt'?'Engine ECM power connector':'ABS ECU power connector',lines:[L('Power feed (fused)','pwr','#e03131'),{...L('Ground','gnd','#343a40'),L:'gnd'}],extra:[{n:'batpos',label:'Battery + post',x:105,y:42}]};
-    case'F':return{left:'9-pin diagnostic connector',right:'Transmission TCM (end of its stub)',lines:[{lab:'CAN-H (pin C)',L:'C',H:'tcm_h',R:'tcmm_h',col:'#e0b000'},{lab:'CAN-L (pin D)',L:'D',H:'tcm_l',R:'tcmm_l',col:'#2f9e44'}],extra:[{n:'A',label:'Pin A (ground)',x:60,y:170},{n:'B',label:'Pin B (battery +)',x:140,y:170}]};
-    case'G':return{left:'Aftertreatment ACM & fuse',right:c.name+' module',lines:[L('Power (fused 12 V)','pwr','#e03131'),{...L('Ground','gnd','#343a40'),L:'gnd'},L('CAN-H','h','#e0b000'),L('CAN-L','l','#2f9e44')]};
-    case'H':return{left:'Instrument cluster',right:'Fuel level sender (in tank)',lines:[L('Signal','sig','#f59f00'),L('Sender return','ret','#343a40')]};
+    case'A':return{left:ownerName(cid),right:c.name,lines:[L('5 V reference','ref','#ff3b30'),L('Signal','sig','#ffb020'),L('Sensor return','ret','#3a3a3a')]};
+    case'B':return{left:ownerName(cid),right:c.name+' (NTC thermistor)',lines:[L('Signal','sig','#ffb020'),L('Sensor return','ret','#3a3a3a')]};
+    case'C':return{left:ownerName(cid),right:c.name+' (2-wire magnetic)',lines:[L('Signal +','a','#ffb020'),L('Signal −','b','#999999')]};
+    case'D':return{left:'Engine ECM (injector drivers)',right:c.name,lines:[L('High side','hi','#ff3b30'),L('Low side','lo','#4ea4ff')]};
+    case'E':return{left:'Batteries & fuse panel',right:cid==='batt'?'Engine ECM power connector':'ABS ECU power connector',lines:[L('Power feed (fused)','pwr','#ff3b30'),{...L('Ground','gnd','#3a3a3a'),L:'gnd'}],extra:[{n:'batpos',label:'Battery + post',x:105,y:42}]};
+    case'F':return{left:'9-pin diagnostic connector',right:'Transmission TCM (end of its stub)',lines:[{lab:'CAN-H (pin C)',L:'C',H:'tcm_h',R:'tcmm_h',col:'#ffb020'},{lab:'CAN-L (pin D)',L:'D',H:'tcm_l',R:'tcmm_l',col:'#3fd47f'}],extra:[{n:'A',label:'Pin A (ground)',x:60,y:170},{n:'B',label:'Pin B (battery +)',x:140,y:170}]};
+    case'G':return{left:'Aftertreatment ACM & fuse',right:c.name+' module',lines:[L('Power (fused 12 V)','pwr','#ff3b30'),{...L('Ground','gnd','#3a3a3a'),L:'gnd'},L('CAN-H','h','#ffb020'),L('CAN-L','l','#3fd47f')]};
+    case'H':return{left:'Instrument cluster',right:'Fuel level sender (in tank)',lines:[L('Signal','sig','#ffb020'),L('Sender return','ret','#3a3a3a')]};
   }
 }
 /** Connector 1 is the component connector on the bench schematic (the TCM connector for the data link). */
@@ -645,52 +645,52 @@ function renderDmm(){
   const conn=DMM.conn==='on',sx=conn?600:668,quiz=(S.quiz&&S.quiz.cid===DMM.cid)||DMM.level===2;
   const t=circuitType(DMM.cid),f=DMM.cid==='net'?S.net:S.faults[DMM.cid];
   const sup=SUPPLY[DMM.cid]&&S.faults[SUPPLY[DMM.cid]];
-  const T=(x,yy,s,a)=>tx(svg,x,yy,s,Object.assign({fill:'#a9a7a0','font-size':12,'font-family':'Inter Tight, sans-serif'},a||{}));
-  el('rect',{x:24,y:44,width:170,height:bot-44+(t==='F'?66:0),fill:'#121314',stroke:'#3a3a42','stroke-width':1.5},svg);
-  T(24,30,lay.left.toUpperCase(),{'font-size':11,fill:'#f4f3ef','letter-spacing':'1.5'});
-  el('rect',{x:sx+30,y:44,width:250,height:bot-44,fill:'#141007',stroke:'#f5a623','stroke-width':1.5},svg);
-  T(sx+30,30,lay.right.toUpperCase(),{'font-size':11,fill:'#f5a623','letter-spacing':'1.5'});
-  el('rect',{x:538,y:58,width:28,height:bot-70,fill:'#1d1e20',stroke:'#4e4d49'},svg);
-  el('rect',{x:sx-6,y:58,width:28,height:bot-70,fill:'#1d1e20',stroke:'#4e4d49'},svg);
+  const T=(x,yy,s,a)=>tx(svg,x,yy,s,Object.assign({fill:'#b3b3b3','font-size':12,'font-family':'Inter Tight, sans-serif'},a||{}));
+  el('rect',{x:24,y:44,width:170,height:bot-44+(t==='F'?66:0),fill:'#111111',stroke:'#3a3a3a','stroke-width':1.5},svg);
+  T(24,30,lay.left.toUpperCase(),{'font-size':11,fill:'#f2f2f2','letter-spacing':'1.5'});
+  el('rect',{x:sx+30,y:44,width:250,height:bot-44,fill:'#111111',stroke:'#ffb020','stroke-width':1.5},svg);
+  T(sx+30,30,lay.right.toUpperCase(),{'font-size':11,fill:'#ffb020','letter-spacing':'1.5'});
+  el('rect',{x:538,y:58,width:28,height:bot-70,fill:'#1f1f1f',stroke:'#4d4d4d'},svg);
+  el('rect',{x:sx-6,y:58,width:28,height:bot-70,fill:'#1f1f1f',stroke:'#4d4d4d'},svg);
   T(552,bot+8,'HARNESS SIDE',{'text-anchor':'middle','font-size':10,'letter-spacing':'1'});
   T(sx+8,bot+22,conn?'COMPONENT SIDE':'COMPONENT (UNPLUGGED)',{'text-anchor':'middle','font-size':10,'letter-spacing':'1'});
   const letters='ABCDEF';
   lay.lines.forEach((l,i)=>{
-    const yy=y(i),col=l.col==='#343a40'?'#9aa0a6':l.col;
+    const yy=y(i),col=l.col==='#3a3a3a'?'#999999':l.col;
     el('line',{x1:194,x2:552,y1:yy,y2:yy,stroke:col,'stroke-width':4},svg);
-    T(372,yy-10,l.lab,{'text-anchor':'middle',fill:'#f4f3ef','font-size':13.5});
+    T(372,yy-10,l.lab,{'text-anchor':'middle',fill:'#f2f2f2','font-size':13.5});
     if(conn)el('line',{x1:552,x2:sx+8,y1:yy,y2:yy,stroke:col,'stroke-width':4},svg);
     el('line',{x1:sx+8,x2:sx+46,y1:yy,y2:yy,stroke:col,'stroke-width':3.5},svg);
-    T(178,yy+5,t==='F'?'CD'[i]:'P'+(i+1),{'text-anchor':'end','font-family':'IBM Plex Mono, monospace',fill:'#c9c8c3','font-size':13});
-    T(552,yy-17,letters[i],{'text-anchor':'middle','font-family':'IBM Plex Mono, monospace',fill:'#fff','font-size':13,'font-weight':600});
-    T(sx+8,yy-17,letters[i],{'text-anchor':'middle','font-family':'IBM Plex Mono, monospace',fill:'#fff','font-size':13,'font-weight':600});
+    T(178,yy+5,t==='F'?'CD'[i]:'P'+(i+1),{'text-anchor':'end','font-family':'IBM Plex Mono, monospace',fill:'#cccccc','font-size':13});
+    T(552,yy-17,letters[i],{'text-anchor':'middle','font-family':'IBM Plex Mono, monospace',fill:'#ffffff','font-size':13,'font-weight':600});
+    T(sx+8,yy-17,letters[i],{'text-anchor':'middle','font-family':'IBM Plex Mono, monospace',fill:'#ffffff','font-size':13,'font-weight':600});
   });
   const pts=[];
   lay.lines.forEach((l,i)=>{const yy=y(i);
     pts.push([194,yy,l.L,t==='F'?`9-pin pin ${'CD'[i]} · ${l.lab.replace(/ \(pin .\)/,'')}`:`${lay.left} pin P${i+1} · ${l.lab}`]);
     pts.push([552,yy,l.H,`Harness connector pin ${letters[i]} · ${l.lab}`]);
     pts.push([sx+8,yy,l.R,`${lay.right} pin ${letters[i]} · ${l.lab}`]);});
-  if(t==='E'){el('line',{x1:110,x2:110,y1:54,y2:y(0),stroke:'#ff3b30','stroke-width':2.5},svg);T(118,y(0)-20,'fuse');T(126,58,'BATT +',{fill:'#f4f3ef'});pts.push([110,54,'batpos','Battery + post']);}
-  if(t==='F'){T(34,bot+56,'120 Ω terminators on backbone',{'font-size':10.5});T(88,bot+32,'A',{fill:'#fff','font-family':'IBM Plex Mono, monospace','font-size':13});T(168,bot+32,'B',{fill:'#fff','font-family':'IBM Plex Mono, monospace','font-size':13});pts.push([70,bot+28,'A','9-pin pin A · ground']);pts.push([150,bot+28,'B','9-pin pin B · battery +']);}
+  if(t==='E'){el('line',{x1:110,x2:110,y1:54,y2:y(0),stroke:'#ff3b30','stroke-width':2.5},svg);T(118,y(0)-20,'fuse');T(126,58,'BATT +',{fill:'#f2f2f2'});pts.push([110,54,'batpos','Battery + post']);}
+  if(t==='F'){T(34,bot+56,'120 Ω terminators on backbone',{'font-size':10.5});T(88,bot+32,'A',{fill:'#ffffff','font-family':'IBM Plex Mono, monospace','font-size':13});T(168,bot+32,'B',{fill:'#ffffff','font-family':'IBM Plex Mono, monospace','font-size':13});pts.push([70,bot+28,'A','9-pin pin A · ground']);pts.push([150,bot+28,'B','9-pin pin B · battery +']);}
   const gx=430,gy=bot+62;
-  el('line',{x1:gx,x2:gx,y1:gy-18,y2:gy,stroke:'#f4f3ef','stroke-width':2},svg);
-  [0,1,2].forEach(i=>el('line',{x1:gx-15+i*5,x2:gx+15-i*5,y1:gy+i*5,y2:gy+i*5,stroke:'#f4f3ef','stroke-width':2},svg));
-  T(gx+20,gy-13,'CHASSIS GROUND',{fill:'#f4f3ef','font-size':10.5,'letter-spacing':'1.2'});
+  el('line',{x1:gx,x2:gx,y1:gy-18,y2:gy,stroke:'#f2f2f2','stroke-width':2},svg);
+  [0,1,2].forEach(i=>el('line',{x1:gx-15+i*5,x2:gx+15-i*5,y1:gy+i*5,y2:gy+i*5,stroke:'#f2f2f2','stroke-width':2},svg));
+  T(gx+20,gy-13,'CHASSIS GROUND',{fill:'#f2f2f2','font-size':10.5,'letter-spacing':'1.2'});
   pts.push([gx,gy-18,'gnd','Chassis ground / battery −']);
   if(!quiz){if(f&&f!=='none')drawFaultMark(svg,t,f,y,gx,gy);
     if(sup){const red='#ff3b30';el('path',{d:`M470,${y(0)} L470,${gy-30} L${gx},${gy-30} L${gx},${gy-18}`,fill:'none',stroke:red,'stroke-width':2.5,'stroke-dasharray':'6 4'},svg);T(476,y(0)+20,sup==='gnd'?'shared 5 V ref shorted to ground':'shared 5 V ref shorted to battery',{fill:red,'font-weight':700});}}
   if(quiz)T(372,14,'MYSTERY FAULT · FIND IT WITH THE METER',{'text-anchor':'middle',fill:'#ff3b30','font-size':11,'letter-spacing':'1.5'});
   // meter body (bottom right)
   const mx=sx+34,my=bot+40,mw=240,mh=118;
-  el('rect',{x:mx,y:my,width:mw,height:mh,rx:12,fill:'#f5a623',stroke:'#000','stroke-width':2},svg);
-  el('rect',{x:mx+14,y:my+12,width:mw-28,height:46,rx:4,fill:'#0d1a12',stroke:'#1f3a28'},svg);
-  DMM.svgMode=tx(svg,mx+22,my+28,{dcv:'V ⎓',acv:'V ~',ohm:'Ω'}[DMM.mode],{'font-size':11,'font-family':'IBM Plex Mono, monospace',fill:'#7fe0a0'});
-  DMM.svgLcd=tx(svg,mx+mw-22,my+50,'',{'text-anchor':'end','font-size':26,'font-family':'IBM Plex Mono, monospace',fill:'#b8ffcf'});
+  el('rect',{x:mx,y:my,width:mw,height:mh,rx:12,fill:'#ffb020',stroke:'#000000','stroke-width':2},svg);
+  el('rect',{x:mx+14,y:my+12,width:mw-28,height:46,rx:4,fill:'#171717',stroke:'#3a3a3a'},svg);
+  DMM.svgMode=tx(svg,mx+22,my+28,{dcv:'V ⎓',acv:'V ~',ohm:'Ω'}[DMM.mode],{'font-size':11,'font-family':'IBM Plex Mono, monospace',fill:'#3fd47f'});
+  DMM.svgLcd=tx(svg,mx+mw-22,my+50,'',{'text-anchor':'end','font-size':26,'font-family':'IBM Plex Mono, monospace',fill:'#9ff0bf'});
   const jr=[mx+70,my+92],jb=[mx+170,my+92];
-  el('circle',{cx:jr[0],cy:jr[1],r:10,fill:'#ff3b30',stroke:'#000','stroke-width':2},svg);
-  el('circle',{cx:jb[0],cy:jb[1],r:10,fill:'#111',stroke:'#000','stroke-width':2},svg);
-  tx(svg,jr[0]+16,jr[1]+5,'V Ω',{'font-size':12,'font-weight':700,fill:'#000','font-family':'Inter Tight, sans-serif'});
-  tx(svg,jb[0]+16,jb[1]+5,'COM',{'font-size':12,'font-weight':700,fill:'#000','font-family':'Inter Tight, sans-serif'});
+  el('circle',{cx:jr[0],cy:jr[1],r:10,fill:'#ff3b30',stroke:'#000000','stroke-width':2},svg);
+  el('circle',{cx:jb[0],cy:jb[1],r:10,fill:'#111111',stroke:'#000000','stroke-width':2},svg);
+  tx(svg,jr[0]+16,jr[1]+5,'V Ω',{'font-size':12,'font-weight':700,fill:'#000000','font-family':'Inter Tight, sans-serif'});
+  tx(svg,jb[0]+16,jb[1]+5,'COM',{'font-size':12,'font-weight':700,fill:'#000000','font-family':'Inter Tight, sans-serif'});
   // probe points
   const ptLayer=el('g',{},svg);
   pts.forEach(([x,yy,nn,label])=>pp(ptLayer,x,yy,nn,label));
@@ -700,8 +700,8 @@ function renderDmm(){
     el('path',{d,fill:'none',stroke:edge,'stroke-width':8,'stroke-linecap':'round'},svg);
     el('path',{d,fill:'none',stroke:col,'stroke-width':5,'stroke-linecap':'round'},svg);
     el('path',{d:`M${x-5},${yy+24} L${x+5},${yy+24} L${x+2},${yy+6} L${x-2},${yy+6} Z`,fill:col,stroke:edge,'stroke-width':1.5},svg);
-    el('circle',{cx:x,cy:yy,r:13,fill:'none',stroke:col==='#1a1a1a'?'#f4f3ef':col,'stroke-width':3},svg);};
-  lead(DMM.black,jb,'#1a1a1a','#f4f3ef');lead(DMM.red,jr,'#ff3b30','#000');
+    el('circle',{cx:x,cy:yy,r:13,fill:'none',stroke:col==='#171717'?'#f2f2f2':col,'stroke-width':3},svg);};
+  lead(DMM.black,jb,'#171717','#f2f2f2');lead(DMM.red,jr,'#ff3b30','#000000');
   // hover label layer
   DMM.hov=el('g',{style:'pointer-events:none'},svg);
   svg.setAttribute('viewBox',`0 0 960 ${Math.max(gy+30,my+mh+70)}`);
@@ -710,15 +710,15 @@ function renderDmm(){
 function pp(layer,x,y,n,label){
   if(!PT[n])PT[n]={xy:[x,y],label};
   const isR=DMM.red===n,isB=DMM.black===n;
-  const c=el('circle',{cx:x,cy:y,r:9,fill:isR?'#ff3b30':isB?'#1a1a1a':'#000',stroke:isB?'#f4f3ef':'#f4f3ef','stroke-width':2.2,class:'pp'},layer);
+  const c=el('circle',{cx:x,cy:y,r:9,fill:isR?'#ff3b30':isB?'#171717':'#000000',stroke:isB?'#f2f2f2':'#f2f2f2','stroke-width':2.2,class:'pp'},layer);
   const hit=el('circle',{cx:x,cy:y,r:16,fill:'transparent',class:'pp'},layer);
   const show=()=>{const h=DMM.hov;if(!h)return;h.innerHTML='';
     const txt=`${label}  →  click to attach ${DMM.next==='red'?'RED':'BLACK'}`;
     const w=txt.length*6.6+16,bx=Math.min(Math.max(8,x-w/2),952-w),by=y-44;
-    el('rect',{x:bx,y:by,width:w,height:22,fill:'#000',stroke:DMM.next==='red'?'#ff3b30':'#f4f3ef','stroke-width':1.5},h);
-    tx(h,bx+8,by+15,txt,{'font-size':12,'font-family':'Inter Tight, sans-serif',fill:'#fff'});
-    c.setAttribute('stroke',DMM.next==='red'?'#ff3b30':'#6fd3ff');c.setAttribute('stroke-width',3.5);};
-  const hide=()=>{if(DMM.hov)DMM.hov.innerHTML='';c.setAttribute('stroke','#f4f3ef');c.setAttribute('stroke-width',2.2);};
+    el('rect',{x:bx,y:by,width:w,height:22,fill:'#000000',stroke:DMM.next==='red'?'#ff3b30':'#f2f2f2','stroke-width':1.5},h);
+    tx(h,bx+8,by+15,txt,{'font-size':12,'font-family':'Inter Tight, sans-serif',fill:'#ffffff'});
+    c.setAttribute('stroke',DMM.next==='red'?'#ff3b30':'#4ea4ff');c.setAttribute('stroke-width',3.5);};
+  const hide=()=>{if(DMM.hov)DMM.hov.innerHTML='';c.setAttribute('stroke','#f2f2f2');c.setAttribute('stroke-width',2.2);};
   hit.addEventListener('mouseenter',show);hit.addEventListener('mouseleave',hide);
   hit.addEventListener('click',()=>{PT[n]={xy:[x,y],label};DMM[DMM.next]=n;DMM.next=DMM.next==='red'?'black':'red';renderDmmBar();renderDmm();});
 }
@@ -750,13 +750,13 @@ function renderDmmReading(){
   let h=`<div class="box" style="margin:0">`;
   if(!DMM.red||!DMM.black)h+=`<span class="muted">Click two test points on the drawing. The highlighted lead button shows which lead goes next.</span>`;
   else{
-    h+=`<span class="mono" style="font-size:20px;color:#b8ffcf">${m.text}</span> <span class="muted">· ${{dcv:'DC volts',acv:'AC volts',ohm:'resistance'}[DMM.mode]} · key ${S.ctrl.key} · ${DMM.conn==='on'?'plugged in':'unplugged'}</span>`;
-    if(DMM.level!==2&&$('dmmRef').checked&&!m.warn){const good=measureNow(true);h+=`<div class="muted" style="margin-top:4px">Known-good circuit: <span class="mono" style="color:#f4f3ef">${good.text}</span></div>`;}
+    h+=`<span class="mono" style="font-size:20px;color:var(--green-lt)">${m.text}</span> <span class="muted">· ${{dcv:'DC volts',acv:'AC volts',ohm:'resistance'}[DMM.mode]} · key ${S.ctrl.key} · ${DMM.conn==='on'?'plugged in':'unplugged'}</span>`;
+    if(DMM.level!==2&&$('dmmRef').checked&&!m.warn){const good=measureNow(true);h+=`<div class="muted" style="margin-top:4px">Known-good circuit: <span class="mono" style="color:var(--k-14)">${good.text}</span></div>`;}
   }
   if(m.warn)h+=`<div class="bad" style="margin-top:6px">${m.warn}</div>`;
   if(m.note)h+=`<div class="note" style="margin-top:6px">${m.note}</div>`;
   let sees=ecmSees(DMM.cid);if((S.quiz&&S.quiz.cid===DMM.cid)||DMM.level===2)sees=sees.replace(/ → <span class="bad">.*?<\/span>/,'');
-  h+=`<div style="margin-top:8px;padding-top:8px;border-top:1px solid #2a2b2d">${sees}</div></div>`;
+  h+=`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--k-5)">${sees}</div></div>`;
   $('dmmInfo').innerHTML=h;
   if(DMM.red&&DMM.black&&!m.warn){
     const sig=[DMM.cid,S.ctrl.key,DMM.conn,DMM.mode,DMM.red,DMM.black,DMM.spin].join('|');
@@ -868,7 +868,7 @@ function renderExplain(){
   const e=ECUS[s.ecu];
   if(d.spn===639){out.innerHTML=`<h3>SA ${e.sa} (${e.name}) · SPN 639 FMI ${d.fmi}</h3><p><b>SPN 639</b> = J1939 Network #1 (primary vehicle network). <b>FMI ${d.fmi}</b> = ${FMI[d.fmi]}. This module stopped receiving messages it needs. Check the network wiring (Network wiring tab and the meter readings).</p>`;return;}
   const b=dtcBytes(d);
-  const lamps=[d.lamps.includes('R')?'<b style="color:#e03131">Red stop lamp</b>':'',d.lamps.includes('A')?'<b style="color:#e67700">Amber warning lamp</b>':'',d.lamps.includes('M')?'<b style="color:#e67700">MIL</b> (emissions-related)':'',s.ecu==='abs'?'<b style="color:#e67700">ABS lamp</b>':''].filter(Boolean).join(' + ');
+  const lamps=[d.lamps.includes('R')?'<b style="color:var(--red)">Red stop lamp</b>':'',d.lamps.includes('A')?'<b style="color:var(--amber)">Amber warning lamp</b>':'',d.lamps.includes('M')?'<b style="color:var(--amber)">MIL</b> (emissions-related)':'',s.ecu==='abs'?'<b style="color:var(--amber)">ABS lamp</b>':''].filter(Boolean).join(' + ');
   const kind=f.cond?'<b>Real-condition fault</b>: the sensor and wiring are fine; the system really is out of range. Verify it with an independent measurement before replacing parts.':[3,4,5,6].includes(d.fmi)?'<b>Circuit fault</b>: the module saw an electrical value that can\'t be valid, so suspect the sensor, connector or wiring first. The module stops trusting the signal, sends the 0xFE error indicator on the bus instead of a value, and uses a default.':d.fmi===9?'<b>Communication fault</b>: the data stopped arriving.':'<b>Signal plausibility fault</b>: the signal is in range electrically but doesn\'t make sense.';
   out.innerHTML=`<h3>SA ${e.sa} (${e.name}) · SPN ${d.spn} FMI ${d.fmi} · OC ${d.oc}</h3>
   <div class="kv"><div>SPN ${d.spn}</div><div>${c.spnName}: <b>${c.name}</b></div>
@@ -1111,7 +1111,7 @@ function hL5Top(j){
   const nf=Object.keys(j.findings).length,B=hBudget(j);
   return`<div style="flex:1;min-width:0"><div class="lab">Work order ${j.wo} · Level 5 · compound faults</div><b>Complaint:</b> ${j.scen.complaint}. <span class="muted">More than one code is set. Read them all, decide which circuits to test, and record a finding for each circuit you test. Some codes may be caused by a fault on a different circuit.</span>
     <div class="bar" style="margin-top:8px;align-items:center;gap:8px;flex-wrap:wrap"><span class="lab" style="margin:0">Circuit on the meter</span><select onchange="hL5Switch(this.value)" style="min-width:260px">${opts}</select><span class="muted small">Switching circuits costs 3 min · ${nf} finding${nf===1?'':'s'} recorded</span></div></div>
-    <div class="labor"><div class="lab">Labor · flat rate ${B} min</div><b style="color:${HX.minutes>B?'#ff6b6b':'#b8ffcf'}">${HX.minutes} min</b></div><button onclick="hStartJob()">New job</button>`;
+    <div class="labor"><div class="lab">Labor · flat rate ${B} min</div><b style="color:${HX.minutes>B?'var(--red)':'var(--green-lt)'}">${HX.minutes} min</b></div><button onclick="hStartJob()">New job</button>`;
 }
 function hL5Answer(el){
   const j=HX.job,rt=j.route,t=hType(rt.cid);
@@ -1157,7 +1157,7 @@ function hRenderTop(){
   if(!j){$('hTop').innerHTML=`<div><b>No job open.</b> <span class="muted">Start a job to get a truck with ${DMM.level===5?'several faults at once. Some are linked: one shorted supply or one bad connector can set codes on several circuits':DMM.level===3?'a hidden engine harness fault':'a hidden fault somewhere on the truck: engine, chassis, transmission, air system or aftertreatment'}.${DMM.level>=4?` Labor counts: you lose points past ${DMM.level===5?H5_BUDGET:H4_BUDGET} minutes.`:''}</span></div><button class="dark" onclick="hStartJob()">Start new job</button>`;return;}
   if(j.level===5){$('hTop').innerHTML=hL5Top(j);return;}
   const l4=j.level===4;
-  $('hTop').innerHTML=`<div><div class="lab">Work order ${j.wo} · Level ${j.level}</div><b>Complaint:</b> ${j.fault.complaint||COMPLAINT[j.route.cid]}. <span class="muted">${l4?'The fault could be anywhere on the truck, engine or chassis. Read the codes on the scan tool to work out which circuit to trace.':`Read the codes on the scan tool, then trace the ${j.route.comp.toLowerCase()} circuit.`}</span></div>${l4?`<div class="labor"><div class="lab">Labor · flat rate ${H4_BUDGET} min</div><b style="color:${HX.minutes>H4_BUDGET?'#ff6b6b':'#b8ffcf'}">${HX.minutes} min</b></div>`:''}<button onclick="hStartJob()">New job</button>`;
+  $('hTop').innerHTML=`<div><div class="lab">Work order ${j.wo} · Level ${j.level}</div><b>Complaint:</b> ${j.fault.complaint||COMPLAINT[j.route.cid]}. <span class="muted">${l4?'The fault could be anywhere on the truck, engine or chassis. Read the codes on the scan tool to work out which circuit to trace.':`Read the codes on the scan tool, then trace the ${j.route.comp.toLowerCase()} circuit.`}</span></div>${l4?`<div class="labor"><div class="lab">Labor · flat rate ${H4_BUDGET} min</div><b style="color:${HX.minutes>H4_BUDGET?'var(--red)':'var(--green-lt)'}">${HX.minutes} min</b></div>`:''}<button onclick="hStartJob()">New job</button>`;
 }
 function hSections(){if(!HX.job)return[];const rt=HX.job.route,out=[['ov','Overview'],['mod',rt.module+' (module)']];rt.nodes.forEach((nd,j)=>{out.push(['c'+j,nd.name]);if(j<rt.segs.length)out.push(['s'+(j+1),'Harness: '+rt.segs[j].name]);});out.push(['comp',rt.comp]);return out;}
 function hRenderSecs(){
@@ -1168,7 +1168,7 @@ function hGo(sec){if(!HX.job)return;if(sec!==HX.sec&&sec!=='ov'&&HX.sec!=='ov')h
 function hPinRow(j,side,title){
   const rt=HX.job.route,t=hType(rt.cid),nd=rt.nodes[j],un=HX.unplug.has(j),gd=hGender(j,side);
   const gtxt=un?(gd==='male'?' · male pins':' · female terminals'):' · back-probe beside the wire seal';
-  return`<div class="pinrow"><div class="lab">${title}<span style="color:${gd==='male'?'#f5c46b':'#6fd3ff'}">${gtxt}</span></div><div class="pins">${HW[t].map((w,i)=>{const nn=`c${j}${side}_${w[0]}`,pin=nd.pins?nd.pins[i]:String(i+1);const cls=HX.red===nn?'r':HX.black===nn?'b':'';
+  return`<div class="pinrow"><div class="lab">${title}<span style="color:${gd==='male'?'var(--amber)':'var(--blue)'}">${gtxt}</span></div><div class="pins">${HW[t].map((w,i)=>{const nn=`c${j}${side}_${w[0]}`,pin=nd.pins?nd.pins[i]:String(i+1);const cls=HX.red===nn?'r':HX.black===nn?'b':'';
     return`<button class="pin ${cls}" data-node="${nn}" title="${hPointLabel(nn)}"><i style="background:${w[2]}"></i><b>${pin}</b><span>${w[1]}</span></button>`;}).join('')}</div></div>`;
 }
 function hUnder(sec){return!!(HX.job&&HX.job.route.under&&HX.job.route.under.includes(sec)&&!HX.cover);}
@@ -1183,7 +1183,7 @@ function hToggleCover(){HX.cover=!HX.cover;hAddTime(25);h3Build();h3Focus(HX.sec
 function hRenderSection(){
   const el=$('hSection');
   if(!HX.job){el.innerHTML='<p class="muted">Pick a level and start a job.</p>';return;}
-  const rt=HX.job.route,s=HX.sec,n=rt.nodes.length,gnd=`<button class="pin gndp ${HX.red==='gnd'?'r':HX.black==='gnd'?'b':''}" data-node="gnd"><i style="background:#555"></i><b>⏚</b><span>Chassis ground (nearest)</span></button>`;
+  const rt=HX.job.route,s=HX.sec,n=rt.nodes.length,gnd=`<button class="pin gndp ${HX.red==='gnd'?'r':HX.black==='gnd'?'b':''}" data-node="gnd"><i style="background:var(--k-7)"></i><b>⏚</b><span>Chassis ground (nearest)</span></button>`;
   let h='';
   if(s==='ov')h=`<h3>Overview</h3>${HX.job.level===3?`<div class="bar" style="margin-bottom:8px"><button onclick="hToggleCover()">${HX.cover?'Reinstall valve cover':'Remove valve cover'}</button><span class="small muted">${HX.cover?'Valve cover off: injectors, rocker gear and the injector harness are exposed.':'Take the cover off to inspect the injectors and the harness under it.'}</span></div>`:''}<p class="small">The ${rt.comp.toLowerCase()} circuit runs from the ${rt.module} through ${n-2} inline connector${n>3?'s':''} to the sensor. Pick a section in the list or click the harness in 3D to go there. Leads stay attached when you move, like long test leads.</p>${hMechHTML()}`;
   else if(/^c\d+$/.test(s)){

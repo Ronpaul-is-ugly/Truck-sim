@@ -1,3 +1,6 @@
+import '../src/design/tek.css';
+import { initTheme } from '../src/design/theme';
+initTheme();
 // Contact address for the waitlist and school pilot buttons.
 // Leave empty until a domain and inbox exist; the buttons then fall back to the free simulator.
 const CONTACT_EMAIL = 'emmettseely@gmail.com';

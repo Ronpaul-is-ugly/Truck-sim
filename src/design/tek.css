@@ -1,0 +1,117 @@
+/* =====================================================================
+   TEK DESIGN SYSTEM · tokens + shared primitives
+   One file, loaded LAST by both the website (site/home.ts) and the
+   simulator (src/ui/main.ts), so every page shares one look.
+   The full guide lives in docs/STYLE_GUIDE.md. Colours used inside
+   TypeScript-drawn SVG/canvas diagrams come from src/design/palette.ts,
+   which carries the same values as the tokens below.
+   ===================================================================== */
+
+:root{
+  /* neutrals: pure black to white, no tint */
+  --k-0:#000000; --k-1:#0a0a0a; --k-2:#111111; --k-3:#171717; --k-4:#1f1f1f;
+  --k-5:#2a2a2a; --k-6:#3a3a3a; --k-7:#4d4d4d; --k-8:#666666; --k-9:#808080;
+  --k-10:#999999; --k-11:#b3b3b3; --k-12:#cccccc; --k-13:#e6e6e6; --k-14:#f2f2f2; --k-15:#ffffff;
+
+  /* signal colours: meaning only (fault, caution, normal, air/data). Never decoration. */
+  --red:#ff3b30;   --red-lt:#ff7a70;   --red-dk:#8a1f18;   --red-tint:#2a0d0b;
+  --amber:#ffb020; --amber-lt:#ffd27a; --amber-dk:#8a5c0a; --amber-tint:#2a1d05;
+  --green:#3fd47f; --green-lt:#9ff0bf; --green-dk:#1f7a45; --green-tint:#0b2214;
+  --blue:#4ea4ff;  --blue-lt:#a8d4ff;  --blue-dk:#1d4f80;  --blue-tint:#0b1b2e;
+  --violet:#a78bfa;
+
+  /* roles */
+  --bg:var(--k-0); --panel:var(--k-1); --panel2:var(--k-2); --raise:var(--k-3);
+  --line:var(--k-4); --line2:var(--k-6); --dim:var(--k-8); --muted:var(--k-10);
+  --ink2:var(--k-12); --ink:var(--k-14); --white:var(--k-15);
+  --accent:var(--red); --cyan:var(--blue);
+  --dot:rgba(255,255,255,.075);
+
+  /* type */
+  --f-display:'Doto','IBM Plex Mono',ui-monospace,monospace;
+  --f-sans:'Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  --track-label:.14em;
+
+  /* space: 4 px grid */
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-6:24px; --s-8:32px; --s-12:48px; --s-16:64px; --s-24:96px;
+
+  /* motion */
+  --ease:cubic-bezier(.2,0,0,1); --t-fast:120ms; --t-med:240ms; --t-slow:480ms;
+}
+
+/* ---------- light theme: PANTONE 11-4201 Cloud Dancer (#f0eee9) ----------
+   Dark stays the default. The light theme is set by data-theme="light" on <html>
+   (src/design/theme.ts picks it from the saved choice or the system setting).
+   Greys are warmed to sit with Cloud Dancer; signal colours are deepened so
+   they read on a light ground. Diagrams stay dark "screens" in both themes. */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --k-0:#f0eee9; --k-1:#f7f6f2; --k-2:#fbfaf7; --k-3:#e7e4dd; --k-4:#dcd8cf;
+  --k-5:#cdc9bf; --k-6:#b5b0a5; --k-7:#98938a; --k-8:#7a766e; --k-9:#65625b;
+  --k-10:#5a5751; --k-11:#46443f; --k-12:#33322e; --k-13:#22211e; --k-14:#161614; --k-15:#000000;
+  --red:#d92d20;   --red-lt:#b3261e;   --red-dk:#e9b1ab;   --red-tint:#f8e1dd;
+  --amber:#d98e00; --amber-lt:#8a5800; --amber-dk:#e6c98a; --amber-tint:#f6ead0;
+  --green:#1d9a52; --green-lt:#146b39; --green-dk:#a8d6b9; --green-tint:#dcefe2;
+  --blue:#1f6fd1;  --blue-lt:#1a56a3;  --blue-dk:#a8c5ea;  --blue-tint:#dce7f5;
+  --violet:#6d4fd0;
+  --dot:rgba(22,22,20,.10);
+}
+:root{color-scheme:dark}
+
+/* a "screen": diagrams, gauges and 3D views keep the dark palette in either theme */
+:root[data-theme="light"] :is(.tek-screen,
+  #net,#canCard svg,#scope,.scope,#dmm,#abSvg,#abGauge,#dtSvg,#dtSpec,#phBody svg,#egCyl,#egChart,#egTime,#egPartsSvg,
+  #sec-learn .lnFig,.cluster,.lcd,.msgc,.toolout,#h3d,.v3box,#td3d,#ab3d,#dt3d){
+  --k-0:#000000; --k-1:#0a0a0a; --k-2:#111111; --k-3:#171717; --k-4:#1f1f1f;
+  --k-5:#2a2a2a; --k-6:#3a3a3a; --k-7:#4d4d4d; --k-8:#666666; --k-9:#808080;
+  --k-10:#999999; --k-11:#b3b3b3; --k-12:#cccccc; --k-13:#e6e6e6; --k-14:#f2f2f2; --k-15:#ffffff;
+  --red:#ff3b30; --red-lt:#ff7a70; --red-dk:#8a1f18; --red-tint:#2a0d0b;
+  --amber:#ffb020; --amber-lt:#ffd27a; --amber-dk:#8a5c0a; --amber-tint:#2a1d05;
+  --green:#3fd47f; --green-lt:#9ff0bf; --green-dk:#1f7a45; --green-tint:#0b2214;
+  --blue:#4ea4ff; --blue-lt:#a8d4ff; --blue-dk:#1d4f80; --blue-tint:#0b1b2e;
+  --violet:#a78bfa; --dot:rgba(255,255,255,.075);
+  --bg:#000000; --panel:#0a0a0a; --line:#1f1f1f; --line2:#3a3a3a; --muted:#999999; --ink:#f2f2f2; --ink2:#cccccc; --white:#ffffff; --dim:#666666;
+  color:var(--k-14); color-scheme:dark;
+}
+:root[data-theme="light"] :is(#canCard svg,#abGauge,#phBody svg,#egTime){background-color:#000000!important}
+
+
+/* theme toggle */
+.tek-theme{display:inline-flex;align-items:center;gap:8px;font:400 10.5px/1 var(--f-mono);letter-spacing:var(--track-label);text-transform:uppercase;color:var(--muted);background:transparent;border:1px solid var(--line2);border-radius:999px;padding:8px 12px;cursor:pointer;transition:border-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.tek-theme:hover{color:var(--ink);border-color:var(--ink)}
+.tek-theme:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ink);box-shadow:inset -3px 0 0 var(--bg)}
+
+/* ---------- base ---------- */
+html{background:var(--bg)}
+body{background:var(--bg)!important;color:var(--ink);font-family:var(--f-sans);-webkit-font-smoothing:antialiased}
+::selection{background:var(--ink);color:var(--bg)}
+html{transition:background-color var(--t-med) var(--ease)}
+:focus-visible{outline:1px solid var(--ink);outline-offset:2px}
+a{transition:color var(--t-fast) var(--ease)}
+
+/* dot field: the signature texture. Used on hero bands and diagram canvases. */
+.tek-dots{background-color:var(--bg);background-image:radial-gradient(var(--dot) 1px,transparent 1.3px);background-size:16px 16px}
+
+/* dot-matrix display type: page titles and big numbers only, 28 px and up */
+.tek-display{font-family:var(--f-display);font-weight:700;letter-spacing:.02em;text-transform:uppercase}
+
+/* mono label */
+.tek-label{font-family:var(--f-mono);font-size:11px;letter-spacing:var(--track-label);text-transform:uppercase;color:var(--muted)}
+
+/* status dot: the one round shape. Red pulses only for live faults. */
+.tek-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ink);vertical-align:middle}
+.tek-dot.live{background:var(--red);animation:tek-pulse 1.6s steps(2,jump-none) infinite}
+@keyframes tek-pulse{50%{opacity:.25}}
+
+/* reveal: content fades up 8 px once, on load. */
+@keyframes tek-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* dot-matrix loader */
+.tek-loader{display:inline-grid;grid-template-columns:repeat(3,6px);gap:4px}
+.tek-loader i{width:6px;height:6px;border-radius:50%;background:var(--ink);animation:tek-pulse 900ms steps(2,jump-none) infinite}
+.tek-loader i:nth-child(2){animation-delay:150ms}.tek-loader i:nth-child(3){animation-delay:300ms}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important;scroll-behavior:auto!important}
+}
