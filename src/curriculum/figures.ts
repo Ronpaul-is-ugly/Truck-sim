@@ -155,6 +155,22 @@ const TRAILER = svg(720, 260, [
   label(360, 245, 'Lose the red line: the valve exhausts hold-off air and the spring brakes apply', MUTED),
 ].join(''), [LINE, HOT, COLD, AMBER]);
 
+const PT = svg(740, 230, [
+  box({ x: 10, y: 80, w: 90, h: 50, t: 'Engine', s: 'crankshaft', c: HOT }),
+  box({ x: 125, y: 80, w: 95, h: 50, t: 'Clutch', s: 'or converter' }),
+  box({ x: 245, y: 80, w: 110, h: 50, t: 'Transmission', s: 'ratio × torque', c: AMBER }),
+  box({ x: 380, y: 80, w: 90, h: 50, t: 'Driveshaft', s: 'U-joints' }),
+  box({ x: 495, y: 60, w: 110, h: 90, t: 'Forward axle', s: 'power divider', c: GREEN }),
+  box({ x: 630, y: 60, w: 100, h: 90, t: 'Rear axle', s: 'ring & pinion', c: GREEN }),
+  box({ x: 245, y: 170, w: 110, h: 40, t: 'PTO', s: 'side opening', c: COLD }),
+  path('M100 105 H121'), path('M220 105 H241'), path('M355 105 H376'), path('M470 105 H491'), path('M605 105 H626'),
+  label(617, 200, 'inter-axle shaft between axles'),
+  path('M300 130 V166', COLD, true),
+  path('M550 60 V30', GREEN), path('M550 150 V180', GREEN), path('M680 60 V30', GREEN), path('M680 150 V180', GREEN),
+  label(615, 22, 'wheel differentials → axle shafts → hubs', MUTED),
+  label(370, 40, 'Overall ratio = transmission × axle', AMBER),
+].join(''), [LINE, COLD, GREEN]);
+
 export const FIGURES: Record<string, { svg: string; caption: string }> = {
   'air-dual': { svg: AIR, caption: 'Simplified dual air brake system: supply, primary (rear) and secondary (front) circuits, relay and quick release valves, and parking (spring) brake control.' },
   'aftertreatment': { svg: AFTER, caption: 'Typical 2010-and-later exhaust aftertreatment layout and its sensors. Order and packaging vary by maker; many put DOC, DPF and SCR in one box.' },
@@ -162,5 +178,6 @@ export const FIGURES: Record<string, { svg: string; caption: string }> = {
   'ac-cycle': { svg: AC, caption: 'Refrigeration cycle with a thermal expansion valve and receiver-drier. Orifice tube systems use a fixed orifice and a low-side accumulator instead.' },
   'lube-flow': { svg: LUBE, caption: 'Pressure lubrication: pump, cooler, filters, main gallery and the parts it feeds, with the valves that protect the system.' },
   'trailer-air': { svg: TRAILER, caption: 'Trailer air system with spring brakes: red supply line charges the reservoir and holds off the spring brakes; the blue service line signals the relay valve to apply the service chambers.' },
+  'powertrain-flow': { svg: PT, caption: 'Power flow in a tandem-drive tractor: engine, clutch or torque converter, transmission (with PTO opening), driveshaft, forward axle with inter-axle differential, and rear axle.' },
   'can-backbone': { svg: CAN, caption: 'J1939 backbone: twisted CAN-H/CAN-L pair with 120 Ω terminators at both ends, modules on short stubs, and the diagnostic connector.' },
 };
