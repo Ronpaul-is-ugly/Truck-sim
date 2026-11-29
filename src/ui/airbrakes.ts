@@ -69,7 +69,7 @@ sec.innerHTML = `
   <h2>The air system on the truck · 3D</h2>
   <div class="v3wrap">
     <div><div class="v3box" id="ab3d"></div>
-      <p class="note" style="margin:6px 0 0">The same truck chassis and MX-13 engine the multimeter uses, with the air system on it. Lines glow with pressure: <span style="color:var(--blue)">supply</span>, <span style="color:var(--green)">primary</span>, <span style="color:var(--red)">secondary</span>, <span style="color:var(--amber)">spring hold-off</span>. Pushrods move with the pedal; travel is drawn twice its real size.</p></div>
+      <p class="note" style="margin:6px 0 0">The same truck chassis and Tier 4 engine the multimeter uses, with the air system on it. Lines glow with pressure: <span style="color:var(--blue)">supply</span>, <span style="color:var(--green)">primary</span>, <span style="color:var(--red)">secondary</span>, <span style="color:var(--amber)">spring hold-off</span>. Pushrods move with the pedal; travel is drawn twice its real size.</p></div>
     <div>
       <div class="bar" style="flex-wrap:wrap"><button id="ab3Home">Reset view</button><button id="ab3Wheel">Look at a rear wheel end</button></div>
       <div class="v3chips" id="ab3Chips"></div>
@@ -732,8 +732,8 @@ requestAnimationFrame(loop);
 // World frame of h3EnvChassis: +x forward, +y up, +z = left (driver) side. Front axle x 2.2, drive axles x -4.0 and -5.3.
 type V3 = [number, number, number];
 const AIR3D: { id: string; label: string; pos: V3; dist?: number; view?: V3; what: string; check: string }[] = [
-  { id: 'compressor', label: 'Compressor', pos: [1.1, 1.42, 0.5], what: 'Gear-driven off the engine, so it turns whenever the engine runs. It only pumps when the governor loads it; unloaded, it spins without building air.', check: 'Build-up time: 85 to 100 psi in 45 seconds or less at fast idle.' },
-  { id: 'governor', label: 'Governor', pos: [1.0, 1.58, 0.62], what: 'Senses supply pressure and unloads the compressor at cut-out (about 125 psi), then loads it again at cut-in (about 20 psi lower).', check: 'Cut-out 120 to 135 psi; cut-in no more than 25 psi below cut-out.' },
+  { id: 'compressor', label: 'Compressor', pos: [0.99, 1.47, 0.36], what: 'Gear-driven off the engine, so it turns whenever the engine runs. It only pumps when the governor loads it; unloaded, it spins without building air.', check: 'Build-up time: 85 to 100 psi in 45 seconds or less at fast idle.' },
+  { id: 'governor', label: 'Governor', pos: [0.95, 1.62, 0.4], what: 'Senses supply pressure and unloads the compressor at cut-out (about 125 psi), then loads it again at cut-in (about 20 psi lower).', check: 'Cut-out 120 to 135 psi; cut-in no more than 25 psi below cut-out.' },
   { id: 'dryer', label: 'Air dryer', pos: [1.25, 0.98, 0.64], what: 'Desiccant cartridge that strips water and oil from the compressor air. Each time the governor cuts out it purges with a short blast.', check: 'One purge at every cut-out; a purge valve that blows constantly is stuck open. Water in the tanks means a saturated cartridge.' },
   { id: 'supply', label: 'Supply (wet) tank', pos: [-1.95, 0.95, 0.1], what: 'First tank after the dryer. It catches what water gets through and feeds the primary and secondary tanks through one-way check valves.', check: 'Drain daily. The check valves must hold each circuit if the other one leaks.' },
   { id: 'primary', label: 'Primary tank', pos: [-2.55, 1.03, 0.8], what: 'Feeds the primary (rear) circuit: the foot valve\'s primary side and the rear relay valve.', check: 'Green needle on the dash gauge.' },
@@ -777,10 +777,10 @@ function ab3Build(g: THREE.Group): AirParts {
   // compressor and governor on the engine (left side, rear gear train)
   const comp = glow(0x69db7c);
   const cg = new THREE.Group();
-  cg.add(cyl(0.075, 0.22, alu, 'x'));
+  cg.add(cyl(0.065, 0.2, alu, 'x'));
   const head = box([0.12, 0.08, 0.12], comp); head.position.set(0, 0.09, 0); cg.add(head);
-  add(cg, [1.1, 1.32, 0.52], 'compressor');
-  add(box([0.06, 0.07, 0.05], blk), [1.0, 1.48, 0.6], 'governor');
+  add(cg, [0.99, 1.41, 0.29], 'compressor');
+  add(box([0.06, 0.07, 0.05], blk), [0.95, 1.6, 0.39], 'governor');
   // air dryer on the left rail, ahead of the battery box
   const dg = new THREE.Group();
   dg.add(cyl(0.1, 0.3, ab3Mat(0x1d3d6b), 'y'));
@@ -834,7 +834,7 @@ function ab3Build(g: THREE.Group): AirParts {
     for (const x of [-4.0, -5.3]) chamber(s > 0 ? 'lr' : 'rr', x + 0.3, s * 0.68, true);
   }
   // plumbing
-  tube('comp', 0x6fd3ff, [[1.1, 1.32, 0.6], [1.2, 1.15, 0.66], [1.25, 0.95, 0.66]]);
+  tube('comp', 0x6fd3ff, [[1.0, 1.35, 0.36], [1.12, 1.2, 0.6], [1.25, 0.95, 0.66]]);
   tube('sup', 0x6fd3ff, [[1.25, 0.62, 0.6], [1.0, 1.0, 0.4], [-1.6, 1.0, 0.4], [-1.95, 0.9, 0.3]]);
   tube('supPri', 0x6fd3ff, [[-1.95, 0.84, 0.35], [-2.15, 0.88, 0.55], [-2.2, 0.86, 0.6]]);
   tube('supSec', 0x6fd3ff, [[-1.95, 0.72, 0.35], [-2.15, 0.6, 0.55], [-2.2, 0.56, 0.6]]);

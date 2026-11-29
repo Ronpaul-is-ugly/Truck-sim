@@ -145,14 +145,14 @@ def join_comp(cid):
     objs = comp_objects(cid)
     buckets = {}
     for o in objs:
-        key = (o.parent.name if o.parent else "", o.get("sub", ""), tuple(round(v, 4) for v in o.get("ex", [])) if o.get("ex") else ())
+        key = (o.parent.name if o.parent else "", o.get("sub", ""), tuple(round(v, 4) for v in o.get("ex", [])) if o.get("ex") else (), o.get("sensor", ""))
         buckets.setdefault(key, []).append(o)
-    for (par, sub, ex), group in buckets.items():
+    for (par, sub, ex, sens), group in buckets.items():
         if len(group) > 1:
             select_only(group)
             bpy.ops.object.join()
         o = bpy.context.view_layer.objects.active if len(group) > 1 else group[0]
-        o.name = f"{cid}.{sub or 'main'}"
+        o.name = f"{cid}.{sub or 'main'}" + (f".sensor_{sens}" if sens else "")
         o.data.name = o.name
         for k in ("surf", "comp"):
             if k in o:

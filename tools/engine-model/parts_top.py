@@ -108,9 +108,10 @@ def fuel():
     rail = cast([cyl(0.022, 0.86, (0.02, 0.36, 0.215), "x", "forged", seg=24)] + [cyl(0.011, 0.03, (CX(i), 0.375, 0.215), "y", "forged", seg=12) for i in range(6)]
                 + [box((0.03, 0.05, 0.03), (x, 0.335, 0.195), "forged") for x in (0.25, -0.05, -0.33)], "rail", "forged", "fRail", ex, voxel=0.002, target=5600)
     lathe([(0.026, 0), (0.026, 0.015), (0.016, 0.02), (0.016, 0.04), (0.012, 0.045), (0.012, 0.06), (0, 0.06)], (0.45, 0.36, 0.215), "brass", "fRail", ex, "x", 6)
-    cyl(0.012, 0.03, (0.525, 0.36, 0.215), "x", "plastic", "fRail", ex, seg=16)
-    box((0.02, 0.022, 0.016), (0.548, 0.36, 0.215), "plastic", "fRail", ex, r=0.003)
     lathe([(0.026, 0), (0.026, 0.012), (0.015, 0.016), (0.015, 0.05), (0, 0.05)], (-0.41, 0.36, 0.215), "brass", "fRail", ex, "x", 6, rot=(0, 0, math.pi))
+    # rail pressure sensor in the rear end of the rail
+    sensor(cyl(0.012, 0.03, (-0.475, 0.36, 0.215), "x", "plastic", "fRail", ex, seg=16), "rail")
+    sensor(box((0.02, 0.022, 0.016), (-0.498, 0.36, 0.215), "plastic", "fRail", ex, r=0.003), "rail")
     for i in range(6):
         cyl(0.009, 0.02, (CX(i), 0.388, 0.215), "y", "brass", "fRail", ex, seg=6)
     for x in (0.25, -0.05, -0.33):
@@ -179,9 +180,8 @@ def intake_manifold():
     for i in range(6):
         for dx in (-0.045, 0.045):
             bolt((CX(i) + dx, 0.49, 0.2), "z", 0.006, "imPlenum", ex)
-    cyl(0.012, 0.03, (0.2, 0.592, 0.27), "y", "plastic", "imPlenum", ex, seg=16)
-    box((0.022, 0.014, 0.016), (0.2, 0.612, 0.278), "plastic", "imPlenum", ex, r=0.003)
-    tube([(0.2, 0.62, 0.278), (0.25, 0.64, 0.3), (0.3, 0.62, 0.32)], 0.003, "plastic", "imPlenum", ex, rseg=6)
+    sensor(cyl(0.012, 0.03, (0.2, 0.592, 0.27), "y", "plastic", "imPlenum", ex, seg=16), "map")
+    sensor(box((0.022, 0.014, 0.016), (0.2, 0.612, 0.278), "plastic", "imPlenum", ex, r=0.003), "map")
     ie = (0.12, 0.15, 0.12)
     # intake air heater (grid heater) between the elbow and the plenum
     box((0.13, 0.025, 0.13), (0.48, 0.632, 0.27), "heater", "imInlet", ie, r=0.004)
@@ -191,8 +191,8 @@ def intake_manifold():
     # electronic intake throttle valve (used to raise exhaust temperature for DPF regeneration)
     te = (0.12, 0.25, 0.2)
     thr = cast([cyl(0.054, 0.06, (0.48, 0.675, 0.27), "y", "alu", seg=32), box((0.07, 0.08, 0.06), (0.48, 0.675, 0.33), "alu")], "throttle", "alu_cast", "imThrottle", te, voxel=0.0025, target=5000)
-    box((0.06, 0.07, 0.05), (0.48, 0.675, 0.355), "plastic", "imThrottle", te, r=0.008)
-    box((0.02, 0.016, 0.02), (0.505, 0.71, 0.36), "plastic", "imThrottle", te, r=0.003)
+    sensor(box((0.06, 0.07, 0.05), (0.48, 0.675, 0.355), "plastic", "imThrottle", te, r=0.008), "thr")
+    sensor(box((0.02, 0.016, 0.02), (0.505, 0.71, 0.36), "plastic", "imThrottle", te, r=0.003), "thr")
     tube([(0.48, 0.7, 0.27), (0.48, 0.74, 0.27), (0.51, 0.785, 0.27), (0.56, 0.8, 0.27)], 0.05, "alu_cast", "imInlet", ie, rseg=24)
     cyl(0.054, 0.08, (0.6, 0.8, 0.27), "x", "hose_sil", "imInlet", ie, seg=32)
     for x in (0.575, 0.625):
@@ -264,8 +264,8 @@ def turbo():
     th["heat"] = 1.0
     # electric VGT actuator on a heat shield bracket, with its linkage to the nozzle ring
     box((0.07, 0.003, 0.07), (X - 0.06, Y + 0.068, Z + 0.06), "stainless", "tTurbHsg", te, r=0.002)
-    cast([box((0.07, 0.055, 0.055), (X - 0.07, Y + 0.1, Z + 0.06), "plastic"), cyl(0.026, 0.06, (X - 0.07, Y + 0.1, Z + 0.032), "x", "plastic", seg=24)], "vgt", "plastic", "tTurbHsg", te, voxel=0.002, target=3000)
-    box((0.022, 0.016, 0.018), (X - 0.035, Y + 0.13, Z + 0.07), "plastic", "tTurbHsg", te, r=0.003)
+    sensor(cast([box((0.07, 0.055, 0.055), (X - 0.07, Y + 0.1, Z + 0.06), "plastic"), cyl(0.026, 0.06, (X - 0.07, Y + 0.1, Z + 0.032), "x", "plastic", seg=24)], "vgt", "plastic", "tTurbHsg", te, voxel=0.002, target=3000), "vgt")
+    sensor(box((0.022, 0.016, 0.018), (X - 0.035, Y + 0.13, Z + 0.07), "plastic", "tTurbHsg", te, r=0.003), "vgt")
     tube([(X - 0.08, Y + 0.072, Z + 0.06), (X - 0.08, Y + 0.05, Z + 0.045), (X - 0.065, Y + 0.035, Z + 0.035)], 0.003, "steel", "tTurbHsg", te, rseg=6)
     for dx, dz in ((0.042, 0.042), (-0.042, 0.042), (0.042, -0.042), (-0.042, -0.042)):
         bolt((X + dx, Y - 0.09, Z + dz), "y", 0.0075, "tTurbHsg", te, kind="nut", surf="bolt_hot")
@@ -334,8 +334,8 @@ def egr():
     # valve at the front with its electric actuator
     ve = (0.15, 0.12, -0.05)
     cast([box((0.06, 0.07, 0.07), (0.555, 0.6, -0.2), "iron"), cyl(0.03, 0.03, (0.555, 0.6, -0.22), "x", "iron", seg=20)], "egrv", "iron", "eValve", ve, voxel=0.002, target=3000)
-    cast([box((0.055, 0.055, 0.06), (0.555, 0.665, -0.2), "plastic"), cyl(0.026, 0.02, (0.555, 0.7, -0.2), "y", "plastic", seg=24)], "egra", "plastic", "eValve", ve, voxel=0.002, target=2500)
-    box((0.02, 0.016, 0.02), (0.58, 0.69, -0.175), "plastic", "eValve", ve, r=0.003)
+    sensor(cast([box((0.055, 0.055, 0.06), (0.555, 0.665, -0.2), "plastic"), cyl(0.026, 0.02, (0.555, 0.7, -0.2), "y", "plastic", seg=24)], "egra", "plastic", "eValve", ve, voxel=0.002, target=2500), "egr")
+    sensor(box((0.02, 0.016, 0.02), (0.58, 0.69, -0.175), "plastic", "eValve", ve, r=0.003), "egr")
     # pipes: hot gas from the manifold up to the cooler, cooled gas over the front to the mixer on the intake
     pe = (0.2, 0.25, 0)
     hot = tube([(0.4, 0.53, -0.255), (0.3, 0.55, -0.24), (0.2, 0.585, -0.22)], 0.02, "stainless", "ePipes", pe, rseg=16)

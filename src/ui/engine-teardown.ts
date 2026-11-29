@@ -5,12 +5,11 @@
 // half speed, rockers and valves from the valve timing.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ENGINE_SPEC, cylinderAngle, valveLift } from '../engine';
 import { TEARDOWN, type TeardownPart } from './teardown-data';
 import { detailHTML, detailFor } from './engine-detail';
+import { loadTier4Engine, HARNESS } from './tier4-model';
 
 type V = [number, number, number];
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -20,7 +19,6 @@ const R = ENGINE_SPEC.strokeMm / 2000; // crank throw 0.081
 const L = 0.256; // rod center to center
 const FLOOR = -0.62;
 const VLIFT = 0.014; // 14 mm valve lift
-const MODEL = 'models/tier4_engine.glb';
 
 interface Comp {
   part: TeardownPart;
@@ -31,17 +29,6 @@ interface Comp {
   bench: THREE.Vector3; // offset that puts it on the floor
   rideWith?: string;
   inst: THREE.Object3D[];
-}
-
-/** Fetch the model; hosts that won't serve .glb (the Claude artifact preview) get it as base64 text. */
-function fetchModel(): Promise<ArrayBuffer> {
-  const get = (u: string) => fetch(new URL(u, document.baseURI)).then((r) => {
-    if (!r.ok) throw new Error(String(r.status));
-    return r;
-  });
-  return get(MODEL)
-    .then((r) => r.arrayBuffer())
-    .catch(() => get(MODEL + '.b64.txt').then((r) => r.text()).then((t) => Uint8Array.from(atob(t.trim()), (c) => c.charCodeAt(0)).buffer));
 }
 
 /** Move the GLB's part nodes (C_<id>) into the components and turn their glTF extras into the userData the bench uses. */
@@ -102,7 +89,7 @@ const BENCH_ORDER: Record<string, string[]> = {
   belt: ['bBelt', 'bTensioner', 'bIdler'],
   alternator: ['aPulley', 'aBracket'],
   acComp: ['acClutch'],
-  ecm: ['ecmHarness'],
+  harness: ['hInj', 'hBranch'],
   egr: ['eValve', 'ePipes'],
   starter: ['stSolenoid', 'stDrive'],
   airComp: ['acpHead', 'acpGear'],
@@ -174,24 +161,22 @@ export function mountTeardown(root: HTMLElement) {
   loadMsg.className = 'tdLoading';
   loadMsg.textContent = 'Loading the engine model…';
   box3d.appendChild(loadMsg);
-  fetchModel()
-    .then(
-      (buf) =>
-        new Promise<void>((res, rej) => {
-          const gl = new GLTFLoader();
-          gl.setMeshoptDecoder(MeshoptDecoder);
-          gl.parse(buf, '', (g) => {
-            adoptModel(g.scene, comps);
-            layoutBench();
-            ready = true;
-            loadMsg.remove();
-            pose(S.phi);
-            renderSteps();
-            renderCard();
-            res();
-          }, rej);
-        }),
-    )
+  loadTier4Engine()
+    .then((src) => {
+      // own copy: the multimeter and truck views clone the same scene
+      const m = src.clone(true);
+      m.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (mesh.isMesh) mesh.material = (mesh.material as THREE.Material).clone();
+      });
+      adoptModel(m, comps);
+      layoutBench();
+      ready = true;
+      loadMsg.remove();
+      pose(S.phi);
+      renderSteps();
+      renderCard();
+    })
     .catch((e) => {
       console.warn('Engine model failed to load', e);
       loadMsg.textContent = 'The engine model could not be loaded. Check your connection and reload the page.';
@@ -259,6 +244,7 @@ export function mountTeardown(root: HTMLElement) {
     explode: 1,
     bench: { order: [] as string[], step: 0, k: new Map<string, number>() },
     subSel: null as string | null,
+    conn: null as null | { cid: string; comp: string; id: string; name: string },
     queue: [] as { c: Comp; to: boolean }[],
     anim: null as null | { c: Comp; t0: number; from: THREE.Vector3; to: THREE.Vector3; lift: number },
     tween: null as null | { t0: number; fp: THREE.Vector3; tp: THREE.Vector3; ft: THREE.Vector3; tt: THREE.Vector3 },
@@ -277,18 +263,57 @@ export function mountTeardown(root: HTMLElement) {
     return new THREE.Vector3();
   };
 
-  // ----- pose: crank, pistons, rods, cam, rockers, valves -----
+  // ----- drive: everything that turns is rigged to the crank through what it is actually connected by -----
+  // Crank-timed parts (crankshaft, damper, flywheel, pistons, cam, rockers, valves, the rear gear train) are posed from
+  // the crank angle itself, so they are always in time, even after coming off and going back on (the gear train lines
+  // the timing marks back up). Belt-driven parts only turn while the belt is on and keep their own angle.
+  // A part only moves while it is installed and the chain that drives it is complete: take the belt off and the
+  // accessories stop; take the rear gear housing off and the cam stops (and the valves with it).
+  const live = (id: string) => {
+    const c = byId.get(id);
+    return !!c && !c.removed && !(c.rideWith && byId.get(c.rideWith)!.removed);
+  };
+  let camPhi = 0; // crank-degree equivalent of the cam's angle (the cam turns at half crank speed)
+  let lastPhi = 0;
+  const AXES: Record<string, THREE.Vector3> = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
+  const qTmp = new THREE.Quaternion();
+  function turnTo(o: THREE.Object3D, rad: number) {
+    const u = o.userData;
+    if (!u.q0) u.q0 = o.quaternion.clone();
+    o.quaternion.copy(u.q0 as THREE.Quaternion).multiply(qTmp.setFromAxisAngle(AXES[(u.axis as string) || 'x'], rad));
+    u.ang = rad;
+  }
+  const crankOn = () => live('crankshaft');
+  /** Is this spinning group's drive chain complete right now? */
+  function driven(c: Comp, kind: string): boolean {
+    if (!crankOn() || !live(c.part.id)) return false;
+    const id = c.part.id;
+    if (kind === 'crank') return true;
+    if (kind === 'cam') return live('flywheelHousing');
+    if (kind === 'belt') return live('belt') && live('damper');
+    if (kind === 'gear') return id === 'oilPump' || live('flywheelHousing');
+    return false;
+  }
   function pose(phi: number) {
+    const dphi = phi - lastPhi;
+    lastPhi = phi;
+    if (crankOn() && live('camshaft') && live('flywheelHousing')) camPhi = phi;
+    const camIn = live('camshaft');
     for (const c of comps) {
-      const live = !c.removed && !(c.rideWith && byId.get(c.rideWith)!.removed);
-      if (!live && S.inspect !== c.part.id) continue;
-      const p = S.inspect === c.part.id ? 0 : phi;
-      const pr = (p * Math.PI) / 180;
+      const insp = S.inspect === c.part.id;
       for (const o of c.inst) {
-        if (o.userData.spin === 'crank') o.rotation.x = pr;
-        if (o.userData.spin === 'cam') o.rotation.x = pr / 2;
+        const kind = o.userData.spin as string | undefined;
+        if (!kind) continue;
+        const ratio = (o.userData.ratio as number) ?? 1;
+        if (insp) turnTo(o, 0);
+        else if (!driven(c, kind)) continue;
+        else if (kind === 'crank') turnTo(o, (phi * Math.PI) / 180);
+        else if (kind === 'cam') turnTo(o, (camPhi * Math.PI) / 360);
+        else if (kind === 'gear') turnTo(o, (phi * ratio * Math.PI) / 180);
+        else if (kind === 'belt') turnTo(o, ((o.userData.ang as number) || 0) + (dphi * ratio * Math.PI) / 180);
       }
-      if (c.part.id === 'pistons') {
+      if (c.part.id === 'pistons' && (insp || (live('pistons') && crankOn()))) {
+        const p = insp ? 0 : phi;
         for (const cg of c.inst) {
           cg.children.forEach((ch) => {
             const n = (ch.userData.piston ?? ch.userData.rod) as number | undefined;
@@ -301,24 +326,27 @@ export function mountTeardown(root: HTMLElement) {
           });
         }
       }
+      // rockers follow the cam lobes while the cam is in; with it out the valve springs close every valve
+      const rockersMove = live('rockers') && camIn;
       if (c.part.id === 'rockers') {
         for (const o of c.inst) {
           const r = o.userData.rocker;
           if (!r) continue;
-          const lift = valveLift(cylinderAngle(p, r.cyl), r.valve);
+          const lift = !insp && rockersMove ? valveLift(cylinderAngle(camPhi, r.cyl), r.valve) : 0;
           o.rotation.x = (r.valve === 'intake' ? 1 : -1) * lift * 0.3;
         }
         c.g.children.forEach((o) => {
           const b = o.userData.bridge;
-          if (b) o.position.y = (o.userData.p0 as THREE.Vector3).y - valveLift(cylinderAngle(p, b.cyl), b.valve) * VLIFT * (S.inspect === c.part.id ? 0 : 1);
+          if (b) o.position.y = (o.userData.p0 as THREE.Vector3).y - (!insp && rockersMove ? valveLift(cylinderAngle(camPhi, b.cyl), b.valve) * VLIFT : 0);
         });
       }
       if (c.part.id === 'valves') {
+        const open = !insp && live('valves') && rockersMove;
         for (const cg of c.inst) {
           const n = (cg.userData.inst as number) + 1;
           cg.children.forEach((vg) => {
             if (!vg.userData.valve) return;
-            vg.position.y = -valveLift(cylinderAngle(p, n), vg.userData.valve) * VLIFT;
+            vg.position.y = open ? -valveLift(cylinderAngle(camPhi, n), vg.userData.valve) * VLIFT : 0;
           });
         }
       }
@@ -331,6 +359,48 @@ export function mountTeardown(root: HTMLElement) {
       const on = S.sel === c.part.id && !S.inspect;
       c.mats.forEach((m) => m.emissive.setHex(on ? 0x3a2a00 : 0x000000));
     }
+  }
+
+  // ----- harness: every connector on it, from the same route data the multimeter levels use -----
+  type HNode = { cid: string; comp: string; id: string; name: string; p: THREE.Vector3 };
+  const HNODES: HNode[] = [];
+  for (const r of HARNESS.routes) {
+    for (const n of r.nodes) {
+      if (n.id === 'J1' && HNODES.some((x) => x.id === 'J1')) continue;
+      if (n.id === 'X1' && r.cid.startsWith('inj') && r.cid !== 'inj1') continue; // one pass-through feeds all six
+      HNODES.push({ cid: n.id === 'J1' ? '' : r.cid, comp: r.comp, id: n.id, name: n.name, p: new THREE.Vector3(n.pos[0], n.pos[1], n.pos[2]) });
+    }
+  }
+  HNODES.push({ cid: '', comp: 'Vehicle (cab) harness', id: 'J2', name: 'ECM vehicle harness connector (J2): power, grounds, key switch, J1939, accelerator pedal', p: new THREE.Vector3(...HARNESS.ecm.j2 as [number, number, number]) });
+  const WIRES: Record<number, string> = { 3: '5 V reference · signal · sensor return', 2: 'signal · return' };
+  /** The connector nearest a point on the harness (world coordinates), if one is within reach. */
+  function harnessNodeAt(pw: THREE.Vector3): HNode | null {
+    const c = byId.get('harness')!;
+    const p = pw.clone().sub(c.g.position);
+    let best: HNode | null = null, bd = 0.045;
+    for (const n of HNODES) {
+      const d = n.p.distanceTo(p);
+      if (d < bd) {
+        bd = d;
+        best = n;
+      }
+    }
+    return best;
+  }
+  function harnessHTML(): string {
+    const pick = S.conn;
+    const head = pick
+      ? `<div class="tdSub"><b>${esc(pick.id)} · ${esc(pick.name)}</b><p>${pick.cid ? `Circuit: ${esc(pick.comp)}.` : esc(pick.comp)}${pick.id === 'J1' ? ' Every engine circuit starts here: the trunk splits into the front and rear bundles right behind this plug.' : ''}</p></div>`
+      : '<p class="small muted">Click a connector on the harness to see which circuit it belongs to.</p>';
+    const rows = HARNESS.routes.map((r) => {
+      const on = pick && pick.cid === r.cid;
+      const path = r.nodes.map((n) => n.id).join(' → ');
+      const nw = r.nodes[0].pins?.length ?? 2;
+      return `<tr class="${on ? 'on' : ''}"><td>${esc(r.comp)}</td><td class="mono">${esc(path)}</td><td class="mono">${esc((r.nodes[0].pins ?? []).join(', '))}</td><td class="small">${esc(r.cid.startsWith('inj') ? 'high side · low side' : WIRES[nw] ?? '')}</td><td><button data-probe="${r.cid}">Test</button></td></tr>`;
+    }).join('');
+    return `${head}<div class="lab" style="margin:10px 0 4px">Circuits on this harness</div>
+      <table class="sct tdCkt"><tr><th>Circuit</th><th>Connectors</th><th>ECM J1 pins</th><th>Wires</th><th></th></tr>${rows}</table>
+      <p class="small muted">Test opens the circuit on the Electrical page's multimeter. Its 3D harness levels use this same harness: same connectors, same sections.</p>`;
   }
 
   // ----- UI -----
@@ -375,9 +445,11 @@ export function mountTeardown(root: HTMLElement) {
         <button id="tdIns" class="dark">${S.inspect === p.id ? 'Close inspection' : 'Take it apart on the bench'}</button>
       </div>
       <div class="tdSubs"><div class="lab" style="margin:10px 0 4px">Made up of</div>${p.subs.map((s) => `<button data-sub="${s.id}" class="${S.subSel === s.id ? 'on' : ''}">${esc(s.name)}</button>`).join('')}</div>
+      ${p.id === 'harness' ? harnessHTML() : ''}
       ${sub ? `<div class="tdSub"><b>${esc(sub.name)}</b><p>${esc(sub.does)}</p><p><span class="k">Made of</span>${esc(sub.made)}</p>${detailFor(sub.id) && detailFor(sub.id) !== detailFor(p.id) ? `<details><summary>More on ${esc(detailFor(sub.id)!.title.toLowerCase())}</summary>${detailHTML(sub.id, esc)}</details>` : ''}</div>` : ''}`;
   }
   function select(id: string | null) {
+    if (id !== 'harness') S.conn = null;
     S.sel = id;
     if (!S.inspect) S.subSel = null;
     paint();
@@ -546,7 +618,7 @@ export function mountTeardown(root: HTMLElement) {
     // only one cylinder's set for the per-cylinder parts, so its pieces can spread out
     for (const o of c.inst) if (typeof o.userData.inst === 'number') o.visible = o.userData.inst === 0;
     c.g.position.set(0, 0, 0);
-    pose(0);
+    pose(S.phi);
     // frame the camera on the fully apart layout, then start assembled
     S.bench.order = BENCH_ORDER[id] ?? [];
     S.bench.k = new Map(S.bench.order.map((s) => [s, 1]));
@@ -666,6 +738,11 @@ export function mountTeardown(root: HTMLElement) {
   $('tdBuild').addEventListener('click', buildAll);
   $('tdTurn').addEventListener('click', () => {
     if (S.inspect) exitInspect();
+    if (!S.turning && !crankOn()) {
+      $('tdTurn').textContent = 'Install the crankshaft first';
+      setTimeout(() => ($('tdTurn').textContent = 'Turn the crank'), 1600);
+      return;
+    }
     S.turning = !S.turning;
     $('tdTurn').textContent = S.turning ? 'Stop the crank' : 'Turn the crank';
   });
@@ -707,6 +784,9 @@ export function mountTeardown(root: HTMLElement) {
     } else if (t.id === 'tdIns') {
       if (S.inspect === c.part.id) exitInspect();
       else enterInspect(c.part.id);
+    } else if (t.dataset.probe) {
+      const w = window as unknown as { probeFromScan?: (cid: string) => void };
+      if (w.probeFromScan) w.probeFromScan(t.dataset.probe);
     } else if (t.dataset.sub) {
       if (S.inspect !== c.part.id) enterInspect(c.part.id);
       pickSub(t.dataset.sub);
@@ -749,10 +829,12 @@ export function mountTeardown(root: HTMLElement) {
     resize();
     new ResizeObserver(resize).observe(box3d);
     const ray = new THREE.Raycaster();
+    let lastHit: THREE.Intersection | null = null;
     const pickAt = (ev: PointerEvent) => {
       const rc = r.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((ev.clientX - rc.left) / rc.width) * 2 - 1, -((ev.clientY - rc.top) / rc.height) * 2 + 1), camera);
       const hit = ray.intersectObjects(world.children, true).find((h) => visibleUp(h.object));
+      lastHit = hit ?? null;
       return hit ? hit.object : null;
     };
     const compOf = (o: THREE.Object3D | null) => {
@@ -778,6 +860,14 @@ export function mountTeardown(root: HTMLElement) {
         return;
       }
       const id = compOf(o);
+      if (id === 'harness' && lastHit) {
+        const n = harnessNodeAt(lastHit.point);
+        if (n) {
+          S.conn = n;
+          select('harness');
+          return;
+        }
+      }
       select(id === S.sel ? null : id);
     });
     const tip = $('tdTip');
@@ -792,6 +882,8 @@ export function mountTeardown(root: HTMLElement) {
       } else {
         const id = compOf(o);
         name = id ? byId.get(id)!.part.name : '';
+        const n = id === 'harness' && lastHit ? harnessNodeAt(lastHit.point) : null;
+        if (n) name = `${n.id}: ${n.cid ? n.comp : n.name}`;
       }
       tip.textContent = name;
       tip.style.display = name ? 'block' : 'none';
@@ -810,9 +902,13 @@ export function mountTeardown(root: HTMLElement) {
       stepAnim(now);
       stepBench(dt);
       if (S.turning && !S.inspect) {
-        S.phi = (S.phi + dt * 90) % 720; // 15 rpm: slow enough to follow every stroke
-        pose(S.phi);
+        if (!crankOn()) {
+          S.turning = false;
+          $('tdTurn').textContent = 'Turn the crank';
+        } else S.phi += dt * 90; // 15 rpm: slow enough to follow every stroke
       }
+      // posed every frame, so a part that goes back on picks up the crank's timing at once
+      if (!S.inspect && ready) pose(S.phi);
       if (S.tween && controls) {
         const t = Math.min(1, (now - S.tween.t0) / 800), k = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
         camera.position.lerpVectors(S.tween.fp, S.tween.tp, k);

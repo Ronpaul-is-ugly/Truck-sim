@@ -2,6 +2,7 @@
 // Simulator 5.5 UI, unchanged in look and behavior, now driven by the engine in src/engine.
 // (Type-checking is off for this file; it is the original untyped UI code. The engine is fully typed.)
 import { SimEngine, catalog, mechanical, j1939, buildBits, SUPPLY_GROUP, ROUTE_3D, TYPE_OF as ENGINE_TYPE_OF } from '../engine';
+import { loadTier4Engine, HARNESS, ENGINE_FRAME_OFFSET, flagUp } from './tier4-model';
 
 // ===================== helpers =====================
 const $=id=>document.getElementById(id);
@@ -393,7 +394,7 @@ const TABNAMES=['learn','faults','engine','air','drive','scan','meter','bus','co
 // Each system is its own page; the tool tabs share the Diagnostic tools page. One SimEngine behind all of them.
 const PAGEOF={learn:'learn',engine:'engine',air:'air',drive:'drive',meter:'meter',bus:'can',scan:'tools',faults:'tools',codes:'tools',reference:'tools'};
 const PAGES={learn:['Technician course','Diesel engine and truck systems, organized on the ASE medium/heavy truck test areas'],
-  engine:['Diesel engine fundamentals','Construction, the four-stroke cycle, timing and mechanical diagnosis on the MX-13'],
+  engine:['Diesel engine fundamentals','Construction, the four-stroke cycle, timing and mechanical diagnosis on a Tier 4 inline six'],
   air:['Air brake system','Compressor, governor, dryer, tanks, foot valve, relay valve and chambers on the same truck'],
   drive:['Powertrain: transmission & drive axles','Clutch, 10-speed transmission, driveshaft, inter-axle and wheel differentials on the same truck'],
   meter:['Electrical · multimeter','Circuits, sensors and harness diagnosis on the 3D engine and chassis'],
@@ -915,33 +916,15 @@ $('btnReset').onclick=()=>{eng.resetTruck();DMM.conn='on';S.sel=null;S.prevShown
 DMM.level=1;
 const HW={D:[['hi','High side','#e6e6e6'],['lo','Low side','#3f76d6']],A:[['ref','5 V ref','#ff3b30'],['sig','Signal','#f5a623'],['ret','Return','#9aa0a6']],B:[['sig','Signal','#f5a623'],['ret','Return','#9aa0a6']],C:[['a','Signal +','#f5a623'],['b','Signal −','#9aa0a6']],H:[['sig','Signal','#f5a623'],['ret','Sender return','#9aa0a6']]};
 const COMPLAINT={thr:'Low power and black smoke, MIL on',egr:'Rough idle at times, MIL on',vgt:'Low power, slow to build boost, MIL on',inj1:'Misfire, rough idle, check-engine lamp on',inj2:'Misfire, rough idle, check-engine lamp on',inj3:'Misfire, rough idle, check-engine lamp on',inj4:'Misfire, rough idle, check-engine lamp on',inj5:'Misfire, rough idle, check-engine lamp on',inj6:'Misfire, rough idle, check-engine lamp on',map:'Low power, check-engine (MIL) lamp on',oilp:'Oil pressure gauge dead, amber lamp on',rail:'Low power and hard starting',ect:'Coolant gauge reads wrong, fan runs all the time',crank:'Rough running, stalls at times',cam:'Long crank before starting',wlf:'ABS lamp on',wlr:'ABS lamp on, traction control light flashing',wrr:'ABS lamp on',fuel:'Fuel gauge not working',def:'DEF gauge reads wrong, MIL on',wrf:'ABS lamp on after a rough road',app:'Engine stays at idle when the pedal is pressed, check-engine lamp on',oss:'Speedometer drops out, transmission holds a gear',tot:'Transmission temperature gauge reads wrong',iss:'Harsh shifts, transmission service lamp on',airp:'Primary air gauge reads wrong, low-air warning comes and goes',airs:'Secondary air gauge reads wrong, low-air buzzer at times',amb:'Outside temperature display shows dashes',deft:'MIL on, DEF warning after a cold night'};
-// Engine (L3): every ECM circuit leaves J1 in one main bundle (HTRUNK) and breaks out to its own inline connector.
-// Front bundle F1→F2, rear bundle R1→R7 (along the block, up the rear corner, over the rear gear housing to the right side).
-const INJT=[[-0.52,1.05,0.17],...[0,1,2,3,4,5,6,7,8,9,10].map(k=>[+(-0.41+k*0.094).toFixed(3),1.05,0.17])];
-const F1=[0.14,0.725,0.465],F2=[0.36,0.765,0.48],R0=[-0.02,0.745,0.47],R1=[-0.12,0.735,0.46],R2=[-0.38,0.745,0.462],R3=[-0.53,0.79,0.47],R4=[-0.60,0.92,0.46],R5=[-0.62,1.05,0.40],R6=[-0.70,1.08,0.20],R7=[-0.71,1.085,0.0];
-const ECMJ1=(pins)=>({id:'J1',name:'ECM engine harness connector',pos:[0.05,0.64,0.385],pins});
+// Engine (L3): every ECM circuit leaves J1 in a shared bundle and breaks out to its own inline connector. The routes
+// come from the same data the Tier 4 engine model's harness is built from (tools/engine-model/harness.py), so the
+// circuits the meter tests run exactly where the harness is on the engine. Model coordinates + ENGINE_FRAME_OFFSET.
+// Level 4 puts the engine between the frame rails: engine frame + ENG_OFF
+const ENG_OFF=[1.65,0.80,0],engOff=q=>[+(q[0]+ENG_OFF[0]).toFixed(3),+(q[1]+ENG_OFF[1]).toFixed(3),q[2]];
+const T4=q=>[+(q[0]+ENGINE_FRAME_OFFSET[0]).toFixed(4),+(q[1]+ENGINE_FRAME_OFFSET[1]).toFixed(4),+(q[2]+ENGINE_FRAME_OFFSET[2]).toFixed(4)];
 const ABSJ1=(pins)=>({id:'J1',name:'ABS ECU connector',pos:[-1.25,0.995,0.53],pins});
 const HROUTES={
- 3:[
-  {cid:'map',module:'Engine ECM',comp:'Boost (MAP) sensor',modPos:[0.05,0.48,0.355],nodes:[ECMJ1(['12','27','33']),{id:'X1',name:'Inline connector X1 (front of intake manifold)',pos:[0.28,0.815,0.468]},{id:'C1',name:'Boost sensor connector',pos:[0.25,1.03,0.41]}],
-   segs:[{name:'ECM → X1, main engine harness (front branch)',via:[F1,[0.21,0.79,0.48]]},{name:'X1 → up the intake manifold',via:[[0.33,0.89,0.462],[0.31,0.97,0.45]]}],compPos:[0.25,0.975,0.37]},
-  {cid:'oilp',module:'Engine ECM',comp:'Oil pressure sensor',modPos:[0.05,0.48,0.355],nodes:[ECMJ1(['8','14','33']),{id:'X1',name:'Inline connector X1 (front left of block)',pos:[0.32,0.585,0.44]},{id:'C1',name:'Oil pressure sensor connector',pos:[0.42,0.35,0.38]}],
-   segs:[{name:'ECM → X1, main engine harness (front branch)',via:[F1,[0.24,0.665,0.462]]},{name:'X1 → oil pressure sensor, behind the alternator',via:[[0.40,0.46,0.42]]}],compPos:[0.42,0.31,0.335]},
-  {cid:'rail',module:'Engine ECM',comp:'Rail pressure sensor',modPos:[0.05,0.48,0.355],nodes:[ECMJ1(['12','41','33']),{id:'X1',name:'Inline connector X1 (above the fuel pump units)',pos:[-0.33,0.67,0.445]},{id:'C1',name:'Rail pressure sensor connector',pos:[-0.53,0.81,0.39]}],
-   segs:[{name:'ECM → X1, main engine harness (rear branch)',via:[R0,R1,[-0.24,0.70,0.452]]},{name:'X1 → rear end of the common rail',via:[[-0.44,0.70,0.43],[-0.50,0.75,0.42]]}],compPos:[-0.52,0.765,0.355]},
-  {cid:'ect',module:'Engine ECM',comp:'Coolant temp sensor',modPos:[0.05,0.48,0.355],nodes:[ECMJ1(['21','47']),{id:'X1',name:'Inline connector X1 (right rear, on the gear housing)',pos:[-0.69,1.065,-0.33]},{id:'C1',name:'Coolant temp sensor connector',pos:[-0.60,0.74,-0.40]}],
-   segs:[{name:'ECM → X1: main harness along the block, up and over the rear gear housing',via:[R0,R1,R2,R3,R4,R5,R6,R7,[-0.70,1.07,-0.18]]},{name:'X1 → down the right rear of the block',via:[[-0.68,0.95,-0.42]]}],compPos:[-0.57,0.71,-0.33]},
-  {cid:'crank',module:'Engine ECM',comp:'Crank speed sensor',modPos:[0.05,0.48,0.355],nodes:[ECMJ1(['18','19']),{id:'X1',name:'Inline connector X1 (rear left of block)',pos:[-0.58,0.50,0.45]},{id:'C1',name:'Crank sensor connector',pos:[-0.82,0.27,0.50]}],
-   segs:[{name:'ECM → X1, main harness then down the lower block',via:[R0,R1,[-0.20,0.60,0.475],[-0.45,0.53,0.47]]},{name:'X1 → flywheel housing',via:[[-0.74,0.40,0.49]]}],compPos:[-0.82,0.21,0.43]},
-  {cid:'cam',module:'Engine ECM',comp:'Cam speed sensor',modPos:[0.05,0.48,0.355],nodes:[ECMJ1(['24','25']),{id:'X1',name:'Inline connector X1 (rear left corner)',pos:[-0.63,0.80,0.51]},{id:'C1',name:'Cam sensor connector',pos:[-0.69,0.99,0.43]}],
-   segs:[{name:'ECM → X1, main engine harness (rear branch)',via:[R0,R1,R2,R3,[-0.585,0.78,0.50]]},{name:'X1 → rear gear housing',via:[[-0.67,0.90,0.50]]}],compPos:[-0.70,0.93,0.39]},
-  {cid:'thr',module:'Engine ECM',comp:'Intake throttle actuator',modPos:[0.05,0.48,0.355],nodes:[ECMJ1(['12','35','33']),{id:'X1',name:'Inline connector X1 (front left, below the throttle)',pos:[0.42,0.835,0.478]},{id:'C1',name:'Throttle actuator connector',pos:[0.47,1.10,0.40]}],
-   segs:[{name:'ECM → X1, main engine harness (front branch)',via:[F1,F2]},{name:'X1 → up beside the air inlet to the throttle',via:[[0.46,0.95,0.47]]}],compPos:[0.47,1.022,0.37]},
-  {cid:'egr',module:'Engine ECM',comp:'EGR valve actuator',modPos:[0.05,0.48,0.355],nodes:[ECMJ1(['12','37','33']),{id:'X1',name:'Inline connector X1 (front left corner of block)',pos:[0.55,0.74,0.465]},{id:'C1',name:'EGR valve connector',pos:[0.62,1.30,-0.26]}],
-   segs:[{name:'ECM → X1, main engine harness (front branch)',via:[F1,F2,[0.45,0.755,0.476]]},{name:'X1 → across the front of the head → EGR valve',via:[[0.60,0.86,0.47],[0.585,0.99,0.455],[0.55,1.13,0.33],[0.60,1.235,0.12],[0.62,1.255,-0.08]]}],compPos:[0.60,1.222,-0.30]},
-  {cid:'vgt',module:'Engine ECM',comp:'VGT actuator',modPos:[0.05,0.48,0.355],nodes:[ECMJ1(['8','39','33']),{id:'X1',name:'Inline connector X1 (top of rear gear housing)',pos:[-0.72,1.14,-0.19]},{id:'X2',name:'Inline connector X2 (behind the turbo)',pos:[-0.58,1.25,-0.38]},{id:'C1',name:'VGT actuator connector',pos:[-0.34,1.31,-0.50]}],
-   segs:[{name:'ECM → X1: main harness along the block, up and over the rear gear housing',via:[R0,R1,R2,R3,R4,R5,R6,R7,[-0.72,1.12,-0.08]]},{name:'X1 → X2, across the top of the rear housing',via:[[-0.68,1.20,-0.27]]},{name:'X2 → turbo actuator (hot zone)',via:[[-0.45,1.29,-0.45]]}],compPos:[-0.30,1.217,-0.52]},
- ],
+ 3:HARNESS.routes.map(r=>Object.assign({},r,{modPos:T4(r.modPos),compPos:T4(r.compPos),nodes:r.nodes.map(nd=>Object.assign({},nd,{pos:T4(nd.pos)})),segs:r.segs.map(sg=>Object.assign({},sg,{via:sg.via.map(T4)}))})),
  4:[
   {cid:'wlr',module:'ABS ECU',comp:'LR wheel speed sensor',modPos:[-1.25,0.88,0.49],nodes:[ABSJ1(['4','5']),{id:'X1',name:'Inline connector X1 (left rail, behind the fuel tank)',pos:[-2.2,1.04,0.495]},{id:'X2',name:'Inline connector X2 (suspension hanger)',pos:[-3.62,1.0,0.53]},{id:'C1',name:'LR sensor connector',pos:[-3.95,0.64,0.72]}],
    segs:[{name:'ABS ECU → X1, outside of the left frame rail',via:[[-1.45,1.04,0.50],[-1.85,1.04,0.495]]},{name:'Left rail → suspension hanger',via:[[-2.6,1.04,0.495],[-3.3,1.035,0.495]]},{name:'Axle housing → wheel end',via:[[-3.78,0.92,0.58],[-3.88,0.80,0.64]]}],compPos:[-4.0,0.55,0.79]},
@@ -969,20 +952,17 @@ const HROUTES={
    segs:[{name:'TCM → over the left rail to the transmission',via:[[-0.05,1.16,0.50],[0.10,1.18,0.44]]},{name:'X1 → front of the transmission (input)',via:[[0.50,1.22,0.33]]}],compPos:[0.70,1.24,0.22]},
   {cid:'tot',module:'Transmission TCM',comp:'Trans oil temp sensor',modPos:[-0.15,0.98,0.49],nodes:[{id:'J1',name:'TCM connector',pos:[-0.15,1.095,0.53],pins:['31','32']},{id:'X1',name:'Transmission harness connector (inside the left rail)',pos:[0.30,1.17,0.36]},{id:'C1',name:'Oil temp sensor connector',pos:[0.45,1.04,0.29]}],
    segs:[{name:'TCM → over the left rail to the transmission',via:[[-0.05,1.16,0.50],[0.10,1.18,0.44]]},{name:'X1 → lower side of the transmission (sump)',via:[[0.40,1.10,0.33]]}],compPos:[0.45,1.00,0.22]},
-  {cid:'app',module:'Engine ECM',comp:'Accelerator pedal sensor',eng:true,modPos:[1.70,1.28,0.355],nodes:[{id:'J1',name:'ECM engine harness connector',pos:[1.70,1.44,0.385],pins:['22','30','31']},{id:'X1',name:'Firewall bulkhead connector (engine side)',pos:[1.0,1.70,0.56]},{id:'C1',name:'Pedal sensor connector (cab floor)',pos:[0.84,1.52,0.62]}],
-   segs:[{name:'ECM → back along the engine to the firewall',via:[[1.62,1.60,0.50],[1.25,1.70,0.56]]},{name:'Firewall → behind the dash → pedal',via:[[0.93,1.63,0.60]]}],compPos:[0.80,1.45,0.62]},
+  // accelerator pedal: on the ECM's vehicle harness (J2), which leaves the engine at the rear for the cab bulkhead
+  {cid:'app',module:'Engine ECM',comp:'Accelerator pedal sensor',eng:true,modPos:engOff(T4(HARNESS.ecm.pos)),nodes:[{id:'J1',name:'ECM vehicle harness connector (J2)',pos:engOff(T4(HARNESS.ecm.j2)),pins:['22','30','31']},{id:'X1',name:'Vehicle harness bulkhead connector (rear of the engine)',pos:engOff(T4([-0.65,0.476,0.5]))},{id:'C1',name:'Pedal sensor connector (cab floor)',pos:[0.84,1.52,0.62]}],
+   segs:[{name:'ECM J2 → up and back along the engine to the bulkhead connector',via:[[0.37,0.33,0.34],[0.33,0.40,0.38],[0.10,0.43,0.395],[-0.30,0.43,0.40],[-0.46,0.43,0.45],[-0.6,0.465,0.485]].map(q=>engOff(T4(q)))},{name:'Bulkhead → behind the dash → pedal',via:[[0.93,1.63,0.60]]}],compPos:[0.80,1.45,0.62]},
  ]};
-for(let i=1;i<=6;i++){const xi=0.47-(i-1)*0.188;HROUTES[3].push({cid:'inj'+i,module:'Engine ECM',comp:`Injector ${i} (cylinder ${i})`,modPos:[0.05,0.48,0.355],under:['s2','c2','comp'],
-  nodes:[ECMJ1([String(47+i*2),String(48+i*2)]),{id:'X1',name:'Valve cover pass-through connector',pos:[-0.57,1.02,0.33]},{id:'C1',name:`Injector ${i} connector`,pos:[xi,1.075,0.075]}],
-  segs:[{name:'ECM → valve cover pass-through, main engine harness',via:[R0,R1,R2,R3,R4,[-0.585,0.99,0.40]]},{name:`Under the valve cover: injector harness → injector ${i}`,via:[...INJT.filter(q=>q[0]<=xi+0.061),[xi+0.02,1.068,0.135]]}],compPos:[xi,1.04,0.0]});}
 // shared bundles: drawn once, thicker; each circuit runs inside its bundle until it breaks out
-const HTRUNK={3:[{cid:'map',j:0,r:0.0135,pts:[F1,F2]},{cid:'rail',j:0,r:0.0135,pts:[R0,R1,R2,R3,R4,R5,R6,R7]},{cid:'inj1',j:1,r:0.0135,pts:INJT}],
+const HTRUNK={3:HARNESS.trunks.map(tk=>({cid:tk.cid,j:tk.j,r:tk.r,pts:tk.pts.map(T4)})),
  4:[{cid:'wlr',j:0,r:0.021,pts:[]},{cid:'wlr',j:1,r:0.021,pts:[[-2.6,1.04,0.495]]}]};
 // protective coverings: heat-reflective sleeve near the turbo / exhaust / EGR, spring guard at the wheel ends, abrasion sleeve over the crossmember
-const SLEEVE={3:{vgt:{3:'heat'},egr:{2:'heat'},ect:{2:'heat'}},4:{wlr:{3:'guard'},wrr:{2:'wear',3:'guard'},wlf:{3:'guard'},wrf:{2:'wear',3:'guard'}}};
+const SLEEVE={4:{wlr:{3:'guard'},wrr:{2:'wear',3:'guard'},wlf:{3:'guard'},wrf:{2:'wear',3:'guard'}}};
 for(const l in SLEEVE)HROUTES[l].forEach(rt=>{const sv=SLEEVE[l][rt.cid];if(sv)for(const k in sv)rt.segs[k-1].sleeve=sv[k];});
 // Level 4 also gets the engine circuits: same routes as level 3, moved to where the engine sits between the frame rails
-const ENG_OFF=[1.65,0.80,0],engOff=q=>[+(q[0]+ENG_OFF[0]).toFixed(3),+(q[1]+ENG_OFF[1]).toFixed(3),q[2]];
 ['map','oilp','rail','ect','crank','cam','thr','egr','vgt'].forEach(cid=>{const r=HROUTES[3].find(x=>x.cid===cid);
   HROUTES[4].push(Object.assign({},r,{eng:true,modPos:engOff(r.modPos),compPos:engOff(r.compPos),nodes:r.nodes.map(nd=>Object.assign({},nd,{pos:engOff(nd.pos)})),segs:r.segs.map(sg=>Object.assign({},sg,{via:sg.via.map(engOff)}))}));});
 HTRUNK[3].filter(tk=>!tk.cid.startsWith('inj')).forEach(tk=>HTRUNK[4].push({cid:tk.cid,j:tk.j,r:tk.r,pts:tk.pts.map(engOff)}));
@@ -1455,7 +1435,7 @@ function h3BgHarness(lvl,act){
       const cv=new THREE.CatmullRomCurve3([RA.p,RA.p.clone().add(RA.d.clone().multiplyScalar(i===0?K*0.06:ext)),...sg.via.map(V3),RB.p.clone().add(RB.d.clone().multiplyScalar(ext)),RB.p]);
       const TL=eng?0.028:0.045,tag=j=>(rt.nodes[j].id==='J1'?'J1':rt.cid.toUpperCase().replace(/^INJ/,'INJ')+' '+rt.nodes[j].id);
       const L=h3Loom(g,cv,rad,{lite:true,eng,wires,capA:RA.cav,backA:RA.d,capB:RB.cav,backB:RB.d,tailA:tk?0:TL,tailB:TL,tagA:tk?null:tag(i),tagB:tag(i+1),sleeve:sg.sleeve});if(!tk)h3HarnessHw(g,cv,rad,eng,L.a,L.b);else trunkSegs.push([cv,tk]);});
-    if(!rt.cid.startsWith('inj'))h3cyl(g,eng?0.025:0.04,eng?0.06:0.1,rt.compPos,'y',h3mat(0xf5a623));
+    if(!rt.cid.startsWith('inj')&&!(ENG3D.state==='ready'&&(lvl===3||rt.eng)&&rt.cid!=='app'))h3cyl(g,eng?0.025:0.04,eng?0.06:0.1,rt.compPos,'y',h3mat(0xf5a623));
   });
   (HTRUNK[lvl]||[]).forEach(tk=>{const a=HROUTES[lvl].find(r=>r.cid===tk.cid),RA=anchors[a.nodes[tk.j].pos.join()+'|'+tk.j];if(!RA)return;const eng=lvl===3||!!a.eng,K=eng?2.0:3.2;
     const cv=new THREE.CatmullRomCurve3([RA.p,RA.p.clone().add(RA.d.clone().multiplyScalar(tk.j===0?K*0.06:K*0.03)),...tk.pts.map(V3)]);
@@ -1475,9 +1455,9 @@ function h3RedX(p,size){
 function h3ViewDir(sec,p,l4){
   if(!l4&&p&&(HX.job?HX.job.level:DMM.level)>=4)p=p.clone().sub(new THREE.Vector3(ENG_OFF[0],ENG_OFF[1],ENG_OFF[2]));
   if(sec==='ov')return l4?new THREE.Vector3(0.55,0.65,1):new THREE.Vector3(0.6,0.55,1);
-  if(!l4&&p.x>0.5&&p.y>1.15&&p.z<0)return new THREE.Vector3(0.95,0.85,0.2).normalize();
+  if(!l4&&p.x>0.3&&p.y>1.0&&p.z<0)return new THREE.Vector3(0.95,0.85,0.2).normalize();
   if(l4&&Math.abs(p.z)>0.6&&(Math.abs(p.x-2.2)<0.6||p.x<-3.5))return new THREE.Vector3(-1,0.32,p.z>0?-0.12:0.12).normalize();
-  return new THREE.Vector3(l4?0.2:(p.x<-0.55?-0.9:0.3),l4?0.7:0.55,p.z<-0.05?-1:1).normalize();
+  return new THREE.Vector3(l4?0.2:(p.x<-0.7?-0.9:0.3),l4?0.7:0.55,p.z<-0.05?-1:1).normalize();
 }
 function hSetLead(node){if(hNodeUnder(node)){$('hWarn').innerHTML='<span class="bad">That point is under the valve cover. Remove the cover first.</span>';return;}if(HX.tool==='clamp')hSetTool('dmm');HX[HX.next]=node;HX.next=HX.next==='red'?'black':'red';hAddTime(0.5);h3Build();hRenderAll();}
 // ---------- 3D view ----------
@@ -1539,31 +1519,30 @@ function h3rbox(g,s,p,m,r){const sh=new THREE.Shape(),w=s[0]/2,d=s[2]/2;r=Math.m
 function h3prof(g,pts,width,zc,m,em){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>sh.lineTo(p[0],p[1]));
   const geo=new THREE.ExtrudeGeometry(sh,{depth:width,bevelEnabled:false,curveSegments:16});geo.translate(0,0,zc-width/2);g.add(new THREE.Mesh(geo,m));if(em)g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo,25),em));}
 function h3line(g,pts,em){g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts.map(V3)),em));}
-// ---- MX-13-style inline six. +x = front (fan), -x = flywheel end, +z = left (driver / intake) side ----
+// ---- engine frame: +x = front (fan), -x = flywheel end, +z = left (driver / intake) side ----
 // ---------- Blender engine model (glTF). Falls back to the built-in geometry if it can't load ----------
 const ENG3D={state:'idle',scene:null};
 function h3LoadEngineModel(){
   if(ENG3D.state!=='idle')return;
-  if(!THREE.GLTFLoader){ENG3D.state='fail';return;}
   ENG3D.state='loading';
-  const fail=e=>{console.warn('Engine model failed to load; using built-in geometry.',e);ENG3D.state='fail';};
-  // hosts that won't serve .glb get the same bytes as base64 text (see scripts/preview.sh)
-  const getBin=u=>fetch(new URL(u,document.baseURI)).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();});
-  getBin('models/mx13_engine.glb').catch(()=>fetch(new URL('models/mx13_engine.glb.b64.txt',document.baseURI)).then(r=>{if(!r.ok)throw new Error(r.status);return r.text();}).then(t=>Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0)).buffer)).then(buf=>{
-    const gl=new THREE.GLTFLoader();
-    gl.parse(buf,'',g=>{
-      g.scene.traverse(o=>{if(o.name==='ValveCover')o.userData.cover=true;if(o.name==='Inside'){o.userData.inside=true;o.visible=false;}if(o.isMesh&&!o.material.userData.fixed){o.material.side=THREE.FrontSide;o.material.color.convertLinearToSRGB();o.material.userData.fixed=true;}});
-      ENG3D.scene=g.scene;ENG3D.state='ready';H3MNT.clear();
-      if(H3){delete H3.envs[3];delete H3.envs[4];H3.bg=null;h3Build();}
-      V3S.forEach(v=>v.build());
-    },fail);}).catch(fail);
+  loadTier4Engine().then(src=>{
+    // the shared viewers use linear output and no environment map, so keep color maps linear and tone the metal down
+    const root=new THREE.Group();root.name='tier4Engine';const m=src.clone(true);m.position.set(ENGINE_FRAME_OFFSET[0],ENGINE_FRAME_OFFSET[1],ENGINE_FRAME_OFFSET[2]);root.add(m);
+    const mats=new Map();
+    m.traverse(o=>{const u=o.userData;if(u.comp==='valveCover')u.cover=true;if(!o.isMesh)return;
+      const comp=flagUp(o,'comp'),sn=flagUp(o,'sensor');if(comp==='harness')u.t4harness=true;if(comp==='ecm')u.t4ecm=true;if(sn)u.t4sensor=sn;
+      let mm=mats.get(o.material);if(!mm){mm=o.material.clone();if(mm.map){mm.map=mm.map.clone();mm.map.encoding=THREE.LinearEncoding;mm.map.needsUpdate=true;}mm.metalness=0.3;mm.envMapIntensity=0;mats.set(o.material,mm);}o.material=mm;});
+    ENG3D.scene=root;ENG3D.state='ready';H3MNT.clear();
+    if(H3){delete H3.envs[3];delete H3.envs[4];delete H3.envs[5];H3.bg=null;h3Build();}
+    V3S.forEach(v=>v.build());
+  }).catch(e=>{console.warn('Engine model failed to load; using built-in geometry.',e);ENG3D.state='fail';});
 }
 function h3EnvEngine(g,inTruck){
   if(ENG3D.state==='ready'){
     const m=ENG3D.scene.clone(true);g.add(m);
-    if(!inTruck){const grid=new THREE.GridHelper(6,30,0x1a1a22,0x111116);grid.position.y=-0.24;g.add(grid);
-      h3envlab('FRONT ▸',[1.0,0.55,0]);h3envlab('◂ FLYWHEEL END · REAR GEAR TRAIN',[-1.05,0.95,0]);
-      h3envlab('VGT TURBO',[-0.18,1.25,-0.6]);h3envlab('EGR COOLER',[0.15,1.33,-0.4]);h3envlab('COMMON RAIL',[0.15,0.73,0.43]);}
+    if(!inTruck){const grid=new THREE.GridHelper(6,30,0x1a1a22,0x111116);grid.position.y=0.04;g.add(grid);
+      h3envlab('FRONT ▸',[0.75,0.45,0]);h3envlab('◂ FLYWHEEL END · REAR GEAR TRAIN',[-1.0,0.85,0]);
+      h3envlab('VGT TURBO',[-0.23,1.2,-0.36]);h3envlab('EGR COOLER',[0.15,1.12,-0.3]);h3envlab('COMMON RAIL',[-0.19,0.72,0.3]);}
     return;}
   h3EnvEngineBuiltIn(g,inTruck);
 }
@@ -1734,7 +1713,7 @@ function h3EnvChassis(g){
   h3prof(g,[[-0.5,1.25],[-0.5,3.22],[-2.35,3.22],[-2.45,3.12],[-2.45,1.25]],2.0,0,sm,em);
   [1,-1].forEach(s=>h3line(g,[[0.85,1.35,s*1.002],[0.85,2.3,s*1.002],[0.6,2.8,s*1.002],[-0.4,2.8,s*1.002],[-0.4,1.35,s*1.002],[0.85,1.35,s*1.002]],em));
   for(let i=0;i<9;i++)h3line(g,[[3.125,1.42+i*.06,-.45],[3.125,1.42+i*.06,.45]],em);
-  // engine (same MX-13-style model) between the rails
+  // engine (the same Tier 4 model) between the rails
   const eg=new THREE.Group();h3EnvEngine(eg,true);eg.position.set(1.65,0.80,0);g.add(eg);
   const grid=new THREE.GridHelper(20,40,0x1a1a22,0x111116);g.add(grid);
   h3envlab('FRONT ▸',[3.5,1.0,0]);h3envlab('TANDEM DRIVE AXLES',[-4.65,0.25,1.6]);h3envlab('LH FUEL TANK',[-1.0,0.25,1.2]);
@@ -1748,9 +1727,13 @@ function h3Build(){
   const job=HX.job,lvl=job?job.level:DMM.level;
   if(!H3.envs[lvl]){const eg=new THREE.Group();eg.userData.env=true;ENVLABS=[];(lvl===3?h3EnvEngine:h3EnvChassis)(eg);H3.envs[lvl]={g:eg,labs:ENVLABS};ENVLABS=null;}
   W.add(H3.envs[lvl].g);if(lvl===3)H3.envs[lvl].g.traverse(o=>{if(o.userData.cover)o.visible=!(job&&HX.cover);if(o.userData.inside)o.visible=!!(job&&HX.cover);});H3.envs[lvl].labs.forEach(([t,p])=>h3label(t,V3(p),'env'));
-  {const eg=H3.envs[lvl].g;eg.updateMatrixWorld(true);if(H3.mountLvl!==lvl||H3.mountSrc!==eg){H3.mountEnv=[];eg.traverse(o=>{if(o.isMesh&&o.visible!==false&&!(o.material&&o.material.transparent&&o.material.opacity<0.3)&&!(o.parent&&(o.parent.userData.inside)))H3.mountEnv.push(o);});H3.mountLvl=lvl;H3.mountSrc=eg;}}
-  if(!job)W.add(h3BgHarness(lvl,null));
-  if(!job){H3.secs.ov=lvl===3?{p:new THREE.Vector3(0,0.6,0),d:2.8}:{p:new THREE.Vector3(-1.5,0.9,0),d:10};return;}
+  // Tier 4 model: its own harness, ECM and sensors show in the level 3 overview; during a job the meter draws the
+  // circuits (and their module / component) itself, so those parts of the model step aside
+  const t4own=lvl===3&&!job&&ENG3D.state==='ready';
+  H3.envs[lvl].g.traverse(o=>{const u=o.userData;if(u.t4harness)o.visible=t4own;else if(u.t4ecm)o.visible=lvl===3&&!job;else if(u.t4sensor)o.visible=!(job&&job.route.cid===u.t4sensor);});
+  {const eg=H3.envs[lvl].g;eg.updateMatrixWorld(true);if(H3.mountLvl!==lvl||H3.mountSrc!==eg){H3.mountEnv=[];eg.traverse(o=>{if(o.isMesh&&!o.userData.t4harness&&o.visible!==false&&!(o.material&&o.material.transparent&&o.material.opacity<0.3)&&!(o.parent&&(o.parent.userData.inside)))H3.mountEnv.push(o);});H3.mountLvl=lvl;H3.mountSrc=eg;}}
+  if(!job&&!t4own)W.add(h3BgHarness(lvl,null));
+  if(!job){H3.secs.ov=lvl===3?{p:new THREE.Vector3(-0.15,0.62,0),d:2.8}:{p:new THREE.Vector3(-1.5,0.9,0),d:10};return;}
   const rt=job.route,t=hType(rt.cid),n=rt.nodes.length,eng=lvl===3||!!rt.eng,rad=eng?0.010:0.016,cs=eng?0.05:0.09;
   // module & component
   const modPos=rt.modPos||[0.15,0.35,0.36];
@@ -1830,7 +1813,7 @@ function h3Build(){
     if(HX.clamp.wire!=='all'){const wi=HW[t].findIndex(x=>x[0]===HX.clamp.wire);P=P.add(fr.normals[k].clone().multiplyScalar((wi-(nw-1)/2)*rad*0.75));jr=rad*0.55;}
     W.add(h3AmpClamp(P,cv.getTangentAt(u),jr,eng?1:2.2,h3ViewDir(HX.sec,P,!eng)));}
   // ground studs
-  const studs=eng?[[0.32,0.2,0.33],[-0.62,0.12,0.31],[0.5,0.15,-0.34],[-0.6,0.95,-0.38]].map(q=>lvl>=4?engOff(q):q):[2.5,1.0,-0.5,-2.0,-3.4,-5.0].flatMap(x=>[[x,0.9,0.457],[x,0.9,-0.457]]);
+  const studs=eng?[[0.45,0.08,0.235],[-0.40,0.06,0.235],[0.45,0.08,-0.235],[-0.6,0.55,-0.135]].map(T4).map(q=>lvl>=4?engOff(q):q):[2.5,1.0,-0.5,-2.0,-3.4,-5.0].flatMap(x=>[[x,0.9,0.457],[x,0.9,-0.457]]);
   studs.forEach(st=>{const sg=Math.sign(st[2]);{const pk=new THREE.Mesh(new THREE.SphereGeometry(cs*0.35,10,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));pk.position.set(st[0],st[1],st[2]+sg*cs*0.12);pk.userData.node='gnd';W.add(pk);H3.pick.push(pk);}h3cyl(W,cs*0.12,cs*0.1,[st[0],st[1],st[2]+sg*cs*0.05],'z',h3mat(0xb8bcc4,{metalness:.9,roughness:.3}),6);h3torus(W,cs*0.16,cs*0.03,[st[0],st[1],st[2]+sg*cs*0.02],'z',h3mat(0xc08a3a,{metalness:.9}));h3cyl(W,cs*0.05,cs*0.25,[st[0],st[1],st[2]+sg*cs*0.12],'z',h3mat(0xb8bcc4,{metalness:.9}),10);});
   // meter + test leads
   H3.lcd=null;
@@ -2107,7 +2090,7 @@ function togglePanel(h,e){const sec=h.closest('.panel');sec.classList.toggle('co
 function setLevel(l){
   DMM.level=l;
   document.querySelectorAll('#lvlBar button').forEach(b=>b.classList.toggle('on',+b.dataset.lvl===l));
-  $('lvlDesc').innerHTML={1:'<b>Bench:</b> schematic view. Faults set in the Faults tab are drawn on the circuit, and known-good values are available.',2:'<b>Blind schematic:</b> start a mystery fault. Nothing is drawn on the circuit, there are no known-good values, and the module verdict is hidden.',3:'<b>Engine harness (3D):</b> an inline six laid out like a PACCAR MX-13: rear gear train, common rail and ECM on the left (driver) side, VGT turbo and EGR cooler on the right. Circuits include the sensors and the six injectors; injector wiring runs under the valve cover, so remove the cover to reach it. Use the multimeter or the amp clamp. Move section by section, probe at connectors, and find the fault.',4:'<b>Chassis harness (3D):</b> a 6x4 long-hood tractor laid out like a Kenworth W990: sleeper cab, set-forward front axle, tandem drive axles, LH battery box and fuel tank, RH DPF/SCR, DEF tank and fuel tank. The hardest level: the fault can be on <b>any</b> circuit on the truck: ABS wheel sensors, the transmission (input and output speed, oil temperature), the air system (primary and secondary tank pressure), ambient temperature, fuel and DEF level, DEF tank temperature, the accelerator pedal, or the engine circuits from Level 3. The job doesn\'t tell you which circuit: read the codes first. Faults lean toward the hard ones (intermittent opens, corroded or pushed-out terminals, water in connectors, broken strands), more of them are mechanical, and labor counts: you lose a point for every 3 minutes past the 75-minute flat rate.',5:'<b>Compound faults (3D, whole truck):</b> every work order has <b>more than one</b> code. Sometimes the faults are separate. Often they are linked: one 5 V reference shorted to ground takes down every sensor on that supply, one wet or corroded connector sets codes on every circuit through it, losing both crank and cam leaves a no-start, or a real mechanical problem hides behind a separate wiring fault. Pick each circuit to test from the list, record a finding for it (including <i>no fault here</i> when its code comes from somewhere else), say how the faults are related, then submit the work order. False findings cost 15 points each, and the flat rate is 120 minutes.'}[l];
+  $('lvlDesc').innerHTML={1:'<b>Bench:</b> schematic view. Faults set in the Faults tab are drawn on the circuit, and known-good values are available.',2:'<b>Blind schematic:</b> start a mystery fault. Nothing is drawn on the circuit, there are no known-good values, and the module verdict is hidden.',3:'<b>Engine harness (3D):</b> the same Tier 4 inline six as the Engine page teardown, with its real harness: rear gear train, common rail and ECM on the left (driver) side, VGT turbo and EGR cooler on the right. Circuits include the sensors and the six injectors; injector wiring runs under the valve cover, so remove the cover to reach it. Use the multimeter or the amp clamp. Move section by section, probe at connectors, and find the fault.',4:'<b>Chassis harness (3D):</b> a 6x4 long-hood tractor laid out like a Kenworth W990: sleeper cab, set-forward front axle, tandem drive axles, LH battery box and fuel tank, RH DPF/SCR, DEF tank and fuel tank. The hardest level: the fault can be on <b>any</b> circuit on the truck: ABS wheel sensors, the transmission (input and output speed, oil temperature), the air system (primary and secondary tank pressure), ambient temperature, fuel and DEF level, DEF tank temperature, the accelerator pedal, or the engine circuits from Level 3. The job doesn\'t tell you which circuit: read the codes first. Faults lean toward the hard ones (intermittent opens, corroded or pushed-out terminals, water in connectors, broken strands), more of them are mechanical, and labor counts: you lose a point for every 3 minutes past the 75-minute flat rate.',5:'<b>Compound faults (3D, whole truck):</b> every work order has <b>more than one</b> code. Sometimes the faults are separate. Often they are linked: one 5 V reference shorted to ground takes down every sensor on that supply, one wet or corroded connector sets codes on every circuit through it, losing both crank and cam leaves a no-start, or a real mechanical problem hides behind a separate wiring fault. Pick each circuit to test from the list, record a finding for it (including <i>no fault here</i> when its code comes from somewhere else), say how the faults are related, then submit the work order. False findings cost 15 points each, and the flat rate is 120 minutes.'}[l];
   $('schemWrap').style.display=l<=2?'':'none';$('dmmRef').parentElement.style.display=l===2?'none':'';$('hWrap').style.display=l>=3?'':'none';
   if(l>=3){if(HX.job&&HX.job.level!==l)hEndJob(true);h3Init();h3Build();h3Focus(HX.sec||'ov');hRenderAll();}
   else{if(HX.job)hEndJob();renderDmmBar();renderDmm();}
@@ -2122,7 +2105,7 @@ requestAnimationFrame(tick);
 
 // Inline onclick handlers in the markup call these by name.
 // ---------------- shared 3D viewers for the Engine and Air brakes pages ----------------
-// Same MX-13 model and the same truck chassis the multimeter harness levels use (h3EnvEngine / h3EnvChassis),
+// Same Tier 4 engine model and the same truck chassis the multimeter harness levels use (h3EnvEngine / h3EnvChassis),
 // each in its own small scene so the pages don't fight over the multimeter's camera.
 const V3S=[];
 const ENG_IN_TRUCK=[1.65,0.80,0];

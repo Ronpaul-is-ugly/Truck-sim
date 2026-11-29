@@ -275,6 +275,15 @@ export const DETAIL: Record<string, { title: string; paras: string[] }> = {
       'The ECM is usually mounted on the side of the block on rubber isolators and is often cooled by fuel flowing through a cold plate. Before replacing one, check its power and ground circuits and connectors: most "bad ECM" complaints are wiring problems.',
     ],
   },
+  harness: {
+    title: 'Engine wiring harness',
+    paras: [
+      'The engine harness is the ECM\'s nervous system. Every sensor and actuator on the engine has its own circuit: 5 V sensors (boost, oil pressure, rail pressure) use three wires, a 5 V reference, a signal and a sensor return; thermistors such as coolant temperature use two (signal and return); magnetic crank and cam sensors use a twisted pair; actuators such as the intake throttle, EGR valve and VGT use power, ground or PWM control and sometimes a position feedback signal. Injector solenoids get a high-side and a low-side wire each, and those circuits carry 50 to 100 V pulses from the ECM\'s boost circuit.',
+      'Wires are grouped into bundles inside split convoluted loom, taped where each circuit breaks out, and held off hot and moving parts with P-clips. Inline connectors (X1, X2) split the harness into replaceable sections and are the best places to test: unplug one, and you can measure toward the ECM and toward the sensor separately. Every connector is sealed (rear wire seals, an interface seal and a wedge lock that holds the terminals in), because water wicking into a connector is one of the most common causes of intermittent faults.',
+      'Most electrical faults on an engine are in the harness and connectors, not the sensors or the ECM: chafe-through where the loom rubs a bracket, heat damage near the turbo and exhaust, terminals spread by a test probe or pushed out of the connector, green corrosion from water, broken strands where the harness flexes. Find them with the multimeter: voltage drop under load, resistance end to end with the circuit isolated, and a wiggle test while watching the reading.',
+      'The harness on this model is the one the multimeter levels use. Its connectors, segments and routing are the ones you probe on the Electrical page, so a fault in a simulator job sits at a real place on this harness.',
+    ],
+  },
   waterPump: {
     title: 'Water pump and thermostat',
     paras: [
@@ -322,7 +331,7 @@ export const ALIAS: Record<string, string> = {
   rocker: 'rockers', injector: 'injectors', commonRail: 'fuel', waterJacket: 'cooling', liner: 'liners', piston: 'pistons',
   // teardown sub-parts that deserve the full write-up
   pRing1: 'rings', pRing2: 'rings', pRing3: 'rings', pRod: 'rod', pCap: 'rod', pShells: 'mainBearings', vIntake: 'valves',
-  vExhaust: 'valves', fRail: 'fuel', eCooler: 'egr', eValve: 'egr', xoSensors: 'exhaustOutlet', xoDoser: 'exhaustOutlet', ffPrimary: 'fuelFilter', ffSecondary: 'fuelFilter', ecmBox: 'ecm', pBolts: 'rod', pClips: 'pistons', pPin: 'pistons', acpCase: 'airComp', stMotor: 'starter', aBody: 'alternator', bBelt: 'belt', injBody: 'injectors', omFilters: 'oilModule', wpStat: 'waterPump',
+  vExhaust: 'valves', fRail: 'fuel', eCooler: 'egr', eValve: 'egr', xoSensors: 'exhaustOutlet', xoDoser: 'exhaustOutlet', ffPrimary: 'fuelFilter', ffSecondary: 'fuelFilter', ecmBox: 'ecm', ecmHarness: 'harness', hMain: 'harness', hBranch: 'harness', hInj: 'harness', pBolts: 'rod', pClips: 'pistons', pPin: 'pistons', acpCase: 'airComp', stMotor: 'starter', aBody: 'alternator', bBelt: 'belt', injBody: 'injectors', omFilters: 'oilModule', wpStat: 'waterPump',
 };
 export function detailFor(id: string | null | undefined) {
   if (!id) return null;
