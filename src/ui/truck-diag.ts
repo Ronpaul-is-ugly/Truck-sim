@@ -1,0 +1,394 @@
+// Whole truck page: one diagnosis across every system. Same SimEngine as every other page
+// (window.simEngine). It shows the system map with the live cross-system effects, every code from every
+// module in one list, what each system shows, hands-on checks from all systems in one place, and
+// whole-truck jobs scored on the root cause. The logic lives in src/engine/diagnosis.ts; this file draws.
+import './truck-diag.css';
+import {
+  SYSTEMS, SYSTEM_NAME, TRUCK_FAULTS, ENGINE_CHECKS, AIR_CHECKS, DRIVETRAIN_CHECKS, ELECTRICAL_CHECKS,
+  truckCodes, truckStatus, truckLinks, silentModules, applyTruckFault, scoreTruckJob,
+  type SimEngine, type SystemId, type Link, type TruckFault,
+} from '../engine';
+
+declare global {
+  interface Window {
+    simEngine: SimEngine;
+  }
+}
+
+const $ = (id: string) => document.getElementById(id)!;
+const eng = () => window.simEngine;
+const NS = 'http://www.w3.org/2000/svg';
+const BUDGET = 90;
+
+type CheckGroup = 'electrical' | 'engine' | 'brakes' | 'powertrain';
+const CHECKS: Record<CheckGroup, { id: string; label: string; minutes: number }[]> = {
+  electrical: ELECTRICAL_CHECKS,
+  engine: ENGINE_CHECKS,
+  brakes: AIR_CHECKS,
+  powertrain: DRIVETRAIN_CHECKS,
+};
+const CHECK_ACTION: Record<CheckGroup, string> = { electrical: 'electricalCheck', engine: 'engineCheck', brakes: 'airCheck', powertrain: 'drivetrainCheck' };
+
+const U = {
+  group: 'electrical' as CheckGroup,
+  log: [] as { sys: string; label: string; text: string; t: number }[],
+  minutes: 0,
+  job: null as null | { fault: TruckFault; ids: string[]; done: string | null; startT: number },
+  crossOnly: true,
+  sig: '',
+};
+
+// ---------------- markup ----------------
+const sec = $('sec-truck');
+sec.innerHTML = `
+<section class="panel" style="--c:var(--red)">
+  <h2>The whole truck · one diagnosis</h2>
+  <div class="tdTop">
+    <div>
+      <svg id="tdMap" viewBox="0 0 840 340" role="img" aria-label="Map of the truck's systems and the effects passing between them"></svg>
+      <p class="note">Six systems, one truck. Thin lines are the physical ties between them: the belt, the power feeds, the compressor drive, the flywheel, the range air, the exhaust and the CAN bus. When one system pulls another down, an <b style="color:var(--amber)">arrow</b> lights up from the cause side to the system that suffers. Follow the arrows upstream to find where it starts.</p>
+    </div>
+    <div>
+      <div class="lab">Effects passing between systems right now</div>
+      <ol class="tdLinks" id="tdLinks"></ol>
+      <div class="lab" style="margin-top:14px">Drive it</div>
+      <div class="bar tdDrive">
+        <button data-run="cruise">Highway cruise</button>
+        <button data-run="idle">Stop and idle</button>
+        <button data-run="off">Shut off</button>
+        <button data-run="start">Start</button>
+        <button data-run="grade">Pull the grade</button>
+      </div>
+      <div class="small muted" style="margin-top:6px">Some faults only show up a certain way: a weak alternator at idle, a starting fault on a restart, a range fault pulling away from a stop. The batteries are time-compressed, so a dead alternator flattens them in a few minutes instead of an hour.</div>
+    </div>
+  </div>
+</section>
+<section class="panel" style="--c:var(--amber)">
+  <h2>What each system shows</h2>
+  <div class="tdCards" id="tdCards"></div>
+</section>
+<section class="panel" style="--c:var(--blue)">
+  <h2>Every code on the truck <span class="sp"></span><button id="tdClear">Clear codes (DM11)</button></h2>
+  <div id="tdCodes"></div>
+  <p class="note">One list from the scan tool across every module (engine ECM, TCM, ABS, aftertreatment ACM and the cluster), tagged with the system each code points at. A module that has lost power or its bus connection can't report anything: look at which modules are silent as well as what the others say about them.</p>
+</section>
+<div class="row r2">
+  <section class="panel" style="--c:var(--green)">
+    <h2>Hands-on checks, every system</h2>
+    <div class="seg" id="tdGroup">${(['electrical', 'engine', 'brakes', 'powertrain'] as CheckGroup[]).map((g) => `<button data-g="${g}">${SYSTEM_NAME[g]}</button>`).join('')}</div>
+    <div class="bar" id="tdChecks" style="margin-top:10px"></div>
+    <div class="tdLabor" id="tdLabor"></div>
+    <div class="tdLog" id="tdLog"></div>
+  </section>
+  <section class="panel" style="--c:var(--violet)">
+    <h2>Whole-truck job</h2>
+    <div id="tdJob"></div>
+    <details style="margin-top:14px"><summary class="small muted">Instructor: put a fault anywhere on the truck</summary><div id="tdInstr"></div></details>
+  </section>
+</div>
+<section class="panel" style="--c:var(--k-12)">
+  <h2>How to diagnose a whole truck</h2>
+  <ol class="tdHow">
+    <li><b>Verify the complaint.</b> Drive it the way the driver did: at speed, idling, from a stop, a cold start. Note what happens first and what follows.</li>
+    <li><b>Read every module, not just one.</b> Codes in several modules at once usually share a cause. A module that won't answer at all is a clue, not a dead end.</li>
+    <li><b>Power, ground and network first.</b> Low-voltage and lost-communication codes in several modules point at the batteries, charging, a ground or the CAN bus, not at each module.</li>
+    <li><b>Look for the part two systems share.</b> Alternator and water pump on one belt; the compressor on the engine; range shift on supply air; the ABS and TCM on the same power feed and the same bus.</li>
+    <li><b>Prove it with a test before replacing anything.</b> A load test, a charging test, a voltage drop, a master gauge, a leak-down. A code tells you where to look, not what to replace.</li>
+    <li><b>Fix the cause, then clear codes and re-test.</b> The victims should come back on their own. If they don't, there's a second fault.</li>
+  </ol>
+</section>`;
+
+// ---------------- system map ----------------
+const POS: Record<SystemId, [number, number]> = {
+  electrical: [120, 80], engine: [420, 80], aftertreatment: [720, 80],
+  network: [120, 260], brakes: [420, 260], powertrain: [720, 260],
+};
+const TIES: [SystemId, SystemId, string][] = [
+  ['electrical', 'engine', 'belt · power'], ['engine', 'aftertreatment', 'exhaust'], ['electrical', 'network', 'module power'],
+  ['engine', 'brakes', 'compressor'], ['engine', 'powertrain', 'flywheel'], ['brakes', 'powertrain', 'range air'],
+  ['network', 'brakes', 'CAN'], ['electrical', 'brakes', 'ABS feed'],
+];
+const NW = 210;
+const NH = 104;
+function el(tag: string, attrs: Record<string, string | number>, text?: string): SVGElement {
+  const e = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function edgePoint(from: SystemId, to: SystemId, off: number): [number, number, number, number] {
+  const [x1, y1] = POS[from];
+  const [x2, y2] = POS[to];
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len;
+  const ny = dx / len;
+  // leave each box at its border
+  const tx = Math.abs(dx) > 1e-6 ? NW / 2 / Math.abs(dx) : Infinity;
+  const ty = Math.abs(dy) > 1e-6 ? NH / 2 / Math.abs(dy) : Infinity;
+  const t = Math.min(tx, ty) + 0.02;
+  return [x1 + dx * t + nx * off, y1 + dy * t + ny * off, x2 - dx * t + nx * off, y2 - dy * t + ny * off];
+}
+function drawMap(links: Link[]): void {
+  const svg = $('tdMap');
+  svg.textContent = '';
+  const defs = el('defs', {});
+  const m = el('marker', { id: 'tdArr', viewBox: '0 0 10 10', refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' });
+  m.appendChild(el('path', { d: 'M0 0 L10 5 L0 10 z', fill: 'var(--amber)' }));
+  defs.appendChild(m);
+  svg.appendChild(defs);
+  for (const [a, b, label] of TIES) {
+    const [x1, y1, x2, y2] = edgePoint(a, b, 0);
+    svg.appendChild(el('line', { x1, y1, x2, y2, class: 'tdTie' }));
+    svg.appendChild(el('text', { x: (x1 + x2) / 2, y: (y1 + y2) / 2 - 5, class: 'tdTieL', 'text-anchor': 'middle' }, label));
+  }
+  // active effects: one arrow per pair of systems (numbered like the list)
+  const seen = new Map<string, number>();
+  links.forEach((l, i) => {
+    const key = `${l.from}>${l.to}`;
+    if (seen.has(key) || l.from === l.to) return;
+    seen.set(key, i + 1);
+    const back = seen.has(`${l.to}>${l.from}`);
+    const [x1, y1, x2, y2] = edgePoint(l.from, l.to, back ? 9 : 4);
+    svg.appendChild(el('line', { x1, y1, x2, y2, class: 'tdArrow', 'marker-end': 'url(#tdArr)' }));
+    const cx = x1 + (x2 - x1) * 0.42;
+    const cy = y1 + (y2 - y1) * 0.42;
+    svg.appendChild(el('circle', { cx, cy, r: 10, class: 'tdBadge' }));
+    svg.appendChild(el('text', { x: cx, y: cy + 4, class: 'tdBadgeT', 'text-anchor': 'middle' }, String(i + 1)));
+  });
+  const st = truckStatus(eng());
+  for (const s of st) {
+    const [cx, cy] = POS[s.id];
+    const g = el('g', { class: `tdNode lv-${s.level}`, transform: `translate(${cx - NW / 2},${cy - NH / 2})` });
+    g.appendChild(el('rect', { width: NW, height: NH, class: 'tdBox' }));
+    g.appendChild(el('rect', { width: 6, height: NH, class: 'tdStripe' }));
+    g.appendChild(el('text', { x: 16, y: 22, class: 'tdName' }, (SYSTEMS.find((x) => x.id === s.id)!.short).toUpperCase()));
+    if (s.codes) {
+      g.appendChild(el('rect', { x: NW - 46, y: 9, width: 38, height: 18, class: 'tdCodeBox' }));
+      g.appendChild(el('text', { x: NW - 27, y: 22, class: 'tdCodeT', 'text-anchor': 'middle' }, `${s.codes} DTC`));
+    }
+    s.readings.forEach(([k, v], i) => {
+      g.appendChild(el('text', { x: 16, y: 46 + i * 18, class: 'tdRk' }, k));
+      g.appendChild(el('text', { x: NW - 10, y: 46 + i * 18, class: 'tdRv', 'text-anchor': 'end' }, v));
+    });
+    svg.appendChild(g);
+  }
+}
+
+// ---------------- panels ----------------
+const LV = { ok: 'Normal', warn: 'Check', fault: 'Fault', off: 'Key off' };
+function renderCards(): void {
+  $('tdCards').innerHTML = truckStatus(eng())
+    .map((s) => `<div class="tdCard lv-${s.level}"><div class="tdCardH"><b>${s.name}</b><span>${LV[s.level]}${s.codes ? ` · ${s.codes} code${s.codes > 1 ? 's' : ''}` : ''}</span></div>
+      ${s.symptoms.length ? `<ul>${s.symptoms.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<div class="small muted">${s.level === 'off' ? 'Key off.' : 'Nothing out of the ordinary.'}</div>`}</div>`)
+    .join('');
+}
+function renderLinks(links: Link[]): void {
+  $('tdLinks').innerHTML = links.length
+    ? links.map((l) => `<li><span class="tdFrom">${SYSTEM_NAME[l.from]} → ${SYSTEM_NAME[l.to]}</span>${l.text}</li>`).join('')
+    : '<li class="tdNone">None: every system is standing on its own. Any fault is inside one system.</li>';
+}
+function renderCodes(): void {
+  const e = eng();
+  const codes = truckCodes(e);
+  const silent = silentModules(e);
+  const rows = codes
+    .map((c) => `<tr><td>${c.module}</td><td><span class="tdSys">${SYSTEM_NAME[c.system]}</span></td><td class="mono">${c.spn} / ${c.fmi}</td><td>${c.text} · <span class="muted">${c.fmiText}</span></td><td class="mono">${c.oc}</td><td class="mono">${c.lamps || '—'}</td></tr>`)
+    .join('');
+  const sil = silent.map((m) => `<tr class="tdSilent"><td>${m.name}</td><td colspan="5">Not answering on the bus: no power, no ground or no CAN connection</td></tr>`).join('');
+  $('tdCodes').innerHTML = e.state.key === 'off'
+    ? '<p class="muted small">Key off: the modules are asleep. Turn the key on to read codes.</p>'
+    : rows || sil
+      ? `<table class="tdTable"><thead><tr><th>Module</th><th>Points at</th><th>SPN / FMI</th><th>What</th><th>OC</th><th>Lamps</th></tr></thead><tbody>${rows}${sil}</tbody></table>`
+      : '<p class="muted small">No active codes in any module, and every module is answering.</p>';
+}
+function renderChecks(): void {
+  document.querySelectorAll('#tdGroup button').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.g === U.group));
+  $('tdChecks').innerHTML = CHECKS[U.group].map((c) => `<button data-c="${c.id}">${c.label} <span class="muted">${c.minutes} min</span></button>`).join('');
+  renderLog();
+}
+function renderLog(): void {
+  $('tdLabor').innerHTML = `Labor so far <b style="color:${U.minutes > BUDGET ? 'var(--red)' : 'var(--green)'}">${U.minutes} min</b>${U.job ? ` · flat rate ${BUDGET} min` : ''}`;
+  $('tdLog').innerHTML = U.log.length
+    ? U.log.map((l) => `<div><span class="tdSys">${l.sys}</span> <b>${l.label}</b><br>${l.text}</div>`).join('')
+    : '<div class="muted small">Pick a system and run a check. Each one is charged at its book time.</div>';
+}
+function runCheck(id: string): void {
+  const e = eng();
+  const c = CHECKS[U.group].find((x) => x.id === id)!;
+  const r = e.dispatch({ type: CHECK_ACTION[U.group], check: id } as never);
+  e.dispatch({ type: 'labor', what: `${U.group}:${id}`, minutes: c.minutes });
+  U.minutes += c.minutes;
+  U.log.unshift({ sys: SYSTEM_NAME[U.group], label: c.label, text: r.text ?? '', t: e.timeMs });
+  U.log = U.log.slice(0, 20);
+  renderLog();
+}
+
+// ---------------- jobs ----------------
+function answerOptions(): string {
+  return SYSTEMS.map((s) => {
+    const list = TRUCK_FAULTS.filter((f) => f.system === s.id);
+    if (!list.length) return '';
+    return `<optgroup label="${s.name}">${list.map((f) => `<option value="${f.id}">${f.label}</option>`).join('')}</optgroup>`;
+  }).join('');
+}
+function renderJob(): void {
+  const j = U.job;
+  if (!j) {
+    $('tdJob').innerHTML = `<p class="small">The truck comes in with a complaint. The fault could be anywhere: engine, charging, air brakes, powertrain, aftertreatment or the network. Find the <b>root cause</b>. Naming a system that was only a victim of another one scores nothing.</p>
+      <label class="small"><input type="checkbox" id="tdCross" ${U.crossOnly ? 'checked' : ''}> Only faults that cross systems (the hard ones)</label>
+      <div class="bar" style="margin-top:10px"><button class="dark" id="tdStart">Start a job</button></div>`;
+    return;
+  }
+  const f = j.fault;
+  if (!j.done) {
+    $('tdJob').innerHTML = `<div class="egCard"><div class="lab">Driver complaint</div>${f.complaint}</div>
+      <p class="small muted">Drive it, read every module, run checks on any system, then name the root cause.</p>
+      <div class="lab">Root cause</div>
+      <select id="tdAns" style="width:100%"><option value="">Choose the part that failed…</option>${answerOptions()}</select>
+      <div class="bar" style="margin-top:10px"><button class="dark" id="tdSubmit">Submit diagnosis</button><button id="tdGiveUp">Show me</button></div>`;
+    return;
+  }
+  const r = scoreTruckJob(f.id, j.done, U.minutes, BUDGET);
+  const victims = f.victims.length ? `<p class="small"><b>Victims</b> (systems that showed symptoms with nothing wrong in them): ${f.victims.map((v) => SYSTEM_NAME[v]).join(', ')}.</p>` : '';
+  $('tdJob').innerHTML = `<div class="egCard tdResult v-${r.verdict.replace(' ', '-')}"><div class="lab">Score ${r.score} / 100</div><b>${r.text}</b></div>
+    <p class="small"><b>Root cause:</b> ${f.label} (${SYSTEM_NAME[f.system]}).</p>
+    <p class="small">${f.found}</p>${victims}
+    <div class="bar"><button class="dark" id="tdNext">Fix it and start the next job</button></div>`;
+}
+function startJob(): void {
+  const e = eng();
+  const pool = TRUCK_FAULTS.filter((f) => !U.crossOnly || f.cross);
+  const f = pool[Math.floor(Math.random() * pool.length)];
+  resetAll();
+  drive('cruise');
+  const ids = applyTruckFault(e, f.id);
+  U.job = { fault: f, ids, done: null, startT: e.timeMs };
+  renderJob();
+}
+function resetAll(): void {
+  const b = document.getElementById('btnReset') as HTMLButtonElement | null;
+  if (b) b.click();
+  else eng().resetTruck();
+  U.log = [];
+  U.minutes = 0;
+  U.job = null;
+}
+
+// ---------------- vehicle controls (drive the shared Vehicle control panel) ----------------
+const vc = (sel: string) => document.querySelector(sel) as HTMLElement | null;
+function setKey(k: 'off' | 'on' | 'run'): void {
+  const e = eng();
+  if (e.state.key === k) return;
+  const b = vc(`#keySeg button[data-k="${k}"]`) as HTMLButtonElement | null;
+  if (b) b.click();
+  else e.dispatch({ type: 'setKey', key: k });
+}
+function setSelect(id: string, v: string): void {
+  const s = vc(id) as HTMLSelectElement | null;
+  if (s && s.value !== v) {
+    s.value = v;
+    s.dispatchEvent(new Event('change'));
+  }
+}
+function setMph(mph: number): void {
+  const s = vc('#mphSlider') as HTMLInputElement | null;
+  if (s) {
+    s.value = String(mph);
+    s.dispatchEvent(new Event('input'));
+    s.dispatchEvent(new Event('change'));
+  }
+  const e = eng();
+  if (e.state.driver.setMph !== mph) e.dispatch({ type: 'setTargetSpeed', mph });
+}
+function drive(what: string): void {
+  const e = eng();
+  switch (what) {
+    case 'cruise': setKey('run'); if (e.state.driver.parkBrake) e.dispatch({ type: 'setParkBrake', applied: false }); setSelect('#loadSel', 'loaded'); setMph(62); break;
+    case 'grade': setKey('run'); if (e.state.driver.parkBrake) e.dispatch({ type: 'setParkBrake', applied: false }); setSelect('#loadSel', 'grade'); setMph(50); break;
+    case 'idle': setKey('run'); setMph(0); break;
+    case 'off': setMph(0); e.state.speedMph = 0; setKey('off'); break;
+    case 'start': setKey('off'); setTimeout(() => setKey('run'), 400); break;
+  }
+}
+
+// ---------------- events ----------------
+$('tdGroup').addEventListener('click', (ev) => {
+  const b = (ev.target as HTMLElement).closest('button[data-g]') as HTMLElement | null;
+  if (!b) return;
+  U.group = b.dataset.g as CheckGroup;
+  renderChecks();
+});
+$('tdChecks').addEventListener('click', (ev) => {
+  const b = (ev.target as HTMLElement).closest('button[data-c]') as HTMLElement | null;
+  if (b) runCheck(b.dataset.c!);
+});
+sec.querySelector('.tdDrive')!.addEventListener('click', (ev) => {
+  const b = (ev.target as HTMLElement).closest('button[data-run]') as HTMLElement | null;
+  if (b) drive(b.dataset.run!);
+});
+$('tdClear').addEventListener('click', () => {
+  eng().scan.clearCodes();
+  U.sig = '';
+  renderCodes();
+});
+$('tdJob').addEventListener('click', (ev) => {
+  const t = ev.target as HTMLElement;
+  if (t.id === 'tdStart') startJob();
+  if (t.id === 'tdNext') {
+    resetAll();
+    drive('cruise');
+    renderJob();
+    renderLog();
+  }
+  if (t.id === 'tdSubmit' && U.job) {
+    const v = ($('tdAns') as HTMLSelectElement).value;
+    if (!v) return;
+    U.job.done = v;
+    eng().dispatch({ type: 'submitDiagnosis', circuit: 'truck', location: TRUCK_FAULTS.find((x) => x.id === v)!.system, kind: v });
+    renderJob();
+  }
+  if (t.id === 'tdGiveUp' && U.job) {
+    U.job.done = '(none)';
+    renderJob();
+  }
+});
+$('tdJob').addEventListener('change', (ev) => {
+  const t = ev.target as HTMLInputElement;
+  if (t.id === 'tdCross') U.crossOnly = t.checked;
+});
+function renderInstr(): void {
+  $('tdInstr').innerHTML = `<p class="small muted">Puts the fault on openly (no scoring). Reset the truck from the Vehicle control panel to take it off.</p>` +
+    SYSTEMS.map((s) => {
+      const list = TRUCK_FAULTS.filter((f) => f.system === s.id);
+      if (!list.length) return '';
+      return `<div class="lab" style="margin-top:8px">${s.name}</div><div class="bar">${list.map((f) => `<button data-f="${f.id}" class="${f.cross ? 'tdX' : ''}">${f.label}</button>`).join('')}</div>`;
+    }).join('');
+}
+$('tdInstr').addEventListener('click', (ev) => {
+  const b = (ev.target as HTMLElement).closest('button[data-f]') as HTMLElement | null;
+  if (!b) return;
+  applyTruckFault(eng(), b.dataset.f!);
+  b.classList.add('on');
+});
+
+// ---------------- refresh ----------------
+function refresh(): void {
+  if (document.body.dataset.page !== 'truck') return;
+  const e = eng();
+  if (!e) return;
+  const links = truckLinks(e);
+  drawMap(links);
+  const sig = JSON.stringify([links.map((l) => l.text), truckStatus(e).map((s) => [s.level, s.symptoms, s.codes]), truckCodes(e).map((c) => `${c.ecu}${c.spn}/${c.fmi}/${c.oc}`), silentModules(e).length, e.state.key]);
+  if (sig !== U.sig) {
+    U.sig = sig;
+    renderLinks(links);
+    renderCards();
+    renderCodes();
+  }
+}
+renderChecks();
+renderJob();
+renderInstr();
+setInterval(refresh, 500);

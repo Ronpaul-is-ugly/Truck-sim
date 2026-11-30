@@ -36,6 +36,9 @@ export class Abs extends ControlModule {
     if (v !== null && v < 10.5) c.push(this.cond('abspwr', 4));
     return c;
   }
+  protected onBrownout(): void {
+    this.env.outputs.abs.absEnabled = false;
+  }
   protected updateOutputs(): void {
     const mine = new Set([...WHEELS, 'abspwr']);
     this.env.outputs.abs.absEnabled = !this.dtc.list('pending').concat(this.dtc.list('active')).some((d) => mine.has(d.cid));

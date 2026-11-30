@@ -11,6 +11,7 @@ import { PowertrainSystem, computeVehicle } from './physics/powertrain';
 import { AirBrakeSystem, airInspect, canReleasePark } from './physics/airbrakes';
 import { EngineMechSystem, engineInspect } from './physics/enginemech';
 import { DrivetrainSystem, drivetrainInspect } from './physics/drivetrain';
+import { ChargingSystem, electricalInspect, initialPower } from './physics/charging';
 import { NoxSensors } from './devices/nox';
 import { defaultOutputs, type ModuleOutputs } from './modules/outputs';
 import { Ecm } from './modules/ecm';
@@ -82,6 +83,7 @@ export class SimEngine {
     this.scan = new ScanTool({ bus: this.bus, now: () => this.t, log: (ty, a, r) => this.log.add(this.t, ty, a, r) });
 
     const builtIn: System[] = [
+      new ChargingSystem(),
       new PowertrainSystem(),
       new DrivetrainSystem(),
       new EngineMechSystem(),
@@ -155,6 +157,7 @@ export class SimEngine {
     if (this.refCache && this.refCache.t === this.t) return this.refCache.s;
     const s = structuredClone(this.state);
     s.conditions = { ...s.conditions, dpf: 'normal' };
+    s.power = initialPower(s.key);
     computeVehicle(s, null, defaultOutputs(), () => 0);
     this.refCache = { t: this.t, s };
     return s;
@@ -213,6 +216,8 @@ export class SimEngine {
         return { ok: true, text: drivetrainInspect(s, this.faults, a.check) };
       case 'engineCheck':
         return { ok: true, text: engineInspect(s, this.faults, a.check) };
+      case 'electricalCheck':
+        return { ok: true, text: electricalInspect(s, this.faults, a.check) };
       case 'unplug':
       case 'plug': {
         const set = h.unplugged.get(a.circuit) ?? new Set<number>();
@@ -304,6 +309,7 @@ export class SimEngine {
     h.spinning.clear();
     this.wiggles = [];
     for (const m of Object.values(this.modules)) m.dtc.reset();
+    this.state.power = initialPower(this.state.key);
     this.bus.clearHistory();
     this.electrical.invalidate();
   }

@@ -1,0 +1,53 @@
+/* Whole truck page (src/ui/truck-diag.ts). Tek tokens only; signal colours carry meaning. */
+.tdTop{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:900px){.tdTop{grid-template-columns:1fr}}
+#tdMap{width:100%;height:auto;background:var(--k-1);border:1px solid var(--line)}
+.tdTie{stroke:var(--k-6);stroke-width:1.5;stroke-dasharray:4 4}
+.tdTieL{fill:var(--k-9);font:10px var(--f-mono);letter-spacing:.06em}
+.tdArrow{stroke:var(--amber);stroke-width:3}
+.tdBadge{fill:var(--amber)}
+.tdBadgeT{fill:var(--k-0);font:600 11px var(--f-mono)}
+.tdBox{fill:var(--k-2);stroke:var(--line2);stroke-width:1}
+.tdStripe{fill:var(--k-7)}
+.tdNode.lv-ok .tdStripe{fill:var(--green)}
+.tdNode.lv-warn .tdStripe{fill:var(--amber)}
+.tdNode.lv-fault .tdStripe{fill:var(--red)}
+.tdNode.lv-fault .tdBox{stroke:var(--red)}
+.tdNode.lv-off{opacity:.55}
+.tdName{fill:var(--k-14);font:600 11px var(--f-mono);letter-spacing:.1em}
+.tdRk{fill:var(--k-10);font:12px var(--f-sans)}
+.tdRv{fill:var(--k-15);font:500 12px var(--f-mono)}
+.tdCodeBox{fill:var(--red-tint);stroke:var(--red)}
+.tdCodeT{fill:var(--red-lt);font:600 10px var(--f-mono)}
+.tdLinks{margin:0;padding-left:22px;font-size:13.5px}
+.tdLinks li{padding:5px 0;border-bottom:1px solid var(--line)}
+.tdLinks li::marker{color:var(--amber);font-family:var(--f-mono);font-weight:600}
+.tdLinks .tdNone{list-style:none;margin-left:-22px;color:var(--muted)}
+.tdFrom{display:block;font:500 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--amber)}
+.tdCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.tdCard{background:var(--k-3);border:1px solid var(--line);border-left:5px solid var(--k-7);padding:10px 12px;font-size:13.5px}
+.tdCard.lv-ok{border-left-color:var(--green)}
+.tdCard.lv-warn{border-left-color:var(--amber)}
+.tdCard.lv-fault{border-left-color:var(--red)}
+.tdCard ul{margin:6px 0 0;padding-left:18px}
+.tdCardH{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tdCardH span{font:500 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tdTable{width:100%;border-collapse:collapse;font-size:13px}
+.tdTable th{text-align:left;font:500 10px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line2);padding:6px 8px}
+.tdTable td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
+.tdTable .mono{font-family:var(--f-mono)}
+.tdSilent td{color:var(--red-lt)}
+.tdSys{display:inline-block;font:500 10px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line2);padding:1px 6px;color:var(--k-12)}
+#tdCodes{overflow-x:auto}
+#tdChecks button{text-align:left}
+.tdLabor{margin:10px 0 6px;font-size:13px}
+.tdLog{font-size:13px;max-height:320px;overflow:auto}
+.tdLog>div{padding:6px 0;border-bottom:1px solid var(--line)}
+.tdResult.v-correct{border-left:5px solid var(--green)}
+.tdResult.v-right-system{border-left:5px solid var(--amber)}
+.tdResult.v-victim,.tdResult.v-wrong{border-left:5px solid var(--red)}
+#tdInstr button.tdX{border-color:var(--amber)}
+#tdInstr button.on{background:var(--red-tint);border-color:var(--red)}
+.tdHow{margin:0;padding-left:20px;font-size:14px;line-height:1.5}
+.tdHow li{margin-bottom:6px}
+#tdGroup{flex-wrap:wrap}

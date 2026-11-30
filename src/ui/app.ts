@@ -390,10 +390,11 @@ $('loadSel').addEventListener('change',e=>{eng.dispatch({type:'setLoad',load:e.t
 $('roadSel').addEventListener('change',e=>{eng.dispatch({type:'setRoad',road:e.target.value});});
 $('btnBrake').addEventListener('click',()=>{if(S.ctrl.key==='run'&&S.mphAct>1){eng.dispatch({type:'brake'});updateCtrlUI();}});
 // ===================== tab navigation =====================
-const TABNAMES=['learn','faults','engine','air','drive','scan','meter','bus','codes','reference'];
+const TABNAMES=['learn','faults','truck','engine','air','drive','scan','meter','bus','codes','reference'];
 // Each system is its own page; the tool tabs share the Diagnostic tools page. One SimEngine behind all of them.
-const PAGEOF={learn:'learn',engine:'engine',air:'air',drive:'drive',meter:'meter',bus:'can',scan:'tools',faults:'tools',codes:'tools',reference:'tools'};
+const PAGEOF={learn:'learn',truck:'truck',engine:'engine',air:'air',drive:'drive',meter:'meter',bus:'can',scan:'tools',faults:'tools',codes:'tools',reference:'tools'};
 const PAGES={learn:['Technician course','Diesel engine and truck systems, organized on the ASE medium/heavy truck test areas'],
+  truck:['Whole truck diagnosis','Engine, charging, air brakes, powertrain, aftertreatment and the network as one truck: every code, every cross-system effect, one diagnosis'],
   engine:['Diesel engine fundamentals','Construction, the four-stroke cycle, timing and mechanical diagnosis on a Tier 4 inline six'],
   air:['Air brake system','Compressor, governor, dryer, tanks, foot valve, relay valve and chambers on the same truck'],
   drive:['Powertrain: transmission & drive axles','Clutch, 10-speed transmission, driveshaft, inter-axle and wheel differentials on the same truck'],
