@@ -21,8 +21,8 @@
 .egParts{display:grid;grid-template-columns:1fr;gap:10px}
 #egPartsSvg{width:100%;max-height:520px;background:var(--k-2);border:1px solid var(--line)}
 #egPartsSvg [data-part]{cursor:pointer;transition:opacity .15s}
-#egPartsSvg [data-part]:hover{filter:brightness(1.5)}
-#egPartsSvg [data-part].sel{filter:brightness(1.6) drop-shadow(0 0 5px var(--k-15))}
+#egPartsSvg [data-part]:hover{filter:brightness(1.4)}
+#egPartsSvg [data-part].sel{filter:brightness(1.5) drop-shadow(0 0 1.5px var(--blue)) drop-shadow(0 0 1.5px var(--blue))}
 #egPartsSvg [data-part].dim{opacity:.35}
 .egCard{background:var(--k-3);border:1px solid var(--line);padding:10px 12px;font-size:14px}
 .egCard h4{margin:0 0 6px;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--k-15)}

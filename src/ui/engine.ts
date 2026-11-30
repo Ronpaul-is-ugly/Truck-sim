@@ -4,6 +4,7 @@
 // read, and the mystery faults set real J1939 codes. This file only draws and dispatches actions; the
 // physics lives in src/engine/physics/enginemech.ts.
 import './engine.css';
+import * as FK from '../curriculum/fig-kit';
 import { mountCycle } from './engine-cycle';
 import { mountTiming } from './engine-timing';
 import { mountTeardown } from './engine-teardown';
@@ -134,30 +135,35 @@ function part(id: string, draw: (g: SVGGElement) => void) {
   draw(g);
   groups[id] = g;
 }
-const IRON = '#3a3a3a', STEEL = '#b3b3b3', BRIGHT = '#cccccc';
-part('oilPan', (g) => el(g, 'path', { d: 'M120 470 H440 L420 585 H140 Z', fill: '#1f1f1f', stroke: '#8a5c0a' }));
-part('block', (g) => el(g, 'path', { d: 'M140 200 H420 V330 L445 470 H405 L385 330 V215 H175 V330 L155 470 H115 L140 330 Z', fill: IRON, stroke: '#4d4d4d' }));
-part('waterJacket', (g) => { el(g, 'rect', { x: 150, y: 212, width: 18, height: 112, fill: '#1d4f80' }); el(g, 'rect', { x: 392, y: 212, width: 18, height: 112, fill: '#1d4f80' }); el(g, 'rect', { x: 215, y: 150, width: 18, height: 22, fill: '#1d4f80' }); el(g, 'rect', { x: 327, y: 150, width: 18, height: 22, fill: '#1d4f80' }); });
-part('liner', (g) => { el(g, 'rect', { x: 170, y: 200, width: 10, height: 140, fill: '#666666' }); el(g, 'rect', { x: 380, y: 200, width: 10, height: 140, fill: '#666666' }); });
-part('rod', (g) => el(g, 'path', { d: 'M270 262 L292 262 L312 420 L284 424 Z', fill: STEEL, stroke: '#666666' }));
-part('piston', (g) => el(g, 'path', { d: 'M182 222 H378 V290 H182 Z M245 222 Q280 244 315 222 Z', fill: BRIGHT, 'fill-rule': 'evenodd', stroke: '#b3b3b3' }));
-part('rings', (g) => { for (const y of [229, 238, 249]) { el(g, 'rect', { x: 180, y, width: 16, height: 5, fill: '#ffb020' }); el(g, 'rect', { x: 364, y, width: 16, height: 5, fill: '#ffb020' }); } });
-part('crankshaft', (g) => { el(g, 'circle', { cx: 280, cy: 445, r: 46, fill: '#4d4d4d', stroke: '#666666' }); el(g, 'path', { d: 'M236 455 A46 46 0 0 0 324 455 L300 470 H260 Z', fill: '#808080' }); el(g, 'circle', { cx: 298, cy: 422, r: 15, fill: BRIGHT }); });
-part('mainBearings', (g) => { el(g, 'path', { d: 'M248 445 A32 32 0 0 0 312 445', fill: 'none', stroke: '#ffb020', 'stroke-width': 6 }); el(g, 'rect', { x: 236, y: 476, width: 88, height: 18, fill: '#666666' }); });
-part('oilPump', (g) => { el(g, 'rect', { x: 355, y: 495, width: 44, height: 26, fill: '#8a5c0a', stroke: '#ffb020' }); el(g, 'path', { d: 'M377 521 V568 H340', stroke: '#ffb020', 'stroke-width': 5, fill: 'none' }); el(g, 'rect', { x: 322, y: 562, width: 22, height: 10, fill: '#ffb020' }); });
-part('headGasket', (g) => el(g, 'rect', { x: 140, y: 193, width: 280, height: 7, fill: '#ffb020' }));
-part('head', (g) => el(g, 'path', { d: 'M140 80 H420 V193 H140 Z', fill: '#2a2a2a', stroke: '#4d4d4d' }));
-part('intakeManifold', (g) => { el(g, 'path', { d: 'M40 110 H140 V170 H40 Z', fill: '#1d4f80', stroke: '#1d4f80' }); el(g, 'path', { d: 'M140 120 H200 Q235 125 238 185 H218 Q215 150 190 160 H140 Z', fill: '#2a2a2a' }); });
-part('exhaustManifold', (g) => { el(g, 'path', { d: 'M420 125 H480 V175 H420 Z', fill: '#3a3a3a', stroke: '#8a1f18' }); el(g, 'path', { d: 'M420 128 H370 Q328 132 324 185 H344 Q348 155 370 160 H420 Z', fill: '#2a2a2a' }); });
-part('valves', (g) => { for (const x of [228, 332]) { el(g, 'rect', { x: x - 3, y: 105, width: 6, height: 78, fill: STEEL }); el(g, 'path', { d: `M${x - 16} 192 L${x - 3} 182 H${x + 3} L${x + 16} 192 Z`, fill: BRIGHT }); } });
-part('injector', (g) => { el(g, 'rect', { x: 273, y: 60, width: 14, height: 120, fill: '#666666', stroke: '#808080' }); el(g, 'path', { d: 'M275 180 L280 194 L285 180 Z', fill: '#808080' }); });
-part('commonRail', (g) => { el(g, 'rect', { x: 150, y: 52, width: 60, height: 16, rx: 8, fill: '#8a5c0a', stroke: '#ffb020' }); el(g, 'path', { d: 'M210 60 H273', stroke: '#ffb020', 'stroke-width': 3, fill: 'none' }); });
-part('rocker', (g) => { el(g, 'path', { d: 'M222 100 L300 88 L306 98 L226 110 Z', fill: STEEL }); el(g, 'path', { d: 'M338 100 L374 92 L378 102 L340 110 Z', fill: STEEL }); });
-part('camshaft', (g) => { el(g, 'circle', { cx: 380, cy: 70, r: 15, fill: '#666666' }); el(g, 'ellipse', { cx: 384, cy: 82, rx: 13, ry: 19, fill: '#b3b3b3', transform: 'rotate(-20 384 82)' }); });
-part('valveCover', (g) => el(g, 'path', { d: 'M150 80 V40 Q150 24 168 24 H392 Q410 24 410 40 V80 Z', fill: '#2a2a2a', stroke: '#4d4d4d', 'fill-opacity': 0.55 }));
-part('turbo', (g) => { el(g, 'circle', { cx: 505, cy: 175, r: 32, fill: '#4d4d4d', stroke: '#ff3b30' }); el(g, 'circle', { cx: 505, cy: 95, r: 28, fill: '#4d4d4d', stroke: '#4ea4ff' }); el(g, 'rect', { x: 501, y: 120, width: 8, height: 30, fill: STEEL }); el(g, 'path', { d: 'M480 150 H470', stroke: '#ff3b30', 'stroke-width': 10 }); el(g, 'path', { d: 'M505 67 V14 H60 V108', stroke: '#1d4f80', 'stroke-width': 8, fill: 'none', 'stroke-dasharray': '2 0' }); });
-txt(ps, 300, 10, 'compressed air → charge air cooler → intake', { 'text-anchor': 'middle', 'font-size': 9, fill: '#4ea4ff' });
-txt(ps, 8, 596, 'Inline six, viewed from the front. Cut through one cylinder.', { 'font-size': 9 });
+// Drawn in the Tek drafting style: cut cast iron is hatched, moving parts are plain metal, fluids and signal parts
+// carry their signal colour. Parts stay unlabelled so the identify drill still works.
+function partS(id: string, html: string) { part(id, (g) => { g.insertAdjacentHTML('beforeend', html); }); }
+ps.insertAdjacentHTML('beforeend', `<defs><pattern id="egHatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="${FK.BODY}"/><line x1="0" y1="0" x2="0" y2="5" stroke="${FK.EDGE}" stroke-width="1"/></pattern><pattern id="egHatch2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="7" height="7" fill="${FK.BODY}"/><line x1="0" y1="0" x2="0" y2="7" stroke="${FK.EDGE}" stroke-width="1"/></pattern></defs>`);
+const H = (d: string, alt = false) => `<path d="${d}" fill="url(#${alt ? 'egHatch2' : 'egHatch'})" stroke="${FK.INK2}" stroke-width="1" stroke-linejoin="round"/>`;
+const M = (d: string, c = FK.INK2, f = FK.METAL) => `<path d="${d}" fill="${f}" stroke="${c}" stroke-width="1" stroke-linejoin="round"/>`;
+ps.insertAdjacentHTML('beforeend', FK.centre('M280 30 V560'));
+partS('oilPan', M('M118 472 H442 L430 520 L418 586 H142 L130 520 Z', FK.EDGE, FK.BODY) + `<rect x="144" y="540" width="272" height="44" fill="${FK.AMB.tint}"/>` + FK.ln('M146 540 H414', FK.AMB.dk, 1, { dash: '3 2' }));
+partS('block', H('M140 200 H420 V330 L446 472 H404 L386 330 V214 H392 V200 Z M140 200 H168 V214 H174 V330 L156 472 H114 L140 330 Z'));
+partS('waterJacket', [[150, 214, 18, 110], [392, 214, 18, 110], [214, 146, 20, 26], [326, 146, 20, 26]].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${FK.BLU.tint}" stroke="${FK.BLU.base}" stroke-width="1"/>`).join(''));
+partS('liner', H('M168 200 H180 V340 H168 Z', true) + H('M380 200 H392 V340 H380 Z', true));
+partS('rod', M('M272 262 H290 L310 410 L288 414 Z') + FK.ln('M281 270 L298 404', FK.EDGE, 1) + FK.circ(281, 262, 9, FK.INK2, FK.BODY2, 1));
+partS('piston', M('M182 222 H244 C250 246 270 250 280 236 C290 250 310 246 316 222 H378 V292 H182 Z', FK.INK2, FK.BODY2) + FK.ln('M182 256 H378', FK.EDGE, 1) + FK.circ(281, 262, 12, FK.EDGE, FK.BG, 1));
+partS('rings', [229, 238, 248].map((y) => `<rect x="180" y="${y}" width="16" height="5" fill="${FK.AMB.tint}" stroke="${FK.AMB.base}" stroke-width="1"/><rect x="364" y="${y}" width="16" height="5" fill="${FK.AMB.tint}" stroke="${FK.AMB.base}" stroke-width="1"/>`).join(''));
+partS('crankshaft', M('M234 452 A48 48 0 0 0 326 452 L300 476 H260 Z', FK.EDGE, FK.BODY) + FK.circ(280, 445, 28, FK.INK2, FK.METAL, 1) + M('M280 445 L299 416 L312 426 L292 452 Z', FK.EDGE, FK.BODY) + FK.circ(299, 420, 15, FK.INK2, FK.BODY2, 1) + FK.dot(280, 445, 2, FK.MUTED) + FK.ln('M286 454 Q300 440 300 428', FK.AMB.dk, 1, { dash: '2 2' }));
+partS('mainBearings', `<path d="M250 445 A30 30 0 0 0 310 445" fill="none" stroke="${FK.AMB.base}" stroke-width="4"/>` + H('M234 478 H326 V496 H234 Z'));
+partS('oilPump', `<rect x="352" y="494" width="48" height="28" fill="${FK.BODY2}" stroke="${FK.AMB.base}" stroke-width="1"/><circle cx="366" cy="508" r="8" fill="none" stroke="${FK.AMB.base}"/><circle cx="386" cy="508" r="8" fill="none" stroke="${FK.AMB.base}"/>` + FK.ln('M376 522 V566 H344', FK.AMB.base, 3) + `<rect x="320" y="562" width="24" height="10" fill="${FK.BG}" stroke="${FK.AMB.base}"/>`);
+partS('headGasket', `<rect x="140" y="193" width="280" height="7" fill="${FK.AMB.tint}" stroke="${FK.AMB.base}" stroke-width="1"/>`);
+partS('head', H('M140 80 H420 V193 H344 L330 184 H310 V160 H250 V184 H230 L216 193 H140 Z'));
+partS('intakeManifold', `<path d="M40 110 H140 V170 H40 Z" fill="${FK.BLU.tint}" stroke="${FK.BLU.base}" stroke-width="1"/>` + M('M140 120 H200 Q235 125 238 185 H218 Q215 150 190 160 H140 Z', FK.BLU.base, FK.BG) + FK.ln('M60 140 H120', FK.BLU.base, 1.5) + `<path d="M118 136 L126 140 L118 144 Z" fill="${FK.BLU.base}"/>`);
+partS('exhaustManifold', `<path d="M420 125 H480 V175 H420 Z" fill="${FK.RED.tint}" stroke="${FK.RED.base}" stroke-width="1"/>` + M('M420 128 H370 Q328 132 324 185 H344 Q348 155 370 160 H420 Z', FK.RED.base, FK.BG) + FK.ln('M436 150 H468', FK.RED.base, 1.5) + `<path d="M466 146 L474 150 L466 154 Z" fill="${FK.RED.base}"/>`);
+partS('valves', [228, 332].map((x) => M(`M${x - 3} 104 H${x + 3} V182 H${x - 3} Z`) + M(`M${x - 16} 193 L${x - 3} 182 H${x + 3} L${x + 16} 193 Z`) + FK.coil(x, 112, 140, 9, 4, FK.MUTED) + `<rect x="${x - 11}" y="108" width="22" height="4" fill="${FK.METAL}" stroke="${FK.EDGE}"/>`).join(''));
+partS('injector', M('M273 60 H287 V170 L284 182 H276 L273 170 Z', FK.INK2, FK.BODY2) + `<rect x="275" y="70" width="10" height="20" fill="${FK.BLU.tint}" stroke="${FK.BLU.base}" stroke-width="1"/>` + FK.ln('M280 182 L272 194 M280 182 V196 M280 182 L288 194', FK.RED.lt, 1));
+partS('commonRail', `<rect x="150" y="52" width="60" height="16" fill="${FK.RED.tint}" stroke="${FK.RED.base}" stroke-width="1"/>` + FK.ln('M210 60 H273', FK.RED.base, 2));
+partS('rocker', M('M222 100 L300 88 L306 98 L226 110 Z') + M('M338 100 L374 92 L378 102 L340 110 Z') + FK.circ(300, 94, 4, FK.EDGE, FK.BG, 1));
+partS('camshaft', FK.circ(380, 70, 15, FK.INK2, FK.BODY2, 1) + M('M380 55 C398 55 404 80 392 96 C386 104 374 104 368 96 C358 82 362 55 380 55 Z', FK.AMB.base, 'none') + FK.dot(380, 70, 2, FK.MUTED));
+partS('valveCover', `<path d="M150 80 V30 H410 V80" fill="${FK.BODY}" fill-opacity=".5" stroke="${FK.EDGE}" stroke-width="1"/>` + FK.ln('M150 36 H410', FK.HAIR, 1));
+partS('turbo', `<circle cx="505" cy="175" r="32" fill="${FK.BODY2}" stroke="${FK.RED.base}"/><circle cx="505" cy="175" r="12" fill="${FK.BG}" stroke="${FK.RED.base}"/><circle cx="505" cy="95" r="28" fill="${FK.BODY2}" stroke="${FK.BLU.base}"/><circle cx="505" cy="95" r="10" fill="${FK.BG}" stroke="${FK.BLU.base}"/>` + M('M501 120 H509 V146 H501 Z') + FK.ln('M480 150 H470', FK.RED.base, 6) + FK.ln('M505 67 V14 H60 V108', FK.BLU.base, 2, { dash: '6 3' }));
+ps.insertAdjacentHTML('beforeend', FK.mono(300, 10, 'boost → charge air cooler → intake', FK.BLU.lt, 'middle', 8) + FK.mono(12, 596, 'Inline six · section through cylinder 1 · hatched = cut iron', FK.MUTED, 'start', 8));
 
 function partHTML(id: string | null, hint: string) {
   const c = id ? ENGINE_COMPONENTS.find((x) => x.id === id) : null;
