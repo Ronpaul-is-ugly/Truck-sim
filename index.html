@@ -68,19 +68,49 @@
       </ul>
       </div><div>
       <h3>What the voltages do</h3>
-      <svg viewBox="0 0 460 200" style="width:100%;max-width:460px;background:var(--k-2);border:1px solid var(--k-5)">
-        <g font-family="IBM Plex Mono,monospace" font-size="11" fill="#b3b3b3">
-          <text x="8" y="44">3.5 V</text><text x="8" y="94">2.5 V</text><text x="8" y="144">1.5 V</text>
-        </g>
-        <g stroke="#2a2a2a"><line x1="50" y1="40" x2="450" y2="40"/><line x1="50" y1="90" x2="450" y2="90"/><line x1="50" y1="140" x2="450" y2="140"/></g>
-        <path d="M50 88 H130 V40 H230 V88 H290 V40 H350 V88 H450" fill="none" stroke="#ffb020" stroke-width="3"/>
-        <path d="M50 92 H130 V140 H230 V92 H290 V140 H350 V92 H450" fill="none" stroke="#3fd47f" stroke-width="3"/>
-        <g font-family="Inter Tight, sans-serif" font-size="12" fill="#e6e6e6" text-anchor="middle">
-          <text x="90" y="118">recessive (1)</text><text x="180" y="170">dominant (0)</text><text x="260" y="118">recessive</text><text x="320" y="170">dominant</text>
-        </g>
-        <text x="440" y="34" text-anchor="end" font-size="11" fill="#ffb020" font-family="Inter Tight, sans-serif">CAN-H</text>
-        <text x="440" y="158" text-anchor="end" font-size="11" fill="#3fd47f" font-family="Inter Tight, sans-serif">CAN-L</text>
-        <text x="230" y="194" text-anchor="middle" font-size="11" fill="#b3b3b3" font-family="Inter Tight, sans-serif">Idle: both ≈ 2.5 V. Dominant: about 2 V apart. A module reads the difference.</text>
+      <svg viewBox="0 0 460 300" style="width:100%;max-width:460px" role="img" aria-label="CAN-H and CAN-L voltages and the differential signal">
+        <text x="8" y="14" font-family="IBM Plex Mono,monospace" font-size="8.5" letter-spacing=".06em" fill="#999999">A · BUS VOLTAGE TO GROUND</text>
+        <line x1="60" y1="22" x2="60" y2="270" stroke="#1f1f1f"/>
+        <text x="79.0" y="34" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#666666">1</text>
+        <line x1="98" y1="22" x2="98" y2="270" stroke="#1f1f1f"/>
+        <text x="117.0" y="34" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#666666">1</text>
+        <rect x="136" y="22" width="38" height="128" fill="#171717"/>
+        <line x1="136" y1="22" x2="136" y2="270" stroke="#1f1f1f"/>
+        <text x="155.0" y="34" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#cccccc">0</text>
+        <rect x="174" y="22" width="38" height="128" fill="#171717"/>
+        <line x1="174" y1="22" x2="174" y2="270" stroke="#1f1f1f"/>
+        <text x="193.0" y="34" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#cccccc">0</text>
+        <line x1="212" y1="22" x2="212" y2="270" stroke="#1f1f1f"/>
+        <text x="231.0" y="34" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#666666">1</text>
+        <rect x="250" y="22" width="38" height="128" fill="#171717"/>
+        <line x1="250" y1="22" x2="250" y2="270" stroke="#1f1f1f"/>
+        <text x="269.0" y="34" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#cccccc">0</text>
+        <line x1="288" y1="22" x2="288" y2="270" stroke="#1f1f1f"/>
+        <text x="307.0" y="34" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#666666">1</text>
+        <line x1="326" y1="22" x2="326" y2="270" stroke="#1f1f1f"/>
+        <text x="345.0" y="34" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#666666">1</text>
+        <rect x="364" y="22" width="38" height="128" fill="#171717"/>
+        <line x1="364" y1="22" x2="364" y2="270" stroke="#1f1f1f"/>
+        <text x="383.0" y="34" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#cccccc">0</text>
+        <line x1="402" y1="22" x2="402" y2="270" stroke="#1f1f1f"/>
+        <text x="421.0" y="34" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" fill="#666666">1</text>
+        <line x1="440" y1="22" x2="440" y2="270" stroke="#1f1f1f"/>
+        <line x1="60" y1="127.5" x2="440" y2="127.5" stroke="#2a2a2a"/><text x="54" y="130.5" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="#999999">1.5 V</text>
+        <line x1="60" y1="92.5" x2="440" y2="92.5" stroke="#2a2a2a"/><text x="54" y="95.5" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="#999999">2.5 V</text>
+        <line x1="60" y1="57.5" x2="440" y2="57.5" stroke="#2a2a2a"/><text x="54" y="60.5" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="9" fill="#999999">3.5 V</text>
+        <path d="M60 92.5 H98 V92.5 H136 V57.5 H174 V57.5 H212 V92.5 H250 V57.5 H288 V92.5 H326 V92.5 H364 V57.5 H402 V92.5 H440" fill="none" stroke="#ffb020" stroke-width="2"/>
+        <path d="M60 92.5 H98 V92.5 H136 V127.5 H174 V127.5 H212 V92.5 H250 V127.5 H288 V92.5 H326 V92.5 H364 V127.5 H402 V92.5 H440" fill="none" stroke="#3fd47f" stroke-width="2"/>
+        <text x="452" y="53.5" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#ffd27a">CAN-H</text>
+        <text x="452" y="139.5" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#9ff0bf">CAN-L</text>
+        <path d="M136 158 H174" stroke="#a8d4ff" stroke-width=".75"/><path d="M136 154 v8 M174 154 v8" stroke="#a8d4ff"/><text x="155.0" y="170" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#a8d4ff">4 µs · 250 kbit/s</text>
+        <text x="288" y="170" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#999999">shaded = dominant (0)</text>
+        <text x="8" y="192" font-family="IBM Plex Mono,monospace" font-size="8.5" letter-spacing=".06em" fill="#999999">B · DIFFERENTIAL  H − L  (WHAT A MODULE READS)</text>
+        <line x1="60" y1="257.2" x2="440" y2="257.2" stroke="#2a2a2a"/><text x="54" y="260.2" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#999999">0 V</text>
+        <line x1="60" y1="245.1" x2="440" y2="245.1" stroke="#8a5c0a" stroke-dasharray="3 2"/><text x="54" y="248.1" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#ffd27a">0.5</text>
+        <line x1="60" y1="235.4" x2="440" y2="235.4" stroke="#8a5c0a" stroke-dasharray="3 2"/><text x="54" y="238.4" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#ffd27a">0.9</text>
+        <line x1="60" y1="208.8" x2="440" y2="208.8" stroke="#2a2a2a"/><text x="54" y="211.8" text-anchor="end" font-family="IBM Plex Mono,monospace" font-size="8.5" fill="#999999">2 V</text>
+        <path d="M60 257.2 H98 V257.2 H136 V208.8 H174 V208.8 H212 V257.2 H250 V208.8 H288 V257.2 H326 V257.2 H364 V208.8 H402 V257.2 H440" fill="none" stroke="#f2f2f2" stroke-width="2"/>
+        <text x="60" y="290" font-family="IBM Plex Mono,monospace" font-size="8" fill="#999999">below 0.5 V = recessive · above 0.9 V = dominant</text>
       </svg>
       <ul>
         <li><b>Recessive (logic 1, bus idle):</b> CAN-H and CAN-L both sit near 2.5 V. Difference about 0 V.</li>

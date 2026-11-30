@@ -176,7 +176,7 @@ function layoutPills(){
 }
 function buildDiagram(){
   layoutPills();net.innerHTML='';
-  const grp=(x,y,w,h,label,lx,ly)=>{el('rect',{x,y,width:w,height:h,rx:10,fill:'#111111',stroke:'#2a2a2a','stroke-dasharray':'4 3'},net);tx(net,lx,ly,label,{'font-size':10.5,fill:'#999999','font-style':'italic'});};
+  const grp=(x,y,w,h,label,lx,ly)=>{el('rect',{x,y,width:w,height:h,fill:'#0a0a0a',stroke:'#2a2a2a','stroke-dasharray':'2 3'},net);tx(net,lx,ly,label.toUpperCase(),{'font-size':8.5,fill:'#999999','font-family':'IBM Plex Mono, monospace','letter-spacing':'1'});};
   grp(40,6,420,104,'hardwired sensors & injectors',258,123);grp(600,6,330,104,'NOx = smart CAN sensors',773,123);
   grp(20,370,190,96,'hardwired',123,367);grp(232,370,276,96,'hardwired',378,367);grp(530,370,210,66,'hardwired',643,367);
   tx(net,872,380,'9-pin Deutsch: C = CAN-H,',{'text-anchor':'middle','font-size':11,fill:'#999999'});tx(net,872,395,'D = CAN-L, E = shield',{'text-anchor':'middle','font-size':11,fill:'#999999'});
@@ -198,7 +198,7 @@ function buildDiagram(){
   // ECU boxes
   for(const k in POS){const p=POS[k],e=ECUS[k];
     e.g=el('g',{},net);
-    e.box=el('rect',{x:p.x,y:p.y,width:p.w,height:p.h,rx:2,fill:'#111111',stroke:e.color,'stroke-width':2.5},e.g);
+    e.box=el('rect',{x:p.x,y:p.y,width:p.w,height:p.h,fill:'#111111',stroke:e.color,'stroke-width':2.5},e.g);
     tx(e.g,p.x+12,p.y+22,e.name,{'font-size':14.5,'font-weight':700,fill:e.color});
     tx(e.g,p.x+12,p.y+40,`SA 0x${hex(e.sa,2)} (${e.sa})`,{'font-size':12,fill:'#b3b3b3'});
     e.st=tx(e.g,p.x+p.w-10,p.y+40,'',{'text-anchor':'end','font-size':12,'font-weight':700,fill:'#1f7a45'});
@@ -207,7 +207,7 @@ function buildDiagram(){
   // pills
   C.forEach(c=>{const p=PILLS[c.id];if(!p)return;
     const g=el('g',{class:'pill'},net);g.addEventListener('click',()=>{tab=c.ecu;S.focus=c.id;renderTabs();renderFaultPanel();const r=document.querySelector(`[data-cid="${c.id}"]`);showTab('faults');if(r)r.scrollIntoView({block:'center',behavior:'smooth'});});
-    c.r=el('rect',{x:p.x,y:p.y,width:p.w,height:p.h,rx:2,fill:'#111111',stroke:ECUS[c.ecu].color,'stroke-width':1.3},g);
+    c.r=el('rect',{x:p.x,y:p.y,width:p.w,height:p.h,fill:'#111111',stroke:ECUS[c.ecu].color,'stroke-width':1.3},g);
     c.t=tx(g,p.x+p.w/2,p.y+16,c.label,{'text-anchor':'middle','font-size':c.ecu==='ecm'?10:11,'font-weight':600,fill:'#e6e6e6'});
     const ti=el('title',{},g);ti.textContent=`${c.name} · SPN ${c.spn} · click to inject a fault`;
   });
@@ -648,21 +648,29 @@ function renderDmm(){
   const t=circuitType(DMM.cid),f=DMM.cid==='net'?S.net:S.faults[DMM.cid];
   const sup=SUPPLY[DMM.cid]&&S.faults[SUPPLY[DMM.cid]];
   const T=(x,yy,s,a)=>tx(svg,x,yy,s,Object.assign({fill:'#b3b3b3','font-size':12,'font-family':'Inter Tight, sans-serif'},a||{}));
-  el('rect',{x:24,y:44,width:170,height:bot-44+(t==='F'?66:0),fill:'#111111',stroke:'#3a3a3a','stroke-width':1.5},svg);
-  T(24,30,lay.left.toUpperCase(),{'font-size':11,fill:'#f2f2f2','letter-spacing':'1.5'});
-  el('rect',{x:sx+30,y:44,width:250,height:bot-44,fill:'#111111',stroke:'#ffb020','stroke-width':1.5},svg);
-  T(sx+30,30,lay.right.toUpperCase(),{'font-size':11,fill:'#ffb020','letter-spacing':'1.5'});
-  el('rect',{x:538,y:58,width:28,height:bot-70,fill:'#1f1f1f',stroke:'#4d4d4d'},svg);
-  el('rect',{x:sx-6,y:58,width:28,height:bot-70,fill:'#1f1f1f',stroke:'#4d4d4d'},svg);
-  T(552,bot+8,'HARNESS SIDE',{'text-anchor':'middle','font-size':10,'letter-spacing':'1'});
-  T(sx+8,bot+22,conn?'COMPONENT SIDE':'COMPONENT (UNPLUGGED)',{'text-anchor':'middle','font-size':10,'letter-spacing':'1'});
+  const MONO={'font-family':'IBM Plex Mono, monospace','letter-spacing':'1.2'};
+  el('rect',{x:24,y:44,width:170,height:bot-44+(t==='F'?66:0),fill:'#111111',stroke:'#3a3a3a','stroke-width':1},svg);
+  el('line',{x1:24,x2:194,y1:44,y2:44,stroke:'#999999','stroke-width':2},svg);
+  T(24,30,lay.left.toUpperCase(),Object.assign({'font-size':10,fill:'#f2f2f2'},MONO));
+  el('rect',{x:sx+30,y:44,width:250,height:bot-44,fill:'#111111',stroke:'#3a3a3a','stroke-width':1},svg);
+  el('line',{x1:sx+30,x2:sx+280,y1:44,y2:44,stroke:'#999999','stroke-width':2},svg);
+  T(sx+30,30,lay.right.toUpperCase(),Object.assign({'font-size':10,fill:'#f2f2f2'},MONO));
+  T(sx+40,bot-10,'COMPONENT',Object.assign({'font-size':8.5,fill:'#666666'},MONO));T(34,bot-10+(t==='F'?66:0),'MODULE',Object.assign({'font-size':8.5,fill:'#666666'},MONO));
+  // connector halves with numbered cavities
+  el('rect',{x:538,y:58,width:28,height:bot-70,fill:'#171717',stroke:'#4d4d4d'},svg);
+  el('rect',{x:sx-6,y:58,width:28,height:bot-70,fill:'#171717',stroke:'#4d4d4d'},svg);
+  el('line',{x1:566,x2:566,y1:52,y2:bot-6,stroke:'#666666','stroke-dasharray':'2 3'},svg);
+  T(552,bot+8,'HARNESS SIDE',Object.assign({'text-anchor':'middle','font-size':9,fill:'#999999'},MONO));
+  T(sx+8,bot+22,conn?'COMPONENT SIDE':'COMPONENT (UNPLUGGED)',Object.assign({'text-anchor':'middle','font-size':9,fill:'#999999'},MONO));
   const letters='ABCDEF';
   lay.lines.forEach((l,i)=>{
     const yy=y(i),col=l.col==='#3a3a3a'?'#999999':l.col;
-    el('line',{x1:194,x2:552,y1:yy,y2:yy,stroke:col,'stroke-width':4},svg);
-    T(372,yy-10,l.lab,{'text-anchor':'middle',fill:'#f2f2f2','font-size':13.5});
-    if(conn)el('line',{x1:552,x2:sx+8,y1:yy,y2:yy,stroke:col,'stroke-width':4},svg);
-    el('line',{x1:sx+8,x2:sx+46,y1:yy,y2:yy,stroke:col,'stroke-width':3.5},svg);
+    el('line',{x1:194,x2:552,y1:yy,y2:yy,stroke:col,'stroke-width':2.5},svg);
+    T(372,yy-10,l.lab,{'text-anchor':'middle',fill:'#f2f2f2','font-size':12.5});
+    T(372,yy+16,`ckt ${i+1} · 18 GA`,Object.assign({'text-anchor':'middle',fill:'#666666','font-size':8.5},MONO));
+    el('rect',{x:546,y:yy-5,width:12,height:10,fill:'#000000',stroke:'#666666'},svg);el('rect',{x:sx+2,y:yy-5,width:12,height:10,fill:'#000000',stroke:'#666666'},svg);
+    if(conn)el('line',{x1:552,x2:sx+8,y1:yy,y2:yy,stroke:col,'stroke-width':2.5},svg);
+    el('line',{x1:sx+8,x2:sx+46,y1:yy,y2:yy,stroke:col,'stroke-width':2.5},svg);
     T(178,yy+5,t==='F'?'CD'[i]:'P'+(i+1),{'text-anchor':'end','font-family':'IBM Plex Mono, monospace',fill:'#cccccc','font-size':13});
     T(552,yy-17,letters[i],{'text-anchor':'middle','font-family':'IBM Plex Mono, monospace',fill:'#ffffff','font-size':13,'font-weight':600});
     T(sx+8,yy-17,letters[i],{'text-anchor':'middle','font-family':'IBM Plex Mono, monospace',fill:'#ffffff','font-size':13,'font-weight':600});
@@ -684,15 +692,17 @@ function renderDmm(){
   if(quiz)T(372,14,'MYSTERY FAULT · FIND IT WITH THE METER',{'text-anchor':'middle',fill:'#ff3b30','font-size':11,'letter-spacing':'1.5'});
   // meter body (bottom right)
   const mx=sx+34,my=bot+40,mw=240,mh=118;
-  el('rect',{x:mx,y:my,width:mw,height:mh,rx:12,fill:'#ffb020',stroke:'#000000','stroke-width':2},svg);
-  el('rect',{x:mx+14,y:my+12,width:mw-28,height:46,rx:4,fill:'#171717',stroke:'#3a3a3a'},svg);
+  el('rect',{x:mx,y:my,width:mw,height:mh,fill:'#111111',stroke:'#3a3a3a','stroke-width':1},svg);
+  el('line',{x1:mx,x2:mx+mw,y1:my,y2:my,stroke:'#ffb020','stroke-width':2},svg);
+  tx(svg,mx+mw-10,my+mh-8,'DMM · CAT III',Object.assign({'text-anchor':'end','font-size':8,fill:'#666666'},MONO));
+  el('rect',{x:mx+14,y:my+12,width:mw-28,height:46,fill:'#000000',stroke:'#3a3a3a'},svg);
   DMM.svgMode=tx(svg,mx+22,my+28,{dcv:'V ⎓',acv:'V ~',ohm:'Ω'}[DMM.mode],{'font-size':11,'font-family':'IBM Plex Mono, monospace',fill:'#3fd47f'});
   DMM.svgLcd=tx(svg,mx+mw-22,my+50,'',{'text-anchor':'end','font-size':26,'font-family':'IBM Plex Mono, monospace',fill:'#9ff0bf'});
   const jr=[mx+70,my+92],jb=[mx+170,my+92];
-  el('circle',{cx:jr[0],cy:jr[1],r:10,fill:'#ff3b30',stroke:'#000000','stroke-width':2},svg);
-  el('circle',{cx:jb[0],cy:jb[1],r:10,fill:'#111111',stroke:'#000000','stroke-width':2},svg);
-  tx(svg,jr[0]+16,jr[1]+5,'V Ω',{'font-size':12,'font-weight':700,fill:'#000000','font-family':'Inter Tight, sans-serif'});
-  tx(svg,jb[0]+16,jb[1]+5,'COM',{'font-size':12,'font-weight':700,fill:'#000000','font-family':'Inter Tight, sans-serif'});
+  el('circle',{cx:jr[0],cy:jr[1],r:10,fill:'#000000',stroke:'#ff3b30','stroke-width':2},svg);el('circle',{cx:jr[0],cy:jr[1],r:3.5,fill:'#ff3b30'},svg);
+  el('circle',{cx:jb[0],cy:jb[1],r:10,fill:'#000000',stroke:'#cccccc','stroke-width':2},svg);el('circle',{cx:jb[0],cy:jb[1],r:3.5,fill:'#cccccc'},svg);
+  tx(svg,jr[0]+16,jr[1]+4,'V Ω',Object.assign({'font-size':10,fill:'#ff7a70'},MONO));
+  tx(svg,jb[0]+16,jb[1]+4,'COM',Object.assign({'font-size':10,fill:'#cccccc'},MONO));
   // probe points
   const ptLayer=el('g',{},svg);
   pts.forEach(([x,yy,nn,label])=>pp(ptLayer,x,yy,nn,label));
