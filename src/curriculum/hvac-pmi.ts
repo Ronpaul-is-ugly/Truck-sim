@@ -235,6 +235,7 @@ export const PMI: Lesson[] = [
       },
       {
         h: 'A structured inspection',
+        fig: 'pm-walkaround',
         p: [
           'Use the same order every time so nothing is missed: in-cab checks (gauges, warning lamps, horn, wipers, mirrors, seat belts, steering lash, air system tests), engine compartment (fluid levels, belts, hoses, leaks, air intake, wiring), exterior walk-around (lights, glass, tires and wheels, suspension, fifth wheel, frame), under-vehicle (brakes and stroke, driveshaft, exhaust, fuel tanks, steering linkage, leaks), and road test when needed. TMC publishes recommended PM checklists that fleets adapt.',
           'Record every finding with its location, measurement and priority: out-of-service items fixed before the truck leaves, safety items fixed now, and items to schedule. Include measured values (tread depth, brake lining, pushrod stroke) so trends can be tracked.',
@@ -364,6 +365,7 @@ export const PMI: Lesson[] = [
       },
       {
         h: 'Cab mounts, tilt systems and the in-cab inspection',
+        fig: 'cab-inspection',
         p: [
           'Cabs sit on rubber or air-spring mounts with shock absorbers, and sleeper cabs have their own rear mounts. Worn mounts let the cab rock and crack the cab structure or harness, and broken mounts are an inspection defect. Tilt-cab trucks (cab-over) have a hydraulic tilt pump and cylinder, a mechanical safety stop, and cab latches that must lock fully; a cab latch that does not engage is a serious safety defect. On conventional trucks the hood tilts on pivots with a hold-down at each side.',
           'The in-cab part of an inspection checks everything the driver uses: gauges and warning lamps (bulb check at key-on), horn, wipers and washers at all speeds, defroster and heater, mirrors, seat and seat belt condition and latch, door latches and windows, steering wheel lash, parking brake and the air brake tests. Engine-off checks come first, then engine-running checks. Write down each defect with its exact location so the repair technician does not have to look for it again.',

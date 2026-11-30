@@ -381,6 +381,7 @@ export const ENGINE_D: Lesson[] = [
     sections: [
       {
         h: 'Why new trucks went electronic',
+        fig: 'emissions-timeline',
         p: [
           'Mechanical pumps can only change timing and quantity in simple ways tied to speed, boost and lever position. As US EPA heavy-duty limits on NOx and particulate matter tightened through the 1990s, makers needed precise timing at every speed and load, higher injection pressure for fine spray, and later multiple injections per cycle. Electronic unit injectors, electronic unit pumps and finally common rail systems controlled by an ECM did that. By the 2007 and 2010 standards, which require diesel particulate filters and SCR (40 CFR Part 86 and Part 1036), engines also need the sensors and controls to run aftertreatment, which a mechanical pump cannot do. No new US on-highway truck engine has used mechanical injection for many years.',
         ],

@@ -19,6 +19,7 @@ export const FOUNDATIONS: Lesson[] = [
     sections: [
       {
         h: 'Stored energy: the main hazard',
+        fig: 'stored-energy',
         p: [
           'A technician is rarely hurt by a part that is sitting still. Injuries come from energy that is released when it was not expected: a spring brake chamber that is cut open, a tire that separates from a split rim, a truck that rolls when the parking brake is released by someone in the cab, an engine fan that turns when the engine is cranked, a hydraulic dump body that settles. Before any job, ask: what here can move, spin, pressurize, heat up or fall, and how is it locked out?',
           'On an air-braked truck the parking brakes are spring brakes. The springs inside a spring brake chamber are compressed with several thousand pounds of force. Never take apart or cut into the spring section of a chamber; a failed or replaced spring brake is replaced as a unit, and the spring is caged with the caging bolt before a chamber is removed. Draining the air tanks applies the spring brakes, which is what you want before working on brakes, but it also means a truck with no air cannot be moved without caging the springs.',

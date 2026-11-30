@@ -380,6 +380,7 @@ export const HVAC_B: Lesson[] = [
     sections: [
       {
         h: 'The clutch control circuit',
+        fig: 'ac-clutch-circuit',
         p: [
           'The compressor runs only when its electromagnetic clutch is energized, pulling the armature plate against the spinning pulley. On most trucks power to the clutch passes through the HVAC control (or a module output), a low-pressure cutout switch that opens if charge is too low to protect the compressor from running without oil flow, a high-pressure cutout that opens if pressure rises too high, and sometimes an evaporator freeze switch or thermistor that cycles the clutch to keep the evaporator from icing. Combined binary or trinary switches put several of these functions in one housing. Many newer trucks read a pressure transducer and let a module decide.',
           'Diagnose a clutch that will not engage by checking for voltage at the clutch connector with A/C requested. Voltage present: check the clutch ground, coil resistance (typically a few ohms; check spec) and air gap. No voltage: work back through the switches and control using the diagram, starting with the pressure switches, since a low charge is the most common reason a low-pressure switch opens.',
