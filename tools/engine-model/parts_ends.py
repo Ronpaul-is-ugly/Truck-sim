@@ -54,15 +54,17 @@ def belt():
     ty, tz, tr = P["tens"]
     te = (0.15, 0.08, 0.1)
     cast([cyl(0.04, 0.05, (0.64, ty + 0.06, tz + 0.06), "x", "alu", seg=28), box((0.016, 0.1, 0.03), (0.68, ty + 0.03, tz + 0.03), "alu", rot=(math.pi / 4, 0, 0))], "tens", "alu_cast", "bTensioner", te, voxel=0.0022, target=3000)
-    poly_v_pulley(tr, 0.028, (BELT_X, ty, tz), "steel", "bTensioner", te, ribs=1, seg=36)
-    cyl(tr * 0.5, 0.03, (BELT_X, ty, tz), "x", "bolt", "bTensioner", te, seg=20)
-    bolt((BELT_X + 0.018, ty, tz), "x", 0.007, "bTensioner", te)
+    with spin_wrap("tspin", (BELT_X, ty, tz), spin="belt", ratio=round(0.1 / tr, 4), axis="x"):
+        poly_v_pulley(tr, 0.028, (BELT_X, ty, tz), "steel", "bTensioner", te, ribs=1, seg=36)
+        cyl(tr * 0.5, 0.03, (BELT_X, ty, tz), "x", "bolt", "bTensioner", te, seg=20)
+        bolt((BELT_X + 0.018, ty, tz), "x", 0.007, "bTensioner", te)
     box((0.002, 0.012, 0.003), (0.666, ty + 0.1, tz + 0.06), "yellow", "bTensioner", te)
     iy, iz, ir = P["idler"]
     ie = (0.15, 0.05, -0.1)
-    poly_v_pulley(ir, 0.028, (BELT_X, iy, iz), "steel", "bIdler", ie, ribs=1, seg=36)
-    cyl(ir * 0.5, 0.03, (BELT_X, iy, iz), "x", "bolt", "bIdler", ie, seg=20)
-    bolt((BELT_X + 0.018, iy, iz), "x", 0.007, "bIdler", ie)
+    with spin_wrap("ispin", (BELT_X, iy, iz), spin="belt", ratio=round(0.1 / ir, 4), axis="x"):
+        poly_v_pulley(ir, 0.028, (BELT_X, iy, iz), "steel", "bIdler", ie, ribs=1, seg=36)
+        cyl(ir * 0.5, 0.03, (BELT_X, iy, iz), "x", "bolt", "bIdler", ie, seg=20)
+        bolt((BELT_X + 0.018, iy, iz), "x", 0.007, "bIdler", ie)
     box((0.11, 0.03, 0.03), (0.66, iy, iz), "alu_cast", "bIdler", ie, r=0.006)
 
 
@@ -81,11 +83,14 @@ def alternator():
     cyl(0.007, 0.03, (0.53, Y + 0.04, Z + 0.03), "x", "copper", "aBody", ae, seg=8)
     bolt((0.515, Y + 0.04, Z + 0.03), "-x", 0.009, "aBody", ae, kind="nut")
     pe = (0.3, 0.1, 0.12)
+    sw = spin_wrap("aspin", (BELT_X, Y, Z), spin="belt", ratio=round(0.1 / 0.036, 4), axis="x")
+    sw.__enter__()
     for k in range(10):
         box((0.012, 0.03, 0.003), (0.698, Y + math.cos(k / 10 * math.tau) * 0.045, Z + math.sin(k / 10 * math.tau) * 0.045), "steel", "aPulley", pe, rot=(-(k / 10) * math.tau, 0, 0))
     cyl(0.065, 0.006, (0.692, Y, Z), "x", "steel", "aPulley", pe, seg=32)
     poly_v_pulley(0.036, 0.03, (BELT_X, Y, Z), "steel", "aPulley", pe)
     bolt((BELT_X + 0.018, Y, Z), "x", 0.01, "aPulley", pe, kind="nut")
+    sw.__exit__()
     be = (0.1, -0.05, 0.08)
     cast([box((0.03, 0.14, 0.18), (0.58, Y - 0.11, Z - 0.03), "iron"), box((0.03, 0.06, 0.06), (0.58, Y - 0.2, Z - 0.1), "iron")], "br", "paint", "aBracket", be, voxel=0.003, target=2500)
     for s in (1, -1):
@@ -106,7 +111,8 @@ def ac_comp():
         bolt((0.6, Y + 0.104, Z + dz), "y", 0.009, "acBody", ae)
     box((0.03, 0.18, 0.12), (0.57, Y, Z + 0.09), "paint", "acBody", ae, r=0.01)
     ce = (0.3, -0.05, -0.12)
-    poly_v_pulley(0.058, 0.03, (BELT_X, Y, Z), "steel", "acClutch", ce)
+    with spin_wrap("acspin", (BELT_X, Y, Z), spin="belt", ratio=round(0.1 / 0.058, 4), axis="x"):
+        poly_v_pulley(0.058, 0.03, (BELT_X, Y, Z), "steel", "acClutch", ce)
     cyl(0.05, 0.006, (BELT_X + 0.019, Y, Z), "x", "steel", "acClutch", ce, seg=36)
     bolt_circle_x(BELT_X + 0.024, Y, Z, 0.03, 3, "x", 0.005, "acClutch", ce)
     box((0.016, 0.02, 0.012), (0.69, Y - 0.07, Z), "plastic", "acClutch", ce, r=0.003)
@@ -121,24 +127,12 @@ def ecm():
     cast(parts, "ecm", "ecm_alu", "ecmBox", ee, voxel=0.0016, smooth=2, target=5600)
     for dx, dy in ((0.07, 0.065), (-0.07, 0.065), (0.07, -0.065), (-0.07, -0.065)):
         cyl(0.01, 0.012, (0.31 + dx, 0.225 + dy, 0.211), "z", "rubber", "ecmBox", ee, seg=12)
-    for x in (0.26, 0.36):
-        box((0.05, 0.03, 0.04), (x, 0.315, 0.235), "plastic", "ecmBox", ee, r=0.004)
+    for x in (0.26, 0.36):  # J1 (engine harness) and J2 (vehicle harness) headers on the outer face
+        box((0.05, 0.036, 0.012), (x, 0.27, 0.264), "plastic", "ecmBox", ee, r=0.003)
+        box((0.044, 0.03, 0.002), (x, 0.27, 0.271), "conn_gray", "ecmBox", ee)
     for x in (0.2, 0.42):
         tube([(0.31 + (x - 0.31) * 0.4, 0.21, 0.214), (x, 0.2, 0.213)], 0.004, "hose", "ecmBox", ee, rseg=6)
     box((0.08, 0.04, 0.001), (0.31, 0.2, 0.2481), "label", "ecmBox", ee)
-    he = (0, 0.12, 0.2)
-
-    def loom(pts, r):
-        path = catmull(pts, max(24, len(pts) * 16))
-        # convoluted tubing: ripple the radius
-        sweep(path, lambda t: r * (1 + 0.12 * math.sin(t * len(path) * 2.2)), "loom", "ecmHarness", he, rseg=10)
-    loom([(0.26, 0.33, 0.235), (0.3, 0.38, 0.262), (0.45, 0.4, 0.255), (0.545, 0.375, 0.225)], 0.008)
-    loom([(0.36, 0.33, 0.235), (0.3, 0.42, 0.262), (0.15, 0.48, 0.2), (0.1, 0.6, 0.168)], 0.009)
-    loom([(0.24, 0.32, 0.24), (0.0, 0.335, 0.215), (-0.38, 0.33, 0.19), (-0.55, 0.2, 0.2), (-0.62, -0.05, 0.25), (-0.64, -0.2, 0.3)], 0.008)
-    box((0.03, 0.022, 0.03), (0.1, 0.625, 0.165), "plastic", "ecmHarness", he, r=0.004)
-    # crank and cam speed sensors
-    cyl(0.009, 0.04, (-0.64, -0.2, 0.255), "z", "plastic", "ecmHarness", he, seg=14)
-    cyl(0.009, 0.04, (-0.6, 0.6, 0.12), "z", "plastic", "ecmHarness", he, seg=14)
 
 
 def starter():
@@ -177,7 +171,8 @@ def air_comp():
     tube([(X + 0.03, Y + 0.18, Z), (X + 0.1, Y + 0.2, Z + 0.04), (X + 0.25, Y + 0.18, Z + 0.07)], 0.009, "steel", "acpHead", he, rseg=10)
     for dz in (-0.035, 0.035):
         cyl(0.006, 0.02, (X - 0.05, Y + 0.137, Z + dz), "x", "brass", "acpHead", he, seg=8)
-    gear(0.05, 0.022, 26, (X - 0.1, Y, Z), "gear", "acpGear", (-0.12, 0, 0.15), bore=0.012)
+    with spin_wrap("acpspin", (X - 0.1, Y, Z), spin="gear", ratio=round(30 / 26, 4), axis="x"):
+        gear(0.05, 0.022, 26, (X - 0.1, Y, Z), "gear", "acpGear", (-0.12, 0, 0.15), bore=0.012)
 
 
 def damper():
@@ -199,12 +194,13 @@ def water_pump():
     cast([lathe([(0, 0), (0.085, 0), (0.09, 0.01), (0.09, 0.05), (0.07, 0.06), (0, 0.06)], (0.57, 0.3, -0.04), "alu", axis="x", seg=44),
           box((0.05, 0.1, 0.06), (0.595, 0.22, 0.04), "alu"), cyl(0.026, 0.07, (0.665, 0.3, -0.04), "x", "alu", seg=20)], "wp", "alu_cast", "wpBody", ex, voxel=0.0025, target=4900)
     bolt_circle_x(0.633, 0.3, -0.04, 0.058, 6, "x", 0.006, "wpBody", ex, a0=0.3)
-    poly_v_pulley(0.07, 0.03, (0.71, 0.3, -0.04), "steel", "wpBody", (0.2, 0, 0), ribs=6)
-    bolt_circle_x(0.728, 0.3, -0.04, 0.03, 4, "x", 0.006, "wpBody", (0.2, 0, 0))
     cyl(0.003, 0.004, (0.645, 0.274, -0.04), "y", "hole", "wpBody", ex, seg=8)
-    cyl(0.045, 0.012, (0.575, 0.3, -0.04), "x", "iron", "wpBody", (0.3, 0, 0), seg=16)
-    for k in range(6):
-        box((0.012, 0.04, 0.003), (0.567, 0.3 + math.cos(k / 6 * math.tau) * 0.02, -0.04 + math.sin(k / 6 * math.tau) * 0.02), "iron", "wpBody", (0.3, 0, 0), rot=(-(k / 6) * math.tau, 0, 0))
+    with spin_wrap("wspin", (0.7, 0.3, -0.04), spin="belt", ratio=round(0.1 / 0.07, 4), axis="x"):
+        poly_v_pulley(0.07, 0.03, (0.71, 0.3, -0.04), "steel", "wpBody", (0.2, 0, 0), ribs=6)
+        bolt_circle_x(0.728, 0.3, -0.04, 0.03, 4, "x", 0.006, "wpBody", (0.2, 0, 0))
+        cyl(0.045, 0.012, (0.575, 0.3, -0.04), "x", "iron", "wpBody", (0.3, 0, 0), seg=16)
+        for k in range(6):
+            box((0.012, 0.04, 0.003), (0.567, 0.3 + math.cos(k / 6 * math.tau) * 0.02, -0.04 + math.sin(k / 6 * math.tau) * 0.02), "iron", "wpBody", (0.3, 0, 0), rot=(-(k / 6) * math.tau, 0, 0))
     se = (0.1, 0.12, 0)
     cast([box((0.08, 0.06, 0.12), (0.6, 0.48, 0.06), "alu"), lathe([(0, 0), (0.03, 0), (0.03, 0.04), (0.034, 0.045), (0.03, 0.05), (0.03, 0.06), (0, 0.06)], (0.6, 0.51, 0.04), "alu", axis="y", seg=28)],
          "stat", "alu_cast", "wpStat", se, voxel=0.0022, target=4000)
@@ -214,6 +210,9 @@ def water_pump():
         cyl(0.022, 0.004, (0.6, 0.45, 0.06 + dz), "y", "steel", "wpStat", (0.1, 0.2, 0.1), seg=24)
         cyl(0.009, 0.03, (0.6, 0.432, 0.06 + dz), "y", "brass", "wpStat", (0.1, 0.2, 0.1), seg=16)
         helix(0.011, 0.43, 0.448, 4, 0.0012, (0.6, 0, 0.06 + dz), "steel", "wpStat", (0.1, 0.2, 0.1))
+    # coolant temperature sensor in the thermostat housing
+    sensor(cyl(0.011, 0.024, (0.6, 0.48, 0.13), "z", "brass", "wpStat", se, seg=6), "ect")
+    sensor(cyl(0.009, 0.02, (0.6, 0.48, 0.152), "z", "plastic", "wpStat", se, seg=16), "ect")
     # upper radiator hose stub
     cyl(0.032, 0.05, (0.6, 0.6, 0.04), "y", "hose", "wpStat", se, seg=24)
     hose_clamp(0.033, (0.6, 0.59, 0.04), "y", "wpStat", se)
@@ -249,8 +248,8 @@ def oil_module():
     cast(parts, "om", "alu_cast", "omHousing", ex, voxel=0.0025, smooth=4, target=8400)
     bolt_row((-0.3, 0.29, 0.32), (-0.02, 0.29, 0.32), 4, "z", 0.006, "omHousing", ex)
     bolt_row((-0.3, 0.21, 0.32), (-0.02, 0.21, 0.32), 4, "z", 0.006, "omHousing", ex)
-    cyl(0.01, 0.03, (0.03, 0.27, 0.23), "x", "plastic", "omHousing", ex, seg=16)
-    box((0.016, 0.02, 0.016), (0.05, 0.27, 0.23), "plastic", "omHousing", ex, r=0.003)
+    sensor(cyl(0.01, 0.03, (0.03, 0.27, 0.23), "x", "plastic", "omHousing", ex, seg=16), "oilp")
+    sensor(box((0.016, 0.02, 0.016), (0.05, 0.27, 0.23), "plastic", "omHousing", ex, r=0.003), "oilp")
     fe = (0, -0.15, 0.12)
     for x in (-0.26, -0.08):
         lathe([(0, -0.11), (0.04, -0.11), (0.05, -0.1), (0.052, -0.08), (0.052, 0.09), (0.054, 0.095), (0.054, 0.105), (0.045, 0.11), (0, 0.11)], (x, 0.065, 0.23), "filter", "omFilters", fe, "y", 40)
@@ -329,8 +328,17 @@ def flywheel_housing():
     box((0.006, 0.56, 0.23), (-0.617, 0.43, 0), "paint", "fhHousing", ex, r=0.004)  # gear train access cover
     bolt_row((-0.621, 0.17, 0.122), (-0.621, 0.7, 0.122), 6, "-x", 0.007, "fhHousing", ex)
     bolt_row((-0.621, 0.17, -0.122), (-0.621, 0.7, -0.122), 6, "-x", 0.007, "fhHousing", ex)
+    # crank position sensor reading the flywheel ring gear (lower intake side), cam sensor reading the cam gear
+    rad = Vector((0, -0.817, 0.577))
+    c = Vector((-0.655, 0, 0)) + rad * 0.31
+    sensor(cyl(0.011, 0.05, tuple(c), "z", "plastic", "fhHousing", ex, seg=18), "crank").rotation_euler = (math.atan2(-rad.y, rad.z), 0, 0)
+    sensor(cyl(0.016, 0.004, tuple(c + rad * 0.012), "z", "steel", "fhHousing", ex, seg=18), "crank").rotation_euler = (math.atan2(-rad.y, rad.z), 0, 0)
+    sensor(cyl(0.01, 0.03, (-0.595, 0.605, 0.148), "z", "plastic", "fhHousing", ex, seg=18), "cam")
+    sensor(box((0.03, 0.01, 0.003), (-0.595, 0.605, 0.134), "steel", "fhHousing", ex, r=0.001), "cam")
     ge = (-0.08, 0, 0.12)
-    for y, z, r, n in ((0.16, 0.06, 0.075, 34), (0.34, 0.03, 0.065, 30), (0.48, -0.03, 0.06, 28)):
-        gear(r, 0.03, n, (-0.575, y, z), "gear", "fhGears", ge, bore=0.02)
+    for k, (y, z, r, n) in enumerate(((0.16, 0.06, 0.075, 34), (0.34, 0.03, 0.065, 30), (0.48, -0.03, 0.06, 28))):
+        # idlers alternate direction: crank gear (30 T) -> idler -> idler -> idler -> cam gear
+        with spin_wrap(f"gspin{k}", (-0.575, y, z), spin="gear", ratio=round((-1) ** (k + 1) * 30 / n, 4), axis="x"):
+            gear(r, 0.03, n, (-0.575, y, z), "gear", "fhGears", ge, bore=0.02)
+            bolt_circle_x(-0.592, y, z, 0.014, 3, "-x", 0.005, "fhGears", ge)
         cyl(0.022, 0.035, (-0.575, y, z), "x", "journal", "fhGears", ge, seg=20)
-        bolt_circle_x(-0.592, y, z, 0.014, 3, "-x", 0.005, "fhGears", ge)

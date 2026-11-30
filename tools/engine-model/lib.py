@@ -58,6 +58,34 @@ class in_group:
         STATE["group"] = self.prev
 
 
+class spin_wrap:
+    """with spin_wrap("name", pivot, spin="belt", ratio=2.8, axis="x"): every object made inside is parented (keeping
+    its world position) to a new group at pivot, which the app turns about `axis` at `ratio` x the crank angle."""
+
+    def __init__(self, name, pivot, **props):
+        self.name, self.pivot, self.props = name, pivot, props
+
+    def __enter__(self):
+        self.g = group(self.name, self.pivot, **self.props)
+        self.before = set(bpy.data.objects)
+        return self.g
+
+    def __exit__(self, *a):
+        bpy.context.view_layer.update()
+        for o in set(bpy.data.objects) - self.before:
+            if o.parent is None or o.parent == self.g.parent:
+                mw = o.matrix_world.copy()
+                o.parent = self.g
+                o.matrix_parent_inverse = self.g.matrix_world.inverted()
+                o.matrix_world = mw
+
+
+def sensor(ob, cid):
+    """Tag an object as (part of) the sensor / actuator on circuit cid; the multimeter hides it while it draws its own."""
+    ob["sensor"] = cid
+    return ob
+
+
 def mk(bm, name, surf, sub=None, ex=None, p=(0, 0, 0), smooth=True, angle=40):
     me = bpy.data.meshes.new(name)
     bm.normal_update()

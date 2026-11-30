@@ -57,14 +57,37 @@ export const TEARDOWN: TeardownPart[] = [
     ],
   },
   {
-    id: 'ecm', name: 'Engine control module and harness', needs: [],
-    does: 'The engine computer and the wiring that ties it to every sensor and actuator: injectors, rail pressure, crank and cam position, boost, temperatures, VGT and EGR.',
-    made: 'Circuit boards in a sealed aluminum case (often fuel-cooled) on rubber isolators; harness of copper wire in convoluted nylon loom with sealed connectors.',
-    inspect: 'Power and ground at the connector under load, connector pins for corrosion or push-back, harness for chafing where it crosses brackets and hot parts.',
-    removal: 'Disconnect the batteries. Unplug the connectors (note locks and positions), unclip the harness from its brackets and lift it off with the ECM.',
+    id: 'valveCover', name: 'Valve cover', needs: [],
+    does: 'Seals the top of the head over the valvetrain so oil stays in and dirt stays out. Often holds the crankcase breather and the oil fill.',
+    made: 'Cast aluminum, magnesium or glass-filled nylon composite; molded rubber gasket.',
+    inspect: 'Gasket hard or cracked, cover warped or cracked, breather plugged.',
+    removal: 'Remove the isolator bolts and lift straight up.',
     subs: [
-      { id: 'ecmBox', name: 'ECM', does: 'Reads the sensors and decides fuel quantity, timing and rail pressure many times per second.', made: 'Aluminum case, circuit boards.' },
-      { id: 'ecmHarness', name: 'Engine harness', does: 'Carries power, ground and signals to the sensors and injectors.', made: 'Copper wire, nylon loom, sealed connectors.' },
+      { id: 'vcBody', name: 'Cover', does: 'The shell itself.', made: 'Aluminum or composite.' },
+      { id: 'vcGasket', name: 'Gasket', does: 'Seals the cover to the head.', made: 'Molded silicone or nitrile rubber.' },
+      { id: 'vcCap', name: 'Oil fill cap', does: 'Where oil is added.', made: 'Nylon with a rubber seal.' },
+    ],
+  },
+  {
+    id: 'harness', name: 'Engine wiring harness', needs: ['valveCover'],
+    does: 'Ties the ECM to every engine sensor and actuator: boost, oil pressure, rail pressure, coolant temperature, crank and cam position, the intake throttle, the EGR valve, the VGT actuator and all six injectors. These are the same circuits the multimeter levels test, on the same connectors, so a fault in a simulator job is at a real place on this harness. Click a connector to see its circuit and pins.',
+    made: 'Copper wire (mostly 18 to 14 gauge, cross-linked insulation) in split convoluted nylon loom, taped at every breakout; sealed Deutsch-style connectors with wedge locks; steel P-clips with rubber cushions; a heat-reflective sleeve near the turbo. The injector harness under the valve cover is high-temperature wire that enters through a sealed pass-through connector.',
+    inspect: 'Chafing where the loom crosses brackets, clips and hot parts; melted or brittle loom near the exhaust; connector seals missing or torn; pins spread, pushed out or green with corrosion; wire stretched tight with no slack at a connector.',
+    removal: 'Batteries off. Unplug every sensor and actuator connector and both ECM connectors (J1 here; J2 is the vehicle harness), unplug the injectors under the valve cover and the pass-through, open the P-clips, then lift the harness off as one piece. Photograph or tag the routing first: a harness put back on a different path chafes through.',
+    subs: [
+      { id: 'hMain', name: 'Main bundles and ECM connectors', does: 'The trunk from ECM J1 along the intake side and over the rear gear housing, the vehicle harness from J2, and the clips that hold them.', made: 'Convoluted loom, tape, steel P-clips, sealed connectors.' },
+      { id: 'hBranch', name: 'Sensor branches and inline connectors', does: 'Each circuit leaves the bundle at a taped breakout, passes an inline connector (X1, X2) and ends at its sensor or actuator plug (C1). Inline connectors let a section be replaced, and are the best places to test.', made: '2- and 3-way sealed connectors, wedge locks, rear seals.' },
+      { id: 'hInj', name: 'Injector harness and pass-through', does: 'Runs under the valve cover from the sealed pass-through to each injector solenoid. It lives in hot oil mist, so it uses high-temperature wire.', made: 'High-temperature insulated wire, sealed pass-through connector.' },
+    ],
+  },
+  {
+    id: 'ecm', name: 'Engine control module (ECM)', needs: ['harness'],
+    does: 'The engine computer: reads every sensor and decides fuel quantity, injection timing, rail pressure, boost (VGT), EGR flow and the throttle many times per second, and talks to the rest of the truck on the J1939 data link.',
+    made: 'Circuit boards in a sealed aluminum case (often fuel-cooled) on rubber isolators. J1 takes the engine harness, J2 the vehicle (cab) harness.',
+    inspect: 'Power and ground at the connector under load, connector pins for corrosion, spread or push-back, cracked isolators, a fuel-cooled plate that leaks.',
+    removal: 'Disconnect the batteries. Unplug J1 and J2 (release the locking levers; note positions), then remove the isolator bolts.',
+    subs: [
+      { id: 'ecmBox', name: 'ECM', does: 'Reads the sensors and decides fuel quantity, timing and rail pressure many times per second.', made: 'Aluminum case, circuit boards, sealed connector headers.' },
     ],
   },
   {
@@ -80,7 +103,7 @@ export const TEARDOWN: TeardownPart[] = [
     ],
   },
   {
-    id: 'egr', name: 'EGR cooler, valve and pipes', needs: [],
+    id: 'egr', name: 'EGR cooler, valve and pipes', needs: ['harness'],
     does: 'Takes a metered amount of exhaust from the manifold, cools it in a coolant-jacketed cooler, and feeds it into the intake to lower combustion temperature and NOx.',
     made: 'Stainless steel tube-and-shell cooler and pipes, cast valve body with an electric actuator, stainless bellows joints.',
     inspect: 'Pressure test the cooler for internal leaks (coolant into the exhaust), soot buildup in the passages, valve moves freely through full travel, bellows not cracked.',
@@ -105,7 +128,7 @@ export const TEARDOWN: TeardownPart[] = [
     ],
   },
   {
-    id: 'turbo', name: 'Turbocharger', needs: ['exhaustOutlet'],
+    id: 'turbo', name: 'Turbocharger', needs: ['exhaustOutlet', 'harness'],
     does: 'Uses exhaust energy that would otherwise go out the stack. Hot exhaust spins the turbine wheel; the compressor wheel on the same shaft packs more air into the cylinders, so more fuel can be burned cleanly. A variable geometry (VGT) turbo lets the ECM change how hard the exhaust drives the turbine.',
     made: 'Turbine housing: high-silicon-molybdenum ductile iron or cast stainless steel. Turbine wheel: nickel superalloy (Inconel-type). Compressor wheel: cast or forged aluminum. Center housing: cast iron with oil and coolant passages.',
     inspect: 'Shaft end play and radial play with a dial indicator; wheels for rub marks, bent or chipped blades; oil in the compressor outlet (worn seals); VGT linkage free and full travel.',
@@ -131,7 +154,7 @@ export const TEARDOWN: TeardownPart[] = [
     ],
   },
   {
-    id: 'intakeManifold', name: 'Intake manifold', needs: ['egr'],
+    id: 'intakeManifold', name: 'Intake manifold', needs: ['egr', 'harness'],
     does: 'Distributes cooled, compressed air from the charge air cooler evenly to all six intake ports. Carries the boost / intake temperature sensor, the grid heater, the intake throttle valve and the mixer where cooled EGR gas joins the fresh air.',
     made: 'Cast aluminum (some engines use composite plastic); rubber or silicone gaskets.',
     inspect: 'Cracks, oil or soot inside (turbo seals or EGR), gasket condition, grid heater terminals.',
@@ -140,18 +163,6 @@ export const TEARDOWN: TeardownPart[] = [
       { id: 'imPlenum', name: 'Plenum', does: 'The large chamber that evens out pressure so every cylinder gets the same air.', made: 'Cast aluminum.' },
       { id: 'imInlet', name: 'Air inlet and grid heater', does: 'Where the charge air pipe connects. A grid heater warms the air for cold starts.', made: 'Aluminum; nickel-chrome heating element.' },
       { id: 'imThrottle', name: 'Intake throttle valve', does: 'An electronic butterfly the ECM closes partway to cut airflow and raise exhaust temperature during DPF regeneration and at light load.', made: 'Cast aluminum body, steel plate, electric actuator.' },
-    ],
-  },
-  {
-    id: 'valveCover', name: 'Valve cover', needs: [],
-    does: 'Seals the top of the head over the valvetrain so oil stays in and dirt stays out. Often holds the crankcase breather and the oil fill.',
-    made: 'Cast aluminum, magnesium or glass-filled nylon composite; molded rubber gasket.',
-    inspect: 'Gasket hard or cracked, cover warped or cracked, breather plugged.',
-    removal: 'Remove the isolator bolts and lift straight up.',
-    subs: [
-      { id: 'vcBody', name: 'Cover', does: 'The shell itself.', made: 'Aluminum or composite.' },
-      { id: 'vcGasket', name: 'Gasket', does: 'Seals the cover to the head.', made: 'Molded silicone or nitrile rubber.' },
-      { id: 'vcCap', name: 'Oil fill cap', does: 'Where oil is added.', made: 'Nylon with a rubber seal.' },
     ],
   },
   {
@@ -167,7 +178,7 @@ export const TEARDOWN: TeardownPart[] = [
     ],
   },
   {
-    id: 'injectors', name: 'Fuel injectors', needs: ['valveCover', 'fuel'],
+    id: 'injectors', name: 'Fuel injectors', needs: ['valveCover', 'fuel', 'harness'],
     does: 'Spray a precise dose of fuel into each cylinder at the end of compression, as fine droplets that mix with the hot air and ignite. The ECM fires them electrically, often several times per stroke (pilot, main, post).',
     made: 'Precision-ground hardened tool steel body and needle; solenoid or piezo stack; copper sealing washer.',
     inspect: 'Spray pattern and leak-back on a test bench, nozzle tip carbon or erosion, sealing washer, solenoid resistance.',
@@ -249,7 +260,7 @@ export const TEARDOWN: TeardownPart[] = [
     ],
   },
   {
-    id: 'waterPump', name: 'Water pump and thermostat housing', needs: ['belt'],
+    id: 'waterPump', name: 'Water pump and thermostat housing', needs: ['belt', 'harness'],
     does: 'The belt-driven impeller pushes coolant through the block, head and radiator. The thermostat stays closed until the engine is warm (about 82 °C / 180 °F) so it warms up fast, then opens to the radiator.',
     made: 'Pump: cast aluminum or iron housing, cast iron or composite impeller, sealed bearing, ceramic face seal. Thermostat: brass and steel with a wax pellet.',
     inspect: 'Weep hole seepage (seal), bearing play, impeller erosion; thermostat opening temperature in hot water.',
@@ -271,7 +282,7 @@ export const TEARDOWN: TeardownPart[] = [
     ],
   },
   {
-    id: 'oilModule', name: 'Oil cooler and filter module', needs: [],
+    id: 'oilModule', name: 'Oil cooler and filter module', needs: ['harness'],
     does: 'Coolant flowing through the cooler takes heat out of the oil. Full-flow filters catch wear metal and dirt before oil reaches the bearings; a bypass valve protects the engine if a filter plugs.',
     made: 'Cast aluminum module; stainless or aluminum plate cooler; filters with steel cans and cellulose/synthetic media.',
     inspect: 'Oil in coolant or coolant in oil (cooler leak), filter media cut open for metal, bypass valve.',
@@ -317,7 +328,7 @@ export const TEARDOWN: TeardownPart[] = [
     ],
   },
   {
-    id: 'flywheelHousing', name: 'Flywheel housing and rear gear train', needs: ['flywheel', 'starter', 'airComp'],
+    id: 'flywheelHousing', name: 'Flywheel housing and rear gear train', needs: ['flywheel', 'starter', 'airComp', 'harness'],
     does: 'The housing bolts the engine to the transmission. Behind it, the rear gear train drives the camshaft, high-pressure pump, air compressor and oil pump from the crankshaft gear through idler gears.',
     made: 'Cast iron or aluminum housing; hardened steel helical gears.',
     inspect: 'Gear tooth wear and backlash, idler bushings, timing marks lined up, rear crank seal.',

@@ -146,8 +146,6 @@ def head():
         torus(0.022, 0.007, (x, H1 + 0.04, -0.172), "z", "forged", "hCasting", seg=24, rseg=8)
         bolt((x + 0.025, H1 + 0.025, -0.172), "y", 0.008, "hCasting")
         bolt((x - 0.025, H1 + 0.025, -0.172), "y", 0.008, "hCasting")
-    # coolant temperature sensor in the outlet boss
-    cyl(0.009, 0.02, (0.6, 0.52, 0.09), "x", "plastic", "hCasting", seg=14)
 
 
 def valves():
@@ -329,7 +327,8 @@ def oil_pump():
                  cyl(0.032, 0.03, (0.32, -0.15, 0.062), "z", "paint", seg=20)], "pump", "alu", "pBody", ex, voxel=0.0025, target=5000)
     for dx, dz in ((0.055, 0.045), (-0.055, 0.045), (0.055, -0.045), (-0.055, -0.045)):
         bolt((0.32 + dx, -0.105, dz), "y", 0.007, "pBody", ex)
-    gear(0.03, 0.02, 14, (0.32, -0.15, 0.085), "gear", "pBody", (0, 0.08, 0.14), axis="z")
+    with spin_wrap("opspin", (0.32, -0.15, 0.085), spin="gear", ratio=round(-30 / 14, 4), axis="z"):
+        gear(0.03, 0.02, 14, (0.32, -0.15, 0.085), "gear", "pBody", (0, 0.08, 0.14), axis="z")
     cyl(0.012, 0.006, (0.408, -0.15, -0.03), "x", "bolt", "pBody", ex, seg=6)
     pe = (0, -0.05, 0)
     tube([(0.28, -0.19, 0), (0.22, -0.24, 0), (0.12, -0.27, 0)], 0.014, "steel", "pPickup", pe, rseg=14)

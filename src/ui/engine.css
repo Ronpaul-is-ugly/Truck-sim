@@ -147,3 +147,7 @@ table.egSpec td:first-child{color:var(--muted);width:42%}
 .egStroke{font-family:'Inter Tight',system-ui,sans-serif;text-transform:none;letter-spacing:-.02em;font-weight:300;font-size:28px}
 .egCard h4{font-family:'Inter Tight',system-ui,sans-serif;text-transform:none;letter-spacing:-.01em;font-weight:400;font-size:17px}
 .egCards button b{font-family:'Inter Tight',system-ui,sans-serif;text-transform:none;letter-spacing:-.01em;font-size:16px}
+.tdCkt{width:100%;font-size:12px;margin-top:2px}
+.tdCkt td,.tdCkt th{padding:3px 5px;vertical-align:middle}
+.tdCkt tr.on td{background:rgba(255,190,40,.14)}
+.tdCkt button{padding:2px 8px;font-size:11px}
