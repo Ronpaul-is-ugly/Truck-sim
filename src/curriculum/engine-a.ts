@@ -19,6 +19,7 @@ export const ENGINE_A: Lesson[] = [
     sections: [
       {
         h: 'Compression ignition',
+        fig: 'four-stroke',
         p: [
           'A diesel compresses air alone. Squeezing air quickly heats it, and at the 15:1 to 18:1 compression ratios of heavy-duty engines the air reaches roughly 500–700 °C by the end of the compression stroke. Diesel fuel autoignites at about 210–250 °C, so fuel injected into that air ignites on its own after a short ignition delay. The ECM controls power by controlling how much fuel is injected; there is no throttle plate limiting airflow (some engines have an intake throttle, but it is used for EGR and aftertreatment control, not for power).',
           'Combustion happens in phases. During the ignition delay, the first fuel sprayed vaporizes and mixes. That premixed portion then burns very quickly, causing the sharp pressure rise heard as diesel knock. The rest of the fuel burns as it is injected, controlled by how fast it mixes with air (mixing-controlled or diffusion combustion). Pilot injection shortens the delay of the main injection, which is why modern engines are much quieter than older ones. Fuel with a higher cetane number has a shorter ignition delay.',
@@ -218,6 +219,7 @@ export const ENGINE_A: Lesson[] = [
       },
       {
         h: 'Valve lash and valve timing',
+        fig: 'valve-lash',
         p: [
           'Valve lash (valve clearance) is the small gap between the rocker and the valve bridge (or valve stem) when the valve is closed. It allows the valve train to expand as it heats so the valve still closes fully. Lash that is too tight holds the valve slightly open, loses compression and burns the valve face; lash that is too loose makes noise, reduces lift and opens the valve late. The exhaust lash is usually larger than the intake because exhaust valves run hotter.',
           'Lash is set with the engine cold, on a cylinder whose valves are fully closed: at top dead center (TDC) of its compression stroke, where both rockers are loose. On an inline six with firing order 1-5-3-6-2-4, companion cylinders are 1 & 6, 5 & 2, and 3 & 4: when 1 is at TDC compression, 6 is at TDC on overlap (exhaust closing, intake opening). Many OEMs use a two-position method: set certain valves with cylinder 1 at TDC compression, then rotate 360° and set the rest. Others use a barring tool and timing marks to set each cylinder. Engine brakes and unit injectors are set at the same time with their own spec.',

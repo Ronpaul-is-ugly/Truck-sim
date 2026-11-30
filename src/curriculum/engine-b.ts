@@ -26,6 +26,7 @@ export const ENGINE_B: Lesson[] = [
       },
       {
         h: 'Turbocharger operation',
+        fig: 'turbo-egr',
         p: [
           'A turbocharger has a turbine wheel in the exhaust stream and a compressor wheel in the intake, on one shaft spinning at 100,000 rpm or more on engine oil-lubricated floating or ball bearings. Exhaust energy spins the turbine; the compressor raises intake pressure (boost). More air allows more fuel to be burned cleanly, so a turbo raises power density and efficiency.',
           'A fixed-geometry turbo is sized as a compromise; a wastegate (a valve that bypasses exhaust around the turbine) lets a smaller, quicker turbo be used without overboosting at high speed. A variable geometry turbocharger (VGT) has movable vanes or a sliding nozzle ring in the turbine housing. Closing the vanes speeds the exhaust onto the turbine for quick boost at low rpm and raises exhaust back-pressure to drive EGR flow; opening them reduces boost at high speed. An electric or pneumatic actuator moves the vanes under ECM control (SPN 641 / 2795). Some engines use two turbos in series (two-stage) for high boost over a wide range.',
@@ -208,6 +209,7 @@ export const ENGINE_B: Lesson[] = [
     sections: [
       {
         h: 'Compression-release brakes',
+        fig: 'engine-brake',
         p: [
           'On a normal compression stroke, the energy used to compress the air is mostly returned on the power stroke. A compression-release brake (commonly called a "Jake brake" after Jacobs Vehicle Systems) opens the exhaust valve near top dead center of the compression stroke when there is no fuel being injected. The compressed air escapes into the exhaust, so the energy spent compressing it is lost and the engine absorbs power. On large engines the retarding power at high rpm can approach the engine\'s rated horsepower.',
           'Traditional brakes use a housing with a hydraulic master piston driven by an injector or exhaust rocker of another cylinder, and a slave piston that opens the exhaust valve at the right moment, switched on by solenoid valves fed with engine oil. Many current engines integrate the brake into the valvetrain with a dedicated brake rocker or cam lobe. The driver selects low, medium or high (number of cylinders active) and the ECM disables the brake when the throttle or clutch is pressed, below a minimum rpm, or when ABS is active.',
@@ -349,6 +351,7 @@ export const ENGINE_B: Lesson[] = [
     sections: [
       {
         h: 'System types',
+        fig: 'common-rail',
         p: [
           'Older engines used inline or rotary (distributor) injection pumps that built pressure and timed injection mechanically, with spring-loaded nozzles that opened at a set pressure. Unit injectors combine the pumping plunger and nozzle in one unit in the head, driven by a camshaft lobe through a rocker; mechanical unit injectors used a rack to set fuel quantity, and electronic unit injectors (EUI, such as on Detroit Series 60 and many Cummins and Volvo engines) use an ECM-controlled solenoid spill valve to set timing and quantity. Hydraulically actuated electronic unit injectors (HEUI, Navistar and Caterpillar) use high-pressure engine oil to drive the plunger.',
           'High-pressure common rail (HPCR) separates pressure generation from injection: a high-pressure pump keeps a rail (accumulator) at 1,600–2,700 bar, and each injector is opened electrically by a solenoid or piezo actuator. Because pressure is independent of engine speed, the ECM can deliver high pressure at low speed, and split each event into several injections. Rail pressure is controlled by an inlet metering valve on the pump and sometimes a pressure control valve on the rail, using the rail pressure sensor (SPN 157). A mechanical pressure limiting valve protects against overpressure.',

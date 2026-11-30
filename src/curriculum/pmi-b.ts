@@ -25,6 +25,7 @@ export const PMI_B: Lesson[] = [
       },
       {
         h: 'Reading oil analysis',
+        fig: 'oil-analysis',
         p: [
           'Labs report elements in parts per million. Wear metals point to parts: iron from liners, gears, crankshaft and camshaft; chromium from rings; aluminum from pistons and some bearings; copper and lead from bearings, bushings and oil cooler cores; tin from bearing overlays. Contaminants: silicon (with aluminum) usually means dirt getting past the air filter; sodium and potassium together, or any glycol, mean coolant; fuel dilution lowers viscosity and flash point. Soot percentage shows combustion and EGR effects. Condition: viscosity at 100 °C compared with the new oil grade, total base number (TBN, remaining alkaline reserve) and oxidation.',
           'One sample shows a snapshot; trends tell the story. Labs flag results against limits for that engine, but a sudden jump from a unit\'s own baseline (for example, iron doubling with the same miles on oil) deserves attention even if under a general limit. Copper often runs high in new engines and after oil cooler replacement, then falls. Act on the pattern: high silicon and iron means fix the air intake leak, not just change oil.',

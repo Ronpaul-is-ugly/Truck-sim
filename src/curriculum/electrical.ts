@@ -34,6 +34,7 @@ export const ELECTRICAL: Lesson[] = [
       },
       {
         h: 'Using a digital multimeter',
+        fig: 'meter-hookup',
         p: [
           'Voltage is measured in parallel with the circuit, with the circuit powered. Resistance is measured with the circuit unpowered and the component isolated, because the meter supplies its own small current and any other voltage or parallel path ruins the reading. Current is measured in series by opening the circuit and routing it through the meter (usually limited to 10 A), or more safely with an inductive amp clamp around one wire.',
           'Use a meter rated CAT III or better, check the leads on a known source before trusting a reading (live-dead-live), and never measure resistance on a powered circuit. Min/max recording catches intermittent dropouts. A DMM has high input impedance (about 10 MΩ), so it can show full voltage on a wire that has a high-resistance break: there is no load to pull the voltage down. That is why loaded testing matters.',
@@ -183,6 +184,7 @@ export const ELECTRICAL: Lesson[] = [
     sections: [
       {
         h: 'Components',
+        fig: 'starting-circuit',
         p: [
           'Heavy-duty starters are gear-reduction or direct-drive series-wound DC motors. The solenoid on the starter does two jobs: it shifts the pinion into mesh with the flywheel ring gear and closes heavy contacts to send battery current to the motor. Because the solenoid itself draws significant current, many trucks use a separate magnetic switch (or a starter relay) so the key switch only carries a small current. An overrunning clutch lets the pinion freewheel once the engine starts so the engine cannot spin the starter armature too fast.',
           'Some starters have integrated thermal over-crank protection (OCP) that opens the circuit if the motor overheats from long cranking; it resets after cooling. Crank no more than about 30 seconds at a time, then wait two minutes, to protect the starter.',
@@ -325,6 +327,7 @@ export const ELECTRICAL: Lesson[] = [
       },
       {
         h: 'The 7-way connector',
+        fig: 'seven-way',
         p: [
           'The SAE J560 seven-way connector carries tractor power to the trailer. Pin assignments and standard wire colors: 1 white, ground; 2 black, clearance/side marker/identification lamps; 3 yellow, left turn and hazard; 4 red, stop lamps (and ABS power on some older setups); 5 green, right turn and hazard; 6 brown, tail and license lamps; 7 blue, auxiliary, which on ABS-equipped trailers supplies continuous trailer ABS power. The center pin is pin 7 on the standard connector.',
           'Because the trailer ground return passes through a single pin and the connector is exposed to road spray, corrosion in the 7-way is the most common cause of trailer lighting and ABS problems. Use dielectric grease, keep the socket cover closed, and check voltage at the trailer end of the cable with the circuit loaded.',
@@ -462,6 +465,7 @@ export const ELECTRICAL: Lesson[] = [
       },
       {
         h: 'Relays and power distribution',
+        fig: 'relay',
         p: [
           'A relay uses a small control current to switch a large load. Standard ISO mini relays number their terminals: 85 and 86 are the coil, 30 is the common (power in), 87 is normally open and 87a normally closed. To test, measure coil resistance (typically 50–100 Ω for 12 V mini relays), energize the coil and check voltage drop across 30–87 under load. Many trucks have relays mounted in a power distribution center under the hood or in the cab.',
           'Multiplexed electrical systems use a body controller and remote power modules that read switches and drive loads electronically over a network, replacing many individual relays and wires. Diagnosis uses the OEM software to view switch inputs and command outputs; a switch that shows the wrong state on the scan tool points to the input side, and a commanded output that does not work points to the output wiring or load.',

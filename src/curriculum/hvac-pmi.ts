@@ -155,6 +155,7 @@ export const HVAC: Lesson[] = [
     sections: [
       {
         h: 'Heating and air distribution',
+        fig: 'hvac-airflow',
         p: [
           'Engine coolant flows to the heater core(s) under the dash and in the sleeper. Temperature is controlled either with a coolant valve that varies flow through the core or with a blend door that mixes heated and unheated air. Mode doors direct air to the floor, panel or windshield (defrost). Doors may be moved by cables, vacuum or air cylinders on older trucks, or by electric actuators commanded by the HVAC controller. A cabin air filter cleans incoming air and must be replaced on schedule; a plugged filter reduces airflow and defrost performance.',
           'Blower speed is controlled by a resistor block (several fixed speeds) or an electronic speed controller. A burned resistor typically leaves only high speed working, because high speed bypasses the resistor.',

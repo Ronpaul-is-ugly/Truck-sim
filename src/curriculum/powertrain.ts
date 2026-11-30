@@ -379,6 +379,7 @@ export const POWERTRAIN: Lesson[] = [
       },
       {
         h: 'Driveshaft causes',
+        fig: 'ujoint-phasing',
         p: [
           'A single U-joint operating at an angle does not turn its output at a steady speed: the output speeds up and slows down twice per revolution. A driveshaft with yokes in phase and equal working angles at each end cancels this. If working angles are unequal, too large, or the yokes are out of phase, the shaft accelerates and decelerates twice per revolution, which is a second-order driveshaft vibration, often felt most under torque. Common guidelines are working angles of at least about 1/2 degree (so the needle bearings rotate) and no more than about 3 degrees, with the two ends within about 1 degree of each other; use the driveline maker\'s chart.',
           'First-order driveshaft vibration comes from imbalance (lost balance weight, mud buildup, dented tube), excessive runout, worn U-joints or slip spline, or a center bearing that is loose or failed. Driveshaft length and diameter also set a critical speed; a shaft too long for its diameter can whip at high speed. Ride height on air suspension changes axle pinion angle, so check and set ride height before measuring angles.',

@@ -19,6 +19,7 @@ export const DRIVETRAIN: Lesson[] = [
     sections: [
       {
         h: 'Construction',
+        fig: 'clutch-pack',
         p: [
           'Most Class 8 manual-transmission trucks use a two-plate (two driven disc) 15.5 in dry clutch. From the engine back: the flywheel (flat or pot type), the first driven disc, an intermediate plate, the second driven disc, and the pressure plate in the clutch cover with springs (coil or diaphragm). The driven discs are splined to the transmission input shaft; their facings are organic or ceramic buttons, and many discs have dampers (springs in the hub) to soak up torsional vibration. A pilot bearing in the flywheel or crankshaft supports the input shaft nose.',
           'On a pull-type clutch the release bearing is attached to the clutch and pulled toward the transmission to disengage. On a push-type clutch (common in medium duty) the bearing pushes on release levers or a diaphragm. Linkage is mechanical or hydraulic; many current clutches are self-adjusting, taking up facing wear automatically, but the external linkage still needs setting.',
@@ -282,6 +283,7 @@ export const DRIVETRAIN: Lesson[] = [
     sections: [
       {
         h: 'Differentials',
+        fig: 'differential',
         p: [
           'The pinion gear drives the ring gear, turning power 90° and providing the axle ratio (for example 2.47:1 to 4.11:1 for highway tractors; lower numbers in fast-cruise downsped trucks). The ring gear carries the differential case with side gears and spider (pinion) gears. In a turn the outer wheel must travel farther than the inner; the spider gears rotate on their cross to let the side gears turn at different speeds while sharing torque equally. The downside is that if one wheel loses traction, it spins and the other gets little torque, which is why driver-controlled differential locks (wheel differential locks) are fitted: they lock the two side gears together for traction at low speed only and must be disengaged on dry pavement and in turns.',
         ],

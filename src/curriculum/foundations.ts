@@ -239,6 +239,7 @@ export const FOUNDATIONS: Lesson[] = [
       },
       {
         h: 'Torque, torque-angle and torque-to-yield',
+        fig: 'torque-sequence',
         p: [
           'A torque wrench measures twist, not stretch. Click-type wrenches are the most common; set them to the value and pull smoothly at the handle until the click, then stop. Store click wrenches at their lowest setting so the spring does not take a set, and have them calibrated regularly. Never use a torque wrench to loosen fasteners.',
           'Because torque alone gives scattered clamp loads, critical joints such as cylinder heads, connecting rods and main caps use torque-plus-angle: a snug torque to seat the parts, then a specified number of degrees of rotation, measured with an angle gauge. Turning by angle stretches the bolt by a predictable amount regardless of friction.',

@@ -241,6 +241,7 @@ export const ENGINE_C: Lesson[] = [
       },
       {
         h: 'Key measurements',
+        fig: 'bore-measure',
         p: [
           'Measurements tell you whether a part can be reused. Cylinder heads are checked for flatness with a straightedge and feeler gauge, for cracks (often between valve seats) with dye penetrant or pressure testing, and for valve guide wear, valve recession or protrusion, and seat condition. Blocks are checked for deck flatness, liner counterbore depth and condition, main bore alignment and cracks. Crankshafts are measured with a micrometer at several points for journal diameter, taper and out-of-round, and checked for cracks with magnetic particle inspection.',
           'Bearing clearance can be checked with a dial bore gauge (bearing installed and torqued, minus journal diameter) or with plastic gauge. Liner protrusion above the deck is measured with a dial indicator and must be within limits and close between neighboring cylinders, or the head gasket will not seal. Ring end gap is checked with the ring square in the bore; piston-to-head clearance, crank end play and gear lash are also recorded. Write every measurement down. The record proves the rebuild was done right and helps the next technician.',
