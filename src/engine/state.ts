@@ -1,6 +1,7 @@
 // The single truck state object. Systems write it; everything else reads it. Nothing keeps its own copy.
 import { initialEngineMech, type EngineMechState } from './physics/enginemech';
 import { initialDrivetrain, type DrivetrainState } from './physics/drivetrain';
+import { initialPower, type PowerState } from './physics/charging';
 
 export type KeyPos = 'off' | 'on' | 'run';
 export type LoadCase = 'bobtail' | 'loaded' | 'grade';
@@ -129,6 +130,8 @@ export interface TruckState {
   /** The base engine: cylinders, compression, blow-by, coolant level (physics/enginemech.ts). */
   engineMech: EngineMechState;
   drivetrain: DrivetrainState;
+  /** Batteries, alternator, belt, starter and cables (physics/charging.ts). */
+  power: PowerState;
 }
 
 export interface InitialState {
@@ -214,5 +217,6 @@ export function createTruckState(init: InitialState = {}): TruckState {
     },
     engineMech: initialEngineMech(),
     drivetrain: initialDrivetrain(),
+    power: initialPower(init.key ?? 'run'),
   };
 }

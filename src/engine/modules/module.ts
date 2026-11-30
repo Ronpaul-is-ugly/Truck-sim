@@ -10,6 +10,7 @@ import type { Electrical } from '../electrical/electrical';
 import type { TruckState } from '../state';
 import type { Rng } from '../rng';
 import { ECUS, lampsFor, type EcuKey } from '../data/catalog';
+import { POWER_SPEC } from '../physics/charging';
 
 export const SAMPLE_MS = 100;
 export const TIMEOUT_MS = 1000;
@@ -34,6 +35,8 @@ export abstract class ControlModule {
   readonly name: string;
   readonly dtc = new DtcMemory();
   awake = false;
+  /** Supply voltage fell below this module's brown-out point: it has reset and dropped off the network. */
+  browned = false;
   protected wakeAt = 0;
   protected inputsNow = new Map<string, InputReading>();
   protected erratic = new Map<string, ErraticDetector>();
@@ -74,7 +77,22 @@ export abstract class ControlModule {
     const s = this.env.state();
     if (s.key === 'off') {
       this.awake = false;
+      this.browned = false;
       return;
+    }
+    // brown-out: below its minimum supply voltage the module resets and goes silent on the bus
+    const bo = POWER_SPEC.brownoutV[this.ecu as keyof typeof POWER_SPEC.brownoutV];
+    if (bo !== undefined) {
+      const v = s.power.moduleV;
+      if (this.browned ? v < bo + POWER_SPEC.brownoutHystV : v < bo) {
+        if (!this.browned) {
+          this.browned = true;
+          this.awake = false;
+          this.onBrownout();
+        }
+        return;
+      }
+      this.browned = false;
     }
     if (!this.awake) {
       this.awake = true;
@@ -137,6 +155,8 @@ export abstract class ControlModule {
     return [];
   }
   protected updateOutputs(_s: TruckState): void {}
+  /** What this module's outputs fall back to when it loses power. */
+  protected onBrownout(): void {}
 
   protected freezeFrame(now: number): FreezeFrame {
     const s = this.env.state();

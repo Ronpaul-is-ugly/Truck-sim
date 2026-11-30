@@ -31,7 +31,7 @@ type Rnd = (a: number) => number;
 export function computeVehicle(s: TruckState, F: FaultSet | null, out: ModuleOutputs, rnd: Rnd): void {
   const has = (p: string, k?: string) => (F ? F.has(p, k as never) : undefined);
   const c = s.driver;
-  s.stalled = s.key === 'run' && out.ecm.sync === 'none';
+  s.stalled = s.key === 'run' && (out.ecm.sync === 'none' || (!!F && s.power.noStart));
   s.running = s.key === 'run' && !s.stalled;
 
   // cylinders: an injector fires if its driver can drive it; a stuck nozzle contributes little
@@ -82,7 +82,7 @@ export function computeVehicle(s: TruckState, F: FaultSet | null, out: ModuleOut
         : Math.max(0, 5 + 230 * load * rf - injBad * 10 + rnd(3));
   s.mafKgh = !s.running ? 0 : cmd.mafKgh + rnd(15);
   s.oilKpa = !s.running ? 0 : has('mech.lube', 'leak') ? 62 : 100 + 0.16 * rpm + rnd(6);
-  s.coolantC = has('mech.coolant', 'leak') ? 112 : has('mech.thermostat', 'stuck') ? 104 : Math.round(86 + 5 * load);
+  s.coolantC = (has('mech.coolant', 'leak') ? 112 : has('mech.thermostat', 'stuck') ? 104 : Math.round(86 + 5 * load)) + (F ? Math.round(s.power.coolantRiseC) : 0);
   s.intakeTempC = Math.round(38 + 15 * load);
   const railLow = has('mech.fuelHighPressure', 'leak') || has('mech.fuelFilter', 'addedOhms');
   s.railMpa = !s.running ? 0 : cmd.railMpa * (railLow ? 0.55 : 1);
@@ -95,7 +95,8 @@ export function computeVehicle(s: TruckState, F: FaultSet | null, out: ModuleOut
   s.kmpl = s.fuelRateLph > 0 ? kmh / s.fuelRateLph : 0;
 
   const alt = F?.at('mech.alternator')[0];
-  s.batteryV = s.key === 'off' ? 12.6 : !s.running ? 12.4 : alt?.kind === 'open' ? 11.4 : alt?.kind === 'stuck' ? alt.value ?? 16.3 : 13.9;
+  // with real parts, the charging system (physics/charging.ts) decides the voltage at the module feeds
+  s.batteryV = F ? s.power.moduleV : s.key === 'off' ? 12.6 : !s.running ? 12.4 : alt?.kind === 'open' ? 11.4 : alt?.kind === 'stuck' ? alt.value ?? 16.3 : 13.9;
 
   s.defLevelPct = s.conditions.defLevelPct;
   const dpf = s.conditions.dpf;

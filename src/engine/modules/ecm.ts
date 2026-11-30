@@ -108,6 +108,9 @@ export class Ecm extends ControlModule {
     return s.running && v !== null && Math.abs(v - cmd) > 10;
   }
 
+  protected onBrownout(): void {
+    this.env.outputs.ecm.sync = 'none';
+  }
   protected updateOutputs(s: TruckState): void {
     const o = this.env.outputs.ecm;
     const cmd = commandedPositions(s.running, s.load, s.rpm);

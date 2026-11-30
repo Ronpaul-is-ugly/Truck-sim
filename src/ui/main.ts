@@ -5,6 +5,7 @@ import './airbrakes';
 import './drivetrain';
 import './engine';
 import './learn';
+import './truck-diag';
 import '../design/tek-sim.css';
 import { initTheme } from '../design/theme';
 initTheme();

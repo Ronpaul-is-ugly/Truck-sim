@@ -38,6 +38,9 @@ export class Tcm extends ControlModule {
     if (t !== null && t > 120) c.push(this.cond('tot', 16));
     return c;
   }
+  protected onBrownout(): void {
+    this.env.outputs.tcm.holdGear = true;
+  }
   protected updateOutputs(): void {
     // any output-speed problem: hold the current gear (limp)
     this.env.outputs.tcm.holdGear = this.dtc.list('pending').concat(this.dtc.list('active')).some((d) => d.cid === 'oss') || !this.input('oss').valid;
