@@ -206,6 +206,7 @@ export const SUSPENSION_B: Lesson[] = [
       },
       {
         h: 'Inflation pressure',
+        fig: 'tire-wear',
         p: [
           'The correct pressure depends on the actual load on each tire. Weigh the axles, divide by the number of tires and look up the pressure in the tire maker\'s load and inflation table for that size and load range. The maximum pressure on the sidewall is not the operating pressure. Set pressure cold, before the tire has been driven, because a hot tire reads higher; never bleed air from a hot tire. Underinflation is the leading cause of tire failure: it flexes the sidewall, builds heat and wears the shoulders.',
           'A tire that has been run at or below 80 percent of its correct pressure (industry guidance commonly uses this figure) can have weakened sidewall cords. Reinflating it on the truck risks a zipper rupture, a sudden circumferential split of the sidewall. Demount and inspect such a tire inside and out before reinflating, in a cage.',

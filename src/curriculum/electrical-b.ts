@@ -221,6 +221,7 @@ export const ELECTRICAL_B: Lesson[] = [
       },
       {
         h: 'Measuring parasitic draw',
+        fig: 'parasitic-draw',
         p: [
           'Parasitic draw is the current the truck uses with the key off and everything shut down. Modules stay awake for a while after key-off and then go to sleep; some take several minutes and a few take longer. Opening a door, turning the key or disconnecting a battery cable can wake them and restart the timer.',
           'The cleanest method is a low-current DC amp clamp around all the negative cables. If you must put a meter in series, install a jumper or a battery disconnect switch across the meter first, so the circuit never opens and the modules do not wake; then open the jumper to read through the meter. Start on the 10 A range and only move to the milliamp range when you know the current is small, or the meter fuse will blow. Wait for the draw to settle to its sleep value.',

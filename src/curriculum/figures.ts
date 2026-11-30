@@ -1,6 +1,8 @@
 // Original schematic diagrams for the course, as inline SVG strings keyed by id. Lesson sections reference them with
 // `fig`. Simple block-and-arrow schematics drawn for this course (not traced from any publication), dark-theme colours.
 
+import { FIGURES_B } from './figures-b';
+
 const INK = '#cccccc';
 const MUTED = '#b3b3b3';
 const LINE = '#666666';
@@ -257,4 +259,5 @@ export const FIGURES: Record<string, { svg: string; caption: string }> = {
   'mech-fuel-flow': { svg: MECHFUEL, caption: 'Mechanical fuel system: the low-pressure side (blue) supplies clean fuel to the injection pump; the governor sets fuel; the high-pressure side (red) feeds each nozzle. Overflow and leak-off fuel return to the tank.' },
   'helix-metering': { svg: HELIX, caption: 'Port-and-helix metering, plunger surface shown unrolled. Delivery starts when the plunger top covers the port and ends when the helix uncovers it. The coloured bar is the effective stroke.' },
   've-pump': { svg: VE, caption: 'Bosch VE axial distributor pump: one plunger pressurizes and distributes fuel; interior pressure drives the timing piston; the governor moves the control collar to meter fuel. Original schematic, simplified.' },
+  ...FIGURES_B,
 };

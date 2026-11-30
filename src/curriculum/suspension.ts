@@ -19,6 +19,7 @@ export const SUSPENSION: Lesson[] = [
     sections: [
       {
         h: 'System layout',
+        fig: 'steer-axle',
         p: [
           'The steering wheel turns a column with U-joints and a slip joint to the steering gear on the frame rail. The gear\'s output shaft turns the pitman arm, which pushes and pulls the drag link to the steering arm on the left knuckle. The tie rod (cross tube) connects the left and right knuckles through tie rod arms so both wheels steer together. Each knuckle pivots on a kingpin through the axle beam, in bushings, with a thrust bearing taking the vertical load. Some trucks with set-back axles or heavy front loads use a second (slave) gear or a hydraulic assist cylinder.',
           'Most heavy trucks use an integral hydraulic power steering gear: a recirculating ball gear with a rotary valve and a power piston in one housing. Turning the wheel twists a torsion bar, which opens the rotary valve and directs pump pressure to one side of the piston. Relief (poppet) valves inside the gear unload pressure just before the axle stops are reached so the pump does not run against the stops at full relief pressure; they must be reset whenever axle stops are changed. The engine-driven pump has a flow control valve and a pressure relief valve.',
@@ -166,6 +167,7 @@ export const SUSPENSION: Lesson[] = [
     sections: [
       {
         h: 'Front-end angles',
+        fig: 'alignment-angles',
         p: [
           'Toe is the difference in distance between the front and the rear of the two front tires. Toe-in means the fronts are closer. Heavy trucks are usually set with a small toe-in (commonly around 1/16 in total, per the maker), which becomes near zero when rolling as the linkage deflects. Toe is the main alignment cause of tire wear; too much shows as feathered (sawtooth) wear across the tread. Toe is adjusted at the tie rod (cross tube).',
           'Camber is the inward or outward tilt of the tire viewed from the front; positive camber tilts the top outward. It is built into the axle and knuckle on solid-axle trucks and is not normally adjustable except by approved axle bending in some shops; excess camber wears one shoulder. Caster is the forward or backward tilt of the steering axis viewed from the side; positive caster (top of kingpin toward the rear) gives straight-line stability and steering return. Unequal caster side to side makes the truck pull toward the side with less positive caster. Caster is changed with tapered shims between the axle and spring.',
@@ -315,6 +317,7 @@ export const SUSPENSION: Lesson[] = [
       },
       {
         h: 'Fifth wheels',
+        fig: 'fifth-wheel',
         p: [
           'A fifth wheel has a top plate with a throat and jaws (or a lock bar) that lock around the trailer kingpin (2 in diameter on most highway trailers, 3.5 in on some heavy-haul), a release handle and a secondary lock, and a mounting (stationary or sliding) with brackets bolted to the frame. Sliding fifth wheels let the driver move it to balance axle weights; the slide locks must be fully engaged.',
           'Lock adjustment: the jaws should close snugly around the kingpin with minimal slack. Test with a lock tester tool (a kingpin gauge) or by coupling to a trailer: excess fore-aft slack causes jerking, wear and possible release. Adjust per the maker. Clean and lubricate the top plate (or use low-lube plates) and lubricate the locks; dry plates make steering hard. 49 CFR 393.70 covers coupling devices and towing methods.',

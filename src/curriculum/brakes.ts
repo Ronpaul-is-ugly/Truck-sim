@@ -192,6 +192,7 @@ export const BRAKES: Lesson[] = [
     sections: [
       {
         h: 'How force is made',
+        fig: 's-cam',
         p: [
           'Air enters the service chamber and pushes a rubber diaphragm and pushrod outward. The pushrod pulls the slack adjuster, a lever splined to the S-camshaft. Turning the S-shaped cam forces the two brake shoes outward against the drum. Chamber size is its effective diaphragm area in square inches: a Type 30 chamber has about 30 in², so at 100 psi it pushes with about 3,000 lb. Torque on the camshaft = pushrod force × slack adjuster length (typically 5.5 or 6 in), and the cam multiplies that again at the shoes.',
           'Stroke matters because force falls off near the end of the chamber\'s travel. As linings and drums wear, the pushrod has to travel farther to apply the brake. Past the readjustment limit, braking force drops sharply, and a brake that is "out of adjustment" gives the driver less stopping power without any warning feel.',
@@ -349,6 +350,7 @@ export const BRAKES: Lesson[] = [
     sections: [
       {
         h: 'Hydraulic principles',
+        fig: 'hyd-brake',
         p: [
           'Pressure in a confined liquid acts equally in all directions (Pascal\'s law). A small master cylinder piston pushed by the pedal creates pressure; a large caliper piston feels the same pressure over a bigger area and so produces a larger force. Force = pressure × area. Liquids do not compress, so any air in the system compresses instead and makes the pedal spongy.',
           'The tandem master cylinder has two pistons feeding two separate circuits (front/rear or diagonal), so one leak leaves half the brakes working. A warning switch lights the brake lamp if pressure is unequal between the circuits.',
@@ -503,6 +505,7 @@ export const BRAKES: Lesson[] = [
     sections: [
       {
         h: 'Bearings and hubs',
+        fig: 'wheel-end',
         p: [
           'Heavy-duty wheel ends use an inner and outer tapered roller bearing in each hub: a cone (inner race with rollers and cage) and a cup (outer race pressed into the hub). Conventional hubs are adjusted by the technician with an adjusting nut. Preset (pre-adjusted) hubs use a precision spacer between the bearings so that tightening the spindle nut to a specified torque sets end play automatically. Unitized hub systems are sealed assemblies with the bearings and seals built in.',
           'Lubrication is oil (most common on steer and trailer axles, with a sight-glass hubcap) or semi-fluid grease. Drive axle wheel ends are lubricated by the axle\'s gear oil. Check oil level and condition at every inspection: milky oil means water; metal or dark burnt oil means bearing trouble.',
