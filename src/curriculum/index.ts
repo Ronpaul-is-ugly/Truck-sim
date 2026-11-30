@@ -18,6 +18,7 @@ import { PMI_B } from './pmi-b';
 import { ENGINE_D } from './fuel-mech';
 import { DEEP_1A } from './deep-1a';
 import { DEEP_1B } from './deep-1b';
+import { DEEP_2 } from './deep-2';
 
 export * from './types';
 export { SOURCES, sourceById } from './sources';
@@ -34,7 +35,7 @@ export const AREAS: Area[] = [
 ];
 
 /** Extra reading written after a lesson's first draft, keyed by lesson id (deep-*.ts). */
-export const EXTRAS: Record<string, LessonExtra> = { ...DEEP_1A, ...DEEP_1B };
+export const EXTRAS: Record<string, LessonExtra> = { ...DEEP_1A, ...DEEP_1B, ...DEEP_2 };
 
 function withExtra(l: Lesson): Lesson {
   const x = EXTRAS[l.id];

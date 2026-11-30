@@ -21,6 +21,7 @@ export const SOURCES: Source[] = [
   { id: 'nfpa-70e', title: 'NFPA 70E, Standard for Electrical Safety in the Workplace', publisher: 'National Fire Protection Association', url: 'https://www.nfpa.org/codes-and-standards/nfpa-70e-standard-development/70e' },
   { id: 'ali-lift', title: 'ANSI/ALI ALOIM, Automotive Lifts: Safety Requirements for Operation, Inspection and Maintenance', publisher: 'Automotive Lift Institute', url: 'https://www.autolift.org' },
   { id: 'epa-279', title: '40 CFR Part 279, Standards for the Management of Used Oil', publisher: 'U.S. EPA', url: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-I/part-279' },
+  { id: 'epa-rcra', title: '40 CFR Parts 260–273: hazardous waste generator and universal waste rules (RCRA)', publisher: 'U.S. EPA', url: 'https://www.epa.gov/hwgenerators' },
   { id: 'epa-1036', title: '40 CFR Part 1036: Control of Emissions from New and In-Use Heavy-Duty Highway Engines', publisher: 'U.S. EPA', url: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-U/part-1036' },
   { id: 'epa-1039', title: '40 CFR Part 1039: Control of Emissions from New and In-Use Nonroad Compression-Ignition Engines (Tier 4)', publisher: 'U.S. EPA', url: 'https://www.ecfr.gov/current/title-40/chapter-I/subchapter-U/part-1039' },
   { id: 'epa-tamper', title: 'EPA Tampering Policy: enforcement of Clean Air Act prohibitions on removing or defeating emission controls', publisher: 'U.S. EPA', url: 'https://www.epa.gov/enforcement/epa-tampering-policy' },
