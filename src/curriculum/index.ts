@@ -1,5 +1,5 @@
 // Course catalog: areas in teaching order and every lesson, plus small lookup helpers for the Learn page and tests.
-import type { Area, AreaId, Lesson } from './types';
+import type { Area, AreaId, Lesson, LessonExtra } from './types';
 import { FOUNDATIONS } from './foundations';
 import { FOUNDATIONS_B } from './foundations-b';
 import { ENGINE_A } from './engine-a';
@@ -16,6 +16,8 @@ import { SUSPENSION_B, BRAKES_C } from './chassis-b';
 import { HVAC, PMI } from './hvac-pmi';
 import { PMI_B } from './pmi-b';
 import { ENGINE_D } from './fuel-mech';
+import { DEEP_1A } from './deep-1a';
+import { DEEP_1B } from './deep-1b';
 
 export * from './types';
 export { SOURCES, sourceById } from './sources';
@@ -31,7 +33,23 @@ export const AREAS: Area[] = [
   { id: 'pmi', title: 'Preventive maintenance and inspection', ase: 'ASE Inspection, Maintenance & Minor Repair · T8', blurb: 'PM schedules, annual inspection, out-of-service criteria and DVIRs.', color: '#ffb020' },
 ];
 
-export const LESSONS: Lesson[] = [...FOUNDATIONS, ...FOUNDATIONS_B, ...ENGINE_A, ...ENGINE_B, ...ENGINE_C, ...ENGINE_D, ...ELECTRICAL, ...ELECTRICAL_B, ...BRAKES, ...BRAKES_B, ...BRAKES_C, ...DRIVETRAIN, ...POWERTRAIN, ...SUSPENSION, ...SUSPENSION_B, ...HVAC, ...HVAC_B, ...PMI, ...PMI_B];
+/** Extra reading written after a lesson's first draft, keyed by lesson id (deep-*.ts). */
+export const EXTRAS: Record<string, LessonExtra> = { ...DEEP_1A, ...DEEP_1B };
+
+function withExtra(l: Lesson): Lesson {
+  const x = EXTRAS[l.id];
+  if (!x) return l;
+  return {
+    ...l,
+    sections: [...l.sections, ...x.sections],
+    terms: [...(l.terms || []), ...(x.terms || [])],
+    quiz: [...l.quiz, ...(x.quiz || [])],
+    sources: [...new Set([...l.sources, ...(x.sources || [])])],
+  };
+}
+
+const BASE: Lesson[] = [...FOUNDATIONS, ...FOUNDATIONS_B, ...ENGINE_A, ...ENGINE_B, ...ENGINE_C, ...ENGINE_D, ...ELECTRICAL, ...ELECTRICAL_B, ...BRAKES, ...BRAKES_B, ...BRAKES_C, ...DRIVETRAIN, ...POWERTRAIN, ...SUSPENSION, ...SUSPENSION_B, ...HVAC, ...HVAC_B, ...PMI, ...PMI_B];
+export const LESSONS: Lesson[] = BASE.map(withExtra);
 
 export const lessonById = new Map(LESSONS.map((l) => [l.id, l]));
 export const lessonsIn = (a: AreaId) => LESSONS.filter((l) => l.area === a);
