@@ -6,7 +6,7 @@
 // page: a job started here stays open across them, with one labor clock (see `shop` below).
 import './truck-diag.css';
 import {
-  SYSTEMS, SYSTEM_NAME, TRUCK_FAULTS, ENGINE_CHECKS, AIR_CHECKS, DRIVETRAIN_CHECKS, ELECTRICAL_CHECKS,
+  SYSTEMS, SYSTEM_NAME, TRUCK_FAULTS, DEFAULT_CONDITIONS, ENGINE_CHECKS, AIR_CHECKS, DRIVETRAIN_CHECKS, ELECTRICAL_CHECKS,
   truckCodes, truckStatus, truckLinks, silentModules, applyTruckFault, scoreTruckJob,
   type SimEngine, type SystemId, type Link, type TruckFault,
 } from '../engine';
@@ -112,7 +112,7 @@ sec.innerHTML = `
   <section class="panel" style="--c:var(--violet)">
     <h2>Whole-truck job</h2>
     <div id="tdJob"></div>
-    <details style="margin-top:14px"><summary class="small muted">Instructor: put a fault anywhere on the truck</summary><div id="tdInstr"></div></details>
+    <p class="small muted" style="margin-top:14px">Instructor or self-study: put any fault on the truck openly from the <a href="#faults">Fault injection</a> tab, then find it with the tools.</p>
   </section>
 </div>
 <section class="panel" style="--c:var(--k-12)">
@@ -262,7 +262,7 @@ function renderJobBar(): void {
     return;
   }
   const tab = document.body.dataset.tab;
-  const tools: [string, string][] = [['truck', 'Diagnosis'], ['scan', 'Scan tool'], ['compress', 'Compression'], ['meter', 'Multimeter']];
+  const tools: [string, string][] = [['truck', 'Diagnosis'], ['scan', 'Scan tool'], ['meter', 'Multimeter'], ['compress', 'Compression']];
   bar.innerHTML = `<div class="jbMain"><div class="lab">Work order ${j.wo}${j.done ? ' · closed' : ''}</div><div class="jbC">${j.fault.complaint}</div></div>
     <div class="jbLabor"><div class="lab">Labor · flat rate ${BUDGET} min</div><b style="color:${U.minutes > BUDGET ? 'var(--red)' : 'var(--green)'}">${U.minutes} min</b></div>
     <div class="jbTools">${tools.map(([t, l]) => `<a href="#${t}" class="${tab === t ? 'on' : ''}">${l}</a>`).join('')}${tab !== 'truck' && !j.done ? '<a href="#truck" class="jbGo">Name the root cause →</a>' : ''}</div>`;
@@ -414,19 +414,52 @@ $('tdJob').addEventListener('change', (ev) => {
   const t = ev.target as HTMLInputElement;
   if (t.id === 'tdCross') U.crossOnly = t.checked;
 });
+// ---------------- fault injection: whole-truck faults, set openly on the one truck model ----------------
+const applied = new Map<string, string[]>();
+const ftop = document.createElement('section');
+ftop.className = 'panel';
+ftop.style.setProperty('--c', 'var(--red)');
+$('sec-faults').prepend(ftop);
 function renderInstr(): void {
-  $('tdInstr').innerHTML = `<p class="small muted">Puts the fault on openly (no scoring). Reset the truck from the Vehicle control panel to take it off.</p>` +
-    SYSTEMS.map((s) => {
+  const on = [...applied.keys()].map((id) => TRUCK_FAULTS.find((f) => f.id === id)!).filter(Boolean);
+  ftop.innerHTML = `<h2>Set a fault on the whole truck <span class="sp"></span><button id="tdRepairAll" ${on.length ? '' : 'disabled'}>Repair everything</button></h2>
+    <p class="note" style="margin-top:0">Every system's faults on the same truck model. Set one or several (no scoring), then go find them: the <a href="#truck">Diagnosis</a> tab shows every code and the effects between systems, the <a href="#meter">Multimeter</a> probes the batteries, starter, alternator, grounds, power feeds and harnesses, the <a href="#compress">Compression tester</a> the cylinders. Amber-edged faults cross from one system into others. Some only show a certain way: a starting fault on a restart, a weak alternator at idle.</p>
+    <div class="tdOn">${on.length ? `<span class="lab" style="margin:0">On the truck now</span> ${on.map((f) => `<button class="tdOnB" data-off="${f.id}" title="Repair this fault">${f.label} ✕</button>`).join('')}` : '<span class="muted small">Nothing set: the truck is healthy.</span>'}</div>
+    <div class="tdFGrid">${SYSTEMS.map((s) => {
       const list = TRUCK_FAULTS.filter((f) => f.system === s.id);
       if (!list.length) return '';
-      return `<div class="lab" style="margin-top:8px">${s.name}</div><div class="bar">${list.map((f) => `<button data-f="${f.id}" class="${f.cross ? 'tdX' : ''}">${f.label}</button>`).join('')}</div>`;
-    }).join('');
+      return `<div><div class="lab" style="margin-top:10px">${s.name}</div><div class="bar">${list.map((f) => `<button data-f="${f.id}" class="${f.cross ? 'tdX' : ''}${applied.has(f.id) ? ' on' : ''}">${f.label}</button>`).join('')}</div></div>`;
+    }).join('')}</div>
+    <details style="margin-top:12px"><summary class="small muted">Sensor, wiring and network faults by circuit (below)</summary><p class="small muted">The panels below set circuit faults (opens, shorts, high resistance) on any sensor, actuator or the J1939 backbone, and explain the code each one sets.</p></details>`;
 }
-$('tdInstr').addEventListener('click', (ev) => {
-  const b = (ev.target as HTMLElement).closest('button[data-f]') as HTMLElement | null;
-  if (!b) return;
-  applyTruckFault(eng(), b.dataset.f!);
-  b.classList.add('on');
+function setTruckFault(id: string): void {
+  const e = eng();
+  if (applied.has(id)) return removeTruckFault(id);
+  applied.set(id, applyTruckFault(e, id));
+  renderInstr();
+}
+function removeTruckFault(id: string): void {
+  const e = eng();
+  for (const fid of applied.get(id) ?? []) e.dispatch({ type: 'removeFault', id: fid });
+  const f = TRUCK_FAULTS.find((x) => x.id === id);
+  if (f?.conditions) e.dispatch({ type: 'setCondition', conditions: Object.fromEntries(Object.keys(f.conditions).map((k) => [k, (DEFAULT_CONDITIONS as unknown as Record<string, unknown>)[k]])) as never });
+  applied.delete(id);
+  renderInstr();
+}
+ftop.addEventListener('click', (ev) => {
+  const t = ev.target as HTMLElement;
+  const b = t.closest('button[data-f]') as HTMLElement | null;
+  if (b) return setTruckFault(b.dataset.f!);
+  const o = t.closest('button[data-off]') as HTMLElement | null;
+  if (o) return removeTruckFault(o.dataset.off!);
+  if (t.id === 'tdRepairAll') {
+    [...applied.keys()].forEach(removeTruckFault);
+  }
+});
+// a reset of the truck (Vehicle control) or a new job takes every fault off
+document.getElementById('btnReset')?.addEventListener('click', () => {
+  applied.clear();
+  renderInstr();
 });
 
 // ---------------- refresh ----------------

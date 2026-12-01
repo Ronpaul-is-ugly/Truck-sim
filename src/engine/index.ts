@@ -2,7 +2,7 @@
 export { SimEngine, type EngineOptions } from './engine';
 export type { System, SimContext } from './system';
 export type { TruckState, KeyPos, InitialState, Conditions, DriverInputs, AirBrakeState, Wheel } from './state';
-export { WHEEL_IDS } from './state';
+export { WHEEL_IDS, DEFAULT_CONDITIONS } from './state';
 export { AIR_SPEC, AIR_PARTS, AIR_CHECKS, governorCutOut, canReleasePark, type AirCheck, type ChamberSpec } from './physics/airbrakes';
 export {
   ENGINE_SPEC, ENGINE_CHECKS, displacementL, cylinderPressure, cycleForCylinder, cylinderAngle, strokeAt, valveLift, pistonFromTdcMm, airTempC,
@@ -38,3 +38,7 @@ export {
   COMPRESSION_SPEC, compressionTest, crankingSpeed, crankFactor, judgeCompression, relativeCompression,
   type CompressionReading, type CrankInfo, type CompressionVerdict, type RelativeCompression,
 } from './physics/compression';
+export {
+  TRUCK_POINTS, TRUCK_CLAMPS, truckMeasure, canCrank,
+  type TruckPoint, type TruckClamp, type TruckMeterMode, type TruckMeterOpts, type TruckReading,
+} from './physics/truckmeter';
