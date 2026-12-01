@@ -1,6 +1,6 @@
 // Integrity checks for the course data: unique ids, valid quiz answers, known sources, and minimum depth per lesson.
 import { describe, expect, it } from 'vitest';
-import { AREAS, LESSONS, SOURCES, sourceById, lessonWords } from '../src/curriculum';
+import { AREAS, LESSONS, SOURCES, EXTRAS, sourceById, lessonWords } from '../src/curriculum';
 import { FIGURES } from '../src/curriculum/figures';
 
 describe('curriculum data', () => {
@@ -53,5 +53,10 @@ describe('curriculum data', () => {
   it('references only diagrams that exist', () => {
     LESSONS.forEach((l) => l.sections.forEach((s) => { if (s.fig) expect(Object.keys(FIGURES), l.id).toContain(s.fig); }));
     Object.values(FIGURES).forEach((f) => expect(f.svg.startsWith('<svg')).toBe(true));
+  });
+  it('adds extra reading only to lessons that exist', () => {
+    const ids = new Set(LESSONS.map((l) => l.id));
+    Object.keys(EXTRAS).forEach((id) => expect(ids.has(id), id).toBe(true));
+    Object.values(EXTRAS).forEach((x) => x.sections.forEach((s) => expect(s.p.length + (s.list || []).length).toBeGreaterThan(0)));
   });
 });

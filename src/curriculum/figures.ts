@@ -7,6 +7,7 @@ import { AC, HVAC_AIR } from './figs/hvac';
 import { CLUTCH, DIFF, PT, UJOINT } from './figs/powertrain';
 import { CAN, CIRC, METER_FIG, PARASITIC, RELAY, SEVEN_WAY, STARTING } from './figs/electrical';
 import { HELIX, MECHFUEL, VE } from './figs/fuel';
+import { AC_CLUTCH, AMT, BELT, CAB_CHECK, CALIPER, CAREER, COOLANT_CHART, EMISSIONS_TIMELINE, FRAME_WELD, HV_SYSTEM, KINGPIN, PERF_FLOW, PM_WALK, PTO, STORED_ENERGY } from './figs/extra';
 import { ALIGN, FIFTH_WHEEL, HYD_BRAKE, STEER_AXLE, TIRE_WEAR, WHEEL_END } from './figs/chassis';
 
 export const FIGURES: Record<string, { svg: string; caption: string }> = {
@@ -46,4 +47,19 @@ export const FIGURES: Record<string, { svg: string; caption: string }> = {
   'parasitic-draw': { svg: PARASITIC, caption: 'Measuring parasitic draw: the ammeter goes in series between the negative battery post and its cable, with the truck shut down and modules asleep.' },
   'seven-way': { svg: SEVEN_WAY, caption: 'SAE J560 seven-way trailer connector circuits and standard wire colours. The centre pin is the auxiliary circuit, often the constant power for trailer ABS.' },
   'hvac-airflow': { svg: HVAC_AIR, caption: 'HVAC air box: fresh or recirculated air is blown through the evaporator, the blend door mixes in heated air, and mode doors send it to defrost, panel or floor outlets.' },
+  'stored-energy': { svg: STORED_ENERGY, caption: 'The seven kinds of stored energy on a truck, where each one hides, and how to control it before work starts.' },
+  'hv-system': { svg: HV_SYSTEM, caption: 'High-voltage system on a battery-electric truck: pack and contactors, service disconnect, inverter, motor and HV loads, with the interlock loop and the shutdown steps. Follow the maker\'s procedure and qualification rules.' },
+  'frame-weld': { svg: FRAME_WELD, caption: 'Frame rail rules: holes and reinforcements only in the web, nothing in the flanges, and electronics protected before welding. The truck and body builder guides set the exact limits.' },
+  'career-path': { svg: CAREER, caption: 'A typical technician career path with ASE certification steps and the federal annual and brake inspector qualifications.' },
+  'kingpin-check': { svg: KINGPIN, caption: 'Checking kingpin wear: vertical (end) play at the top, and side play at the upper and lower bushings, with the wheel off the ground and dial indicators on the knuckle.' },
+  'caliper-rotor': { svg: CALIPER, caption: 'Floating caliper and vented rotor in section, with the measurements made at a brake service: thickness, thickness variation and lateral runout.' },
+  'amt-layout': { svg: AMT, caption: 'Automated manual transmission: a TCU controls the clutch, shift and range actuators and the inertia brake, using shaft speed sensors and torque requests to the engine over J1939.' },
+  'pto-types': { svg: PTO, caption: 'Where power take-offs are driven: engine front or flywheel, the transmission side opening (countershaft driven) and split-shaft units in the driveline.' },
+  'perf-flow': { svg: PERF_FLOW, caption: 'A diagnostic order for a low power complaint, from verifying the complaint to proving the repair, with the live data to compare under load.' },
+  'emissions-timeline': { svg: EMISSIONS_TIMELINE, caption: 'Simplified history of US heavy-duty highway NOx and PM limits and the engine technology that met them. Mechanical pumps gave way to electronic control, then EGR, DPF and SCR.' },
+  'ac-clutch-circuit': { svg: AC_CLUTCH, caption: 'A/C compressor clutch control: the request passes the pressure and freeze switches to a relay that powers the clutch coil, with a diode to absorb the coil spike. Switch values are typical.' },
+  'pm-walkaround': { svg: PM_WALK, caption: 'A fixed PM inspection order around a tractor: cab, engine bay, left side front to rear, rear, right side, then underneath.' },
+  'cab-inspection': { svg: CAB_CHECK, caption: 'In-cab inspection from the driver seat: glass and wipers, air and engine gauges, warning lamps, brake valves and the safety equipment.' },
+  'belt-inspection': { svg: BELT, caption: 'Example accessory belt routing with an automatic tensioner, and the belt wear signs that call for replacement.' },
+  'coolant-chart': { svg: COOLANT_CHART, caption: 'Approximate freeze points of ethylene glycol coolant by concentration. Most engine makers want 40 to 60 percent glycol.' },
 };

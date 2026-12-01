@@ -19,6 +19,7 @@ export const SUSPENSION_B: Lesson[] = [
     sections: [
       {
         h: 'Kingpin wear',
+        fig: 'kingpin-check',
         p: [
           'Each steering knuckle pivots on a kingpin locked into the axle beam by tapered draw keys. The knuckle turns on upper and lower bushings (bronze or composite) and its weight rides on a thrust bearing between the lower knuckle boss and the axle. Grease must reach both bushings and the thrust bearing; dry kingpins wear fast and steer hard.',
           'To check wear, raise the axle so the tire is off the ground and set a dial indicator against the knuckle or brake backing near the top. Push and pull the bottom of the tire in and out and read the upper bushing movement; repeat at the bottom for the lower bushing. Check vertical play by placing the indicator on the top of the knuckle and prying the knuckle up. Compare readings with the axle maker\'s limits. Excess bushing play causes wander, uneven tire wear and shimmy; excess vertical play lets the knuckle bang up and down. Do not confuse wheel bearing play with kingpin play: apply the service brake (or lock the hub) so the wheel bearings cannot move during the check.',
@@ -286,6 +287,7 @@ export const BRAKES_C: Lesson[] = [
     sections: [
       {
         h: 'Rotors',
+        fig: 'caliper-rotor',
         p: [
           'Measure rotor thickness with a micrometer at several points around the rotor and compare with the minimum (discard) thickness cast or stamped on it. Thickness variation (parallelism) is the difference between the thickest and thinnest readings; even a small variation, often well under a thousandth of an inch, causes pedal pulsation because the pads are pushed back and forth. Lateral runout is measured with a dial indicator near the outer edge while turning the rotor; excess runout knocks the pads back and over time creates thickness variation. Check hub and wheel bearing condition and clean the mounting faces before blaming the rotor.',
           'Rotors can be resurfaced if they stay above the machining minimum after cutting; many fleets replace them instead. Heat checking (fine surface cracks) is normal within the maker\'s limits; cracks that reach the edge or go through are not.',

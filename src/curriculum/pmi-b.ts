@@ -173,6 +173,7 @@ export const PMI_B: Lesson[] = [
     sections: [
       {
         h: 'Engine compartment',
+        fig: 'belt-inspection',
         p: [
           'With the engine off and cool enough to touch, check fluid levels (oil, coolant, power steering, washer) and look for leaks from the top down. Inspect the belt for cracks across the ribs, glazing, chunks missing and fraying edges; check the automatic tensioner arm moves smoothly and its indicator is within range; spin idler and tensioner pulleys by hand for roughness. Check radiator and heater hoses for swelling, cracks and soft spots, and clamps for tightness. Look at the radiator and charge air cooler for debris, bent fins and leaks.',
           'Check the air intake from the filter to the turbo for cracks, loose clamps and holes, because a leak after the filter lets dirt straight into the engine. Read the restriction indicator. Inspect wiring for chafing at brackets and near hot parts, and the fan and shroud for cracks. Check the alternator and starter cables for tight, clean terminals. Look at the DEF tank, lines and pump area for crystals that mark leaks.',
@@ -332,6 +333,7 @@ export const PMI_B: Lesson[] = [
     sections: [
       {
         h: 'Winter preparation',
+        fig: 'coolant-chart',
         p: [
           'Test coolant freeze protection and additive level and correct them. Load or conductance test every battery and clean the terminals; replace weak batteries before the first cold snap. Check block heater cords and elements, grid heater operation and the fuel heater. Make sure the fuel supplier is delivering winter blend fuel and drain water separators. Replace the air dryer desiccant cartridge if due and check the purge valve and heater; moisture that freezes in air lines and valves causes brakes to stick or not apply. Check heater and defroster output, wiper blades and washer fluid rated for the temperature, and cab and sleeper seals.',
         ],

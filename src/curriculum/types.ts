@@ -94,3 +94,11 @@ export interface Lesson {
   /** Links into the simulator pages that practise this lesson. */
   sim?: { label: string; href: string }[];
 }
+
+/** Extra reading added to an existing lesson after it was first written (see deep-*.ts). Merged in index.ts. */
+export interface LessonExtra {
+  sections: Section[];
+  terms?: Term[];
+  quiz?: Question[];
+  sources?: string[];
+}

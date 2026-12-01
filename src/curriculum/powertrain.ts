@@ -199,6 +199,7 @@ export const POWERTRAIN: Lesson[] = [
     sections: [
       {
         h: 'PTO types',
+        fig: 'pto-types',
         p: [
           'A transmission-mounted PTO bolts to a standard opening on the side or bottom of the transmission (SAE 6-bolt and 8-bolt openings are common) and meshes with a gear inside, usually on the countershaft of a manual or a converter-driven gear on an automatic. It is the most common type, driving hydraulic pumps for dump bodies, cranes and liftgates. A front-mounted or crankshaft PTO is driven from the front of the engine. A rear engine PTO (REPTO) is driven from the engine\'s gear train at the flywheel housing and runs whenever the engine runs, independent of the clutch. A split-shaft PTO is installed in the driveshaft; it sends all engine power either to the axles or to the PTO output, for high-power jobs like large pumps and blowers.',
           'Clutch-shifted PTOs (manual, with lever, cable or air shift) can only be engaged with the clutch depressed and the gears stopped. Hot-shift PTOs have their own wet clutch and can be engaged while the engine and transmission are turning, usually by an air or hydraulic valve. Hot-shift PTOs are common on automatic transmissions.',

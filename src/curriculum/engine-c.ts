@@ -28,6 +28,7 @@ export const ENGINE_C: Lesson[] = [
       },
       {
         h: 'Order of checks',
+        fig: 'perf-flow',
         p: [
           'Work from the cheap and common to the expensive and rare. Air: check the air filter restriction indicator and measure intake restriction at rated speed and full load with a water manometer. Heavy-duty engines are commonly limited to about 25 inches of water with a dirty filter; a new filter usually reads well under half of that. Look for a collapsed inlet hose or snow-packed inlet. Exhaust: measure back pressure after the turbo or read it in live data. A loaded DPF, crushed pipe or failed muffler raises back pressure and lowers power.',
           'Fuel: measure fuel supply restriction at the inlet of the transfer pump (a vacuum gauge), and fuel pressure after the filters. High restriction points to a plugged primary filter, a kinked line, a stuck tank vent, a pickup screen plugged with wax or debris, or a low fuel level on a grade. Low pressure with normal restriction points to the pump, a filter after the gauge, or a leaking regulator or check valve. Air in the fuel causes surging and low power; a clear hose at the filter inlet shows bubbles.',

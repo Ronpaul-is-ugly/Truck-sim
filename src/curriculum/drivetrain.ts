@@ -158,6 +158,7 @@ export const DRIVETRAIN: Lesson[] = [
     sections: [
       {
         h: 'Automated manual transmissions',
+        fig: 'amt-layout',
         p: [
           'An AMT is a non-synchronized manual gearbox (often twin countershaft) with electronically controlled actuators for gear selection, range and splitter, and either an automatically actuated dry clutch or, in some designs, a centrifugal clutch. A transmission control module (TCM) chooses gears from vehicle speed, load, grade (sensed from torque and acceleration) and driver demand, and communicates with the engine ECM over J1939 to control engine speed for each shift, so the shift is synchronized without the driver. Many AMTs have an input shaft brake to slow the input shaft for upshifts.',
           'Because shifts are timed by the TCM, AMTs give consistent fuel economy regardless of driver skill. Maintenance items: clutch adjustment is automatic, but the clutch and the TCM may need recalibration after clutch replacement or component changes; actuator air or hydraulic supply must be clean and at the correct pressure; software updates fix shift quality complaints.',

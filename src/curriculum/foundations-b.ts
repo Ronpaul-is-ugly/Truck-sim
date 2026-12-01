@@ -19,6 +19,7 @@ export const FOUNDATIONS_B: Lesson[] = [
     sections: [
       {
         h: 'The high-voltage system',
+        fig: 'hv-system',
         p: [
           'Electric and hybrid trucks use a traction battery of several hundred volts DC (commonly 400 to 800 V on newer designs), an inverter that drives the traction motor, a DC-to-DC converter that charges the normal 12 or 24 V system, electric accessories such as the air compressor, power steering pump and HVAC compressor, and an on-board charger or a fast-charging inlet. High-voltage cables are bright orange by industry convention. Any DC system above about 60 V is treated as a shock hazard, and the high-voltage system on a truck is far above that.',
           'The high-voltage system floats: neither side is connected to the chassis. An isolation monitoring device constantly checks the resistance between the high-voltage circuits and the chassis and sets a fault if insulation breaks down. Contactors (heavy relays) inside the battery pack connect the pack to the vehicle only when the system is on. Large capacitors in the inverter and other modules can hold a dangerous charge for minutes after the contactors open, which is why every maker specifies a wait time before touching high-voltage parts.',
@@ -197,6 +198,7 @@ export const FOUNDATIONS_B: Lesson[] = [
       },
       {
         h: 'Frame rules',
+        fig: 'frame-weld',
         p: [
           'Truck frame rails are designed for bending loads, and the top and bottom flanges carry the highest stress. For this reason makers generally prohibit drilling holes in the flanges and set rules for holes in the web: minimum distance from the flanges, minimum spacing between holes, and maximum hole size. Most makers also prohibit welding attachments to frame rails or welding the flanges, and many heat-treated rails must never be welded or heated with a torch, because the heat destroys the heat treatment and creates a weak, brittle area that can crack.',
           'Frame extensions, wheelbase changes and cracked-rail repairs must follow the truck maker\'s body builder guidelines or engineering approval, using the specified reinforcements (fish plates, inserts) and Grade 8 or huck-type fasteners. Bolted body mounts are preferred over welded ones. A cracked frame rail is an out-of-service defect under the CVSA criteria in many cases.',
@@ -337,6 +339,7 @@ export const FOUNDATIONS_B: Lesson[] = [
     sections: [
       {
         h: 'ASE medium-heavy truck certification',
+        fig: 'career-path',
         p: [
           'ASE (the National Institute for Automotive Service Excellence) offers the T-series tests for medium-heavy trucks: T1 Gasoline Engines, T2 Diesel Engines, T3 Drive Train, T4 Brakes, T5 Suspension and Steering, T6 Electrical/Electronic Systems, T7 Heating, Ventilation and Air Conditioning, and T8 Preventive Maintenance Inspection. Passing T2 through T8 earns Master Medium-Heavy Truck Technician status; T1 is not required for Master. Related series cover truck equipment, school buses and transit buses.',
           'To become certified, a technician must pass the test and have work experience: generally two years of hands-on experience, with formal training able to substitute for part of it. Certifications expire after five years and are renewed by passing recertification tests. Students can take ASE Entry-Level tests, which this course is organized around, to prove knowledge before they have the experience.',
