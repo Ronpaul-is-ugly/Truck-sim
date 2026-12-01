@@ -322,7 +322,7 @@ export function mountTeardown(root: HTMLElement) {
             const yp = R * Math.cos(a), zp = R * Math.sin(a);
             const yw = yp + Math.sqrt(L * L - zp * zp);
             ch.position.y = yw;
-            if (ch.userData.rod) ch.rotation.x = Math.asin(zp / L);
+            if (ch.userData.rod) ch.rotation.x = -Math.asin(zp / L); // swing the big end toward the pin
           });
         }
       }
