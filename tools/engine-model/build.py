@@ -21,15 +21,16 @@ import parts_core as C  # noqa: E402
 import parts_top as T  # noqa: E402
 import parts_ends as E  # noqa: E402
 import harness as H  # noqa: E402
+import parts_acc as A  # noqa: E402
 
 BUILDERS = [
-    ("harness", H.build), ("belt", E.belt), ("alternator", E.alternator), ("acComp", E.ac_comp), ("ecm", E.ecm), ("fuelFilter", E.fuel_filter),
+    ("harness", H.build), ("belt", E.belt), ("alternator", A.alternator), ("acComp", A.ac_comp), ("ecm", E.ecm), ("fuelFilter", E.fuel_filter),
     ("egr", T.egr), ("exhaustOutlet", T.exhaust_outlet), ("turbo", T.turbo), ("exhaustManifold", T.exhaust_manifold),
     ("intakeManifold", T.intake_manifold), ("valveCover", T.valve_cover), ("fuel", T.fuel), ("injectors", T.injectors),
     ("rockers", T.rockers), ("camshaft", T.camshaft), ("head", C.head), ("valves", C.valves), ("headGasket", C.head_gasket),
-    ("damper", E.damper), ("waterPump", E.water_pump), ("frontCover", E.front_cover), ("oilModule", E.oil_module),
-    ("starter", E.starter), ("airComp", E.air_comp), ("flywheel", E.flywheel), ("flywheelHousing", E.flywheel_housing),
-    ("oilPan", C.oil_pan), ("oilPump", C.oil_pump), ("pistons", C.pistons), ("mainCaps", C.main_caps),
+    ("damper", E.damper), ("waterPump", A.water_pump), ("frontCover", E.front_cover), ("oilModule", E.oil_module),
+    ("starter", A.starter), ("airComp", A.air_comp), ("flywheel", E.flywheel), ("flywheelHousing", E.flywheel_housing),
+    ("oilPan", C.oil_pan), ("oilPump", A.oil_pump), ("pistons", C.pistons), ("mainCaps", C.main_caps),
     ("crankshaft", C.crankshaft), ("mainBearings", C.main_bearings), ("liners", C.liners), ("block", C.block),
 ]
 

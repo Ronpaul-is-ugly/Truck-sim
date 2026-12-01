@@ -68,54 +68,8 @@ def belt():
     box((0.11, 0.03, 0.03), (0.66, iy, iz), "alu_cast", "bIdler", ie, r=0.006)
 
 
-def alternator():
-    set_comp("alternator")
-    Y, Z = 0.42, 0.27
-    ae = (0.15, 0.1, 0.12)
-    body = [lathe([(0, 0), (0.07, 0), (0.08, 0.01), (0.08, 0.13), (0.07, 0.14), (0, 0.14)], (0.55, Y, Z), "alu", axis="x", seg=40)]
-    for s in (1, -1):
-        body.append(cyl(0.013, 0.14, (0.62, Y - 0.07, Z + s * 0.06), "x", "alu", seg=16))
-    alt = cast(body, "alt", "alu_cast", "aBody", ae, voxel=0.0025, target=5600)
-    for k in range(14):  # cooling slots
-        a = k / 14 * math.tau
-        box((0.04, 0.012, 0.006), (0.66, Y + math.cos(a) * 0.079, Z + math.sin(a) * 0.079), "hole", "aBody", ae, rot=(-a, 0, 0))
-    cyl(0.06, 0.02, (0.54, Y, Z), "x", "plastic", "aBody", ae, seg=28, bevel=0.003)
-    cyl(0.007, 0.03, (0.53, Y + 0.04, Z + 0.03), "x", "copper", "aBody", ae, seg=8)
-    bolt((0.515, Y + 0.04, Z + 0.03), "-x", 0.009, "aBody", ae, kind="nut")
-    pe = (0.3, 0.1, 0.12)
-    sw = spin_wrap("aspin", (BELT_X, Y, Z), spin="belt", ratio=round(0.1 / 0.036, 4), axis="x")
-    sw.__enter__()
-    for k in range(10):
-        box((0.012, 0.03, 0.003), (0.698, Y + math.cos(k / 10 * math.tau) * 0.045, Z + math.sin(k / 10 * math.tau) * 0.045), "steel", "aPulley", pe, rot=(-(k / 10) * math.tau, 0, 0))
-    cyl(0.065, 0.006, (0.692, Y, Z), "x", "steel", "aPulley", pe, seg=32)
-    poly_v_pulley(0.036, 0.03, (BELT_X, Y, Z), "steel", "aPulley", pe)
-    bolt((BELT_X + 0.018, Y, Z), "x", 0.01, "aPulley", pe, kind="nut")
-    sw.__exit__()
-    be = (0.1, -0.05, 0.08)
-    cast([box((0.03, 0.14, 0.18), (0.58, Y - 0.11, Z - 0.03), "iron"), box((0.03, 0.06, 0.06), (0.58, Y - 0.2, Z - 0.1), "iron")], "br", "paint", "aBracket", be, voxel=0.003, target=2500)
-    for s in (1, -1):
-        bolt((0.6, Y - 0.07, Z + s * 0.06), "x", 0.008, "aBracket", be)
 
 
-def ac_comp():
-    set_comp("acComp")
-    Y, Z = 0.05, -0.29
-    ae = (0.12, -0.05, -0.12)
-    body = [lathe([(0, 0), (0.06, 0), (0.068, 0.01), (0.068, 0.17), (0.055, 0.18), (0, 0.18)], (0.5, Y, Z), "alu", axis="x", seg=36)]
-    for dz in (-0.03, 0.03):
-        body.append(cyl(0.015, 0.04, (0.6, Y + 0.08, Z + dz), "y", "alu", seg=16))
-    for s in (1, -1):
-        body.append(cyl(0.013, 0.16, (0.6, Y + s * 0.07, Z - 0.04), "x", "alu", seg=16))
-    cast(body, "ac", "alu_cast", "acBody", ae, voxel=0.0025, target=4900)
-    for dz in (-0.03, 0.03):
-        bolt((0.6, Y + 0.104, Z + dz), "y", 0.009, "acBody", ae)
-    box((0.03, 0.18, 0.12), (0.57, Y, Z + 0.09), "paint", "acBody", ae, r=0.01)
-    ce = (0.3, -0.05, -0.12)
-    with spin_wrap("acspin", (BELT_X, Y, Z), spin="belt", ratio=round(0.1 / 0.058, 4), axis="x"):
-        poly_v_pulley(0.058, 0.03, (BELT_X, Y, Z), "steel", "acClutch", ce)
-    cyl(0.05, 0.006, (BELT_X + 0.019, Y, Z), "x", "steel", "acClutch", ce, seg=36)
-    bolt_circle_x(BELT_X + 0.024, Y, Z, 0.03, 3, "x", 0.005, "acClutch", ce)
-    box((0.016, 0.02, 0.012), (0.69, Y - 0.07, Z), "plastic", "acClutch", ce, r=0.003)
 
 
 def ecm():
@@ -135,44 +89,8 @@ def ecm():
     box((0.08, 0.04, 0.001), (0.31, 0.2, 0.2481), "label", "ecmBox", ee)
 
 
-def starter():
-    set_comp("starter")
-    Y, Z = -0.12, 0.36
-    se = (0.15, -0.1, 0.12)
-    lathe([(0, 0), (0.055, 0), (0.06, 0.01), (0.06, 0.2), (0.055, 0.21), (0, 0.21)], (-0.56, Y, Z), "paint_black", "stMotor", se, "x", 36)
-    cast([lathe([(0, 0), (0.05, 0), (0.055, 0.008), (0.04, 0.06), (0, 0.06)], (-0.62, Y, Z), "alu", axis="x", seg=32), box((0.03, 0.12, 0.06), (-0.63, Y, Z - 0.035), "alu")], "nose", "alu_cast", "stMotor", se, voxel=0.0022, target=4000)
-    for s in (1, -1):
-        cyl(0.004, 0.22, (-0.455, Y + s * 0.058, Z), "x", "steel_bright", "stMotor", se, seg=6)
-    sole = (0.12, 0.12, 0.12)
-    cyl(0.032, 0.12, (-0.53, Y + 0.085, Z), "x", "paint_black", "stSolenoid", sole, seg=28, bevel=0.003)
-    for dz in (-0.014, 0.014):
-        cyl(0.005, 0.02, (-0.465, Y + 0.085, Z + dz), "x", "copper", "stSolenoid", sole, seg=8)
-        bolt((-0.457, Y + 0.085, Z + dz), "x", 0.009, "stSolenoid", sole, kind="nut")
-    tube([(-0.465, Y + 0.085, Z - 0.014), (-0.44, Y + 0.06, Z - 0.03), (-0.44, Y + 0.02, Z - 0.045)], 0.004, "copper", "stSolenoid", sole, rseg=6)
-    gear(0.022, 0.03, 12, (-0.655, Y, Z - 0.04), "gear", "stDrive", (-0.12, -0.12, 0.2))
-    cyl(0.01, 0.05, (-0.635, Y, Z - 0.04), "x", "journal", "stDrive", (-0.12, -0.12, 0.2), seg=12)
 
 
-def air_comp():
-    set_comp("airComp")
-    X, Y, Z = -0.47, 0.22, 0.3
-    ce = (0.12, 0, 0.15)
-    parts = [box((0.14, 0.12, 0.12), (X, Y, Z), "paint"), cyl(0.045, 0.07, (X, Y + 0.09, Z), "y", "paint", seg=24),
-             cyl(0.07, 0.016, (X - 0.075, Y, Z), "x", "paint", seg=32)]
-    for k in range(4):
-        parts.append(cyl(0.056, 0.005, (X, Y + 0.068 + k * 0.012, Z), "y", "paint", seg=28))
-    cast(parts, "case", "paint", "acpCase", ce, voxel=0.0022, smooth=3, target=6300)
-    bolt_circle_x(X - 0.06, Y, Z, 0.055, 4, "x", 0.006, "acpCase", ce, a0=math.pi / 4)
-    tube([(X + 0.07, Y - 0.04, Z - 0.03), (X + 0.12, Y - 0.06, Z - 0.08), (X + 0.12, Y - 0.1, Z - 0.1)], 0.004, "steel_bright", "acpCase", ce, rseg=6)
-    he = (0.12, 0.15, 0.15)
-    cast([box((0.1, 0.035, 0.1), (X, Y + 0.137, Z), "alu"), cyl(0.012, 0.03, (X + 0.03, Y + 0.17, Z), "y", "alu", seg=12)], "hd", "alu_cast", "acpHead", he, voxel=0.002, target=3000)
-    for dx, dz in ((0.04, 0.04), (-0.04, 0.04), (0.04, -0.04), (-0.04, -0.04)):
-        bolt((X + dx, Y + 0.16, Z + dz), "y", 0.006, "acpHead", he, kind="12pt")
-    tube([(X + 0.03, Y + 0.18, Z), (X + 0.1, Y + 0.2, Z + 0.04), (X + 0.25, Y + 0.18, Z + 0.07)], 0.009, "steel", "acpHead", he, rseg=10)
-    for dz in (-0.035, 0.035):
-        cyl(0.006, 0.02, (X - 0.05, Y + 0.137, Z + dz), "x", "brass", "acpHead", he, seg=8)
-    with spin_wrap("acpspin", (X - 0.1, Y, Z), spin="gear", ratio=round(30 / 26, 4), axis="x"):
-        gear(0.05, 0.022, 26, (X - 0.1, Y, Z), "gear", "acpGear", (-0.12, 0, 0.15), bore=0.012)
 
 
 def damper():
@@ -188,34 +106,6 @@ def damper():
         bolt_circle_x(0.769, 0, 0, 0.032, 6, "x", 0.007, "dPulley", (0.18, 0, 0), kind="12pt")
 
 
-def water_pump():
-    set_comp("waterPump")
-    ex = (0.12, 0, 0)
-    cast([lathe([(0, 0), (0.085, 0), (0.09, 0.01), (0.09, 0.05), (0.07, 0.06), (0, 0.06)], (0.57, 0.3, -0.04), "alu", axis="x", seg=44),
-          box((0.05, 0.1, 0.06), (0.595, 0.22, 0.04), "alu"), cyl(0.026, 0.07, (0.665, 0.3, -0.04), "x", "alu", seg=20)], "wp", "alu_cast", "wpBody", ex, voxel=0.0025, target=4900)
-    bolt_circle_x(0.633, 0.3, -0.04, 0.058, 6, "x", 0.006, "wpBody", ex, a0=0.3)
-    cyl(0.003, 0.004, (0.645, 0.274, -0.04), "y", "hole", "wpBody", ex, seg=8)
-    with spin_wrap("wspin", (0.7, 0.3, -0.04), spin="belt", ratio=round(0.1 / 0.07, 4), axis="x"):
-        poly_v_pulley(0.07, 0.03, (0.71, 0.3, -0.04), "steel", "wpBody", (0.2, 0, 0), ribs=6)
-        bolt_circle_x(0.728, 0.3, -0.04, 0.03, 4, "x", 0.006, "wpBody", (0.2, 0, 0))
-        cyl(0.045, 0.012, (0.575, 0.3, -0.04), "x", "iron", "wpBody", (0.3, 0, 0), seg=16)
-        for k in range(6):
-            box((0.012, 0.04, 0.003), (0.567, 0.3 + math.cos(k / 6 * math.tau) * 0.02, -0.04 + math.sin(k / 6 * math.tau) * 0.02), "iron", "wpBody", (0.3, 0, 0), rot=(-(k / 6) * math.tau, 0, 0))
-    se = (0.1, 0.12, 0)
-    cast([box((0.08, 0.06, 0.12), (0.6, 0.48, 0.06), "alu"), lathe([(0, 0), (0.03, 0), (0.03, 0.04), (0.034, 0.045), (0.03, 0.05), (0.03, 0.06), (0, 0.06)], (0.6, 0.51, 0.04), "alu", axis="y", seg=28)],
-         "stat", "alu_cast", "wpStat", se, voxel=0.0022, target=4000)
-    for dx, dz in ((0.03, 0.04), (-0.03, 0.04), (0.03, -0.04), (-0.03, -0.04)):
-        bolt((0.6 + dx, 0.514, 0.06 + dz), "y", 0.006, "wpStat", se)
-    for dz in (-0.025, 0.025):
-        cyl(0.022, 0.004, (0.6, 0.45, 0.06 + dz), "y", "steel", "wpStat", (0.1, 0.2, 0.1), seg=24)
-        cyl(0.009, 0.03, (0.6, 0.432, 0.06 + dz), "y", "brass", "wpStat", (0.1, 0.2, 0.1), seg=16)
-        helix(0.011, 0.43, 0.448, 4, 0.0012, (0.6, 0, 0.06 + dz), "steel", "wpStat", (0.1, 0.2, 0.1))
-    # coolant temperature sensor in the thermostat housing
-    sensor(cyl(0.011, 0.024, (0.6, 0.48, 0.13), "z", "brass", "wpStat", se, seg=6), "ect")
-    sensor(cyl(0.009, 0.02, (0.6, 0.48, 0.152), "z", "plastic", "wpStat", se, seg=16), "ect")
-    # upper radiator hose stub
-    cyl(0.032, 0.05, (0.6, 0.6, 0.04), "y", "hose", "wpStat", se, seg=24)
-    hose_clamp(0.033, (0.6, 0.59, 0.04), "y", "wpStat", se)
 
 
 def front_cover():
