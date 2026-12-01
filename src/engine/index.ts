@@ -37,4 +37,4 @@ export {
 export {
   COMPRESSION_SPEC, compressionTest, crankingSpeed, crankFactor, judgeCompression, relativeCompression,
   type CompressionReading, type CrankInfo, type CompressionVerdict, type RelativeCompression,
-} from './tools/compression';
+} from './physics/compression';

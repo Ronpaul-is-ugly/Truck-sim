@@ -1,4 +1,5 @@
-// Compression tester: a gauge screwed into one injector bore at a time, the fuel disabled, the engine cranked
+// Compression tester (a hands-on check, so it lives with the physics like engineInspect(); the J1939 tools in
+// tools/ never see the fault model): a gauge screwed into one injector bore at a time, the fuel disabled, the engine cranked
 // on the starter. Everything it reads comes from the same engine the rest of the truck runs on:
 //
 //   - each cylinder's sealing and leak path (rings, piston, valves, head gasket) from cylinderCondition()
@@ -10,8 +11,8 @@
 // No RNG: readings are repeatable, like a good gauge on a warm engine.
 import type { TruckState } from '../state';
 import type { FaultSet } from '../faults';
-import { ENGINE_SPEC, cylinderCondition, compressionPsi, type LeakPath } from '../physics/enginemech';
-import { POWER_SPEC, crankVolts } from '../physics/charging';
+import { ENGINE_SPEC, cylinderCondition, compressionPsi, type LeakPath } from './enginemech';
+import { POWER_SPEC, crankVolts } from './charging';
 
 export const COMPRESSION_SPEC = {
   /** Cranking speed the spec is written at. */
