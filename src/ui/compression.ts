@@ -7,6 +7,7 @@ import {
   type CompressionReading,
 } from '../engine';
 import { shop } from './truck-diag';
+import { wt3 } from './truck3d';
 
 const $ = (id: string) => document.getElementById(id)!;
 const eng = () => window.simEngine;
@@ -32,11 +33,12 @@ const sec = $('sec-compress');
 sec.innerHTML = `
 <section class="panel" style="--c:var(--amber)">
   <h2>Compression tester · cranking compression, cylinder by cylinder</h2>
+  <div class="wt3Slot" style="margin-bottom:14px"></div>
   <div class="ctGrid">
     <div>
       <div class="lab">1 · Set up</div>
       <div id="ctSetup"></div>
-      <div class="lab" style="margin-top:16px">2 · Gauge into a cylinder · front of engine on the left</div>
+      <div class="lab" style="margin-top:16px">2 · Gauge into a cylinder · on the truck above, or here (front of engine on the left)</div>
       <svg id="ctHead" class="tek-screen" viewBox="0 0 640 190" role="img" aria-label="Cylinder head from above: click a cylinder to put the gauge in it"></svg>
       <div class="lab" style="margin-top:16px">3 · Test</div>
       <div class="bar" id="ctBtns">
@@ -217,7 +219,13 @@ function drawRel(): void {
   $('ctRelMsg').innerHTML = C.relMsg;
 }
 
+/** The same state on the 3D truck: gauge adapter in the cylinder, readings on each cylinder. */
+function sync3d(): void {
+  const hi = highest();
+  wt3.setCompression({ setup: C.setup, cyl: C.cyl, dry: C.dry, wet: C.wet, needle: C.needle, low: C.dry.map((d) => d !== null && judgeCompression(d, hi).low) });
+}
 function renderAll(): void {
+  sync3d();
   drawHead();
   drawGauge();
   renderRead();
@@ -264,6 +272,7 @@ function crank(wet: boolean): void {
       const f = Math.min(1, (now - t0) / 160);
       C.needle = from + (to - from) * (1 - (1 - f) ** 3);
       drawGauge();
+      sync3d();
       renderRead();
       if (f < 1) requestAnimationFrame(anim);
     };
@@ -296,6 +305,18 @@ function resetForJob(): void {
   C.jobId = shop.jobId();
   renderAll();
 }
+wt3.onPick((id) => {
+  const m = /^cyl:(\d)$/.exec(id);
+  if (!m) return false;
+  if (!C.busy) {
+    C.cyl = +m[1];
+    C.needle = 0;
+    C.stroke = 0;
+    C.last = null;
+    renderAll();
+  }
+  return true;
+});
 shop.onJobChange(() => {
   if (shop.jobId() !== C.jobId) resetForJob();
   else renderSetup();

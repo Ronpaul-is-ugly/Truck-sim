@@ -456,19 +456,12 @@ $('dt3Chips').addEventListener('click', (ev) => {
   if (b) pickPart(b.dataset.s!, true);
 });
 let lastFrame = 0;
-function dt3Frame() {
-  const rig = D3.rig;
-  const now = performance.now();
-  const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000);
-  lastFrame = now;
-  if (!rig) return;
-  if (PT.active()) {
-    PT.frame();
-    return;
-  }
+/** Turn the driveline (wheels, axle gears, driveshaft, transmission, engine) from the sim state, and stroke the
+ * brake pushrods. `st` keeps the unwrapped angles between frames. Shared with the Whole truck model (truck3d.ts). */
+export function stepDriveline(st: { ang: Partial<Record<SpinKey, number>>; wh: Partial<Record<WheelKey, number>> }, rig: TruckRig, dt: number, speed: number) {
   const s = eng().state;
   const d = s.drivetrain;
-  const k = (rpm: number) => (rpm / 60) * Math.PI * 2 * dt * D3.speed;
+  const k = (rpm: number) => (rpm / 60) * Math.PI * 2 * dt * speed;
   const lowRange = s.gear > 0 && s.gear <= 5;
   // wheels first (unwrapped, so the differentials can average them), then every gear back to the engine from them
   const kmh = s.wheelsKmh;
@@ -478,12 +471,12 @@ function dt3Frame() {
   if (d.iadLocked) wr.rL = wr.rR = (wr.fL + wr.fR) / 2; // locked power divider: both axles turn together
   for (const w in wr) {
     const ww = w as WheelKey;
-    D3.wh[ww] = (D3.wh[ww] ?? 0) - k(wr[ww]);
+    st.wh[ww] = (st.wh[ww] ?? 0) - k(wr[ww]);
   }
-  const ax = axleGearAngles(D3.wh.fL ?? 0, D3.wh.fR ?? 0, D3.wh.rL ?? 0, D3.wh.rR ?? 0);
-  const dOut = (ax.ds ?? 0) - (D3.ang.ds ?? 0); // driveshaft = transmission output
-  Object.assign(D3.ang, ax);
-  const A = D3.ang as Record<SpinKey, number>;
+  const ax = axleGearAngles(st.wh.fL ?? 0, st.wh.fR ?? 0, st.wh.rL ?? 0, st.wh.rR ?? 0);
+  const dOut = (ax.ds ?? 0) - (st.ang.ds ?? 0); // driveshaft = transmission output
+  Object.assign(st.ang, ax);
+  const A = st.ang as Record<SpinKey, number>;
   const turn = (key: SpinKey, da: number) => { A[key] = (A[key] ?? 0) + da; };
   turn('eng', k(s.running ? s.rpm : 0));
   turn('out', dOut);
@@ -501,7 +494,23 @@ function dt3Frame() {
   const strokes: Partial<Record<WheelKey, number>> = {};
   for (const w of Object.keys(BRAKE_OF) as WheelKey[]) strokes[w] = (a?.strokeIn?.[BRAKE_OF[w]] ?? 0) * 0.0254;
   const big = d.vibration.reduce((m, p) => (Math.abs(p.hz - d.driveshaftRpm / 60) < 1.5 || Math.abs(p.hz - d.driveshaftRpm / 30) < 1.5 ? Math.max(m, p.ips) : m), 0);
-  poseRig(rig, D3.ang, D3.wh, strokes, big >= SPEC.vibrationFeelIps ? Math.min(0.006, big * 0.012) : 0);
+  poseRig(rig, st.ang, st.wh, strokes, big >= SPEC.vibrationFeelIps ? Math.min(0.006, big * 0.012) : 0);
+}
+function dt3Frame() {
+  const rig = D3.rig;
+  const now = performance.now();
+  const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000);
+  lastFrame = now;
+  if (!rig) return;
+  if (PT.active()) {
+    PT.frame();
+    return;
+  }
+  const s = eng().state;
+  const d = s.drivetrain;
+  const lowRange = s.gear > 0 && s.gear <= 5;
+  const a = s.air;
+  stepDriveline(D3, rig, dt, D3.speed);
   if (++D3.tick % 10 === 0) {
     setGlow(rig, {
       clutch: d.clutchSlipPct > 1 ? 0xff3b30 : null,

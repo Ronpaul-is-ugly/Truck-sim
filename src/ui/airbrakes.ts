@@ -748,7 +748,7 @@ const AIR3D: { id: string; label: string; pos: V3; dist?: number; view?: V3; wha
 ];
 const ab3Mat = (c: number) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.4, roughness: 0.55 });
 const glow = (c: number) => new THREE.MeshStandardMaterial({ color: 0x15151a, emissive: c, emissiveIntensity: 0.2, metalness: 0.2, roughness: 0.6 });
-interface AirParts {
+export interface AirParts {
   lines: Record<string, THREE.MeshStandardMaterial>;
   rods: { w: Wheel; mesh: THREE.Mesh; arm: THREE.Object3D; base: number; y: number }[];
   purge: THREE.Mesh;
@@ -757,7 +757,7 @@ interface AirParts {
   knob: THREE.Object3D;
 }
 let airParts: AirParts | null = null;
-function ab3Build(g: THREE.Group): AirParts {
+export function ab3Build(g: THREE.Group): AirParts {
   const add = (m: THREE.Object3D, p: V3, spot: string) => { m.position.set(p[0], p[1], p[2]); m.userData.spot = spot; g.add(m); return m; };
   const cyl = (r: number, len: number, mat: THREE.Material, axis: 'x' | 'y' | 'z', seg = 24) => {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg), mat);
@@ -853,20 +853,10 @@ const lit = (m: THREE.MeshStandardMaterial | undefined, psi: number) => { if (m)
 let ab3Rig: TruckRig | null = null;
 const ab3Wheel: Partial<Record<WheelKey, number>> = {};
 let ab3Last = 0;
-function ab3Frame() {
-  const P = airParts;
-  if (!P) return;
+/** Light the air lines and tanks with pressure, pump the compressor, purge the dryer and move the crude pushrods.
+ * Shared with the Whole truck 3D model (src/ui/truck3d.ts), which builds the same plumbing with ab3Build. */
+export function animateAirPlumbing(P: AirParts) {
   const s = eng().state, a = s.air;
-  if (ab3Rig) {
-    const now = performance.now(), dt = Math.min(0.1, (now - (ab3Last || now)) / 1000);
-    ab3Last = now;
-    const strokes: Partial<Record<WheelKey, number>> = {};
-    for (const w of Object.keys(BRAKE_OF) as WheelKey[]) {
-      strokes[w] = a.strokeIn[BRAKE_OF[w]] * 0.0254 * 2; // drawn at twice real travel, like the overlay
-      ab3Wheel[w] = ((ab3Wheel[w] ?? 0) - (s.speedMph * 0.447 / 0.52) * dt * 0.08) % (Math.PI * 2);
-    }
-    poseRig(ab3Rig, {}, ab3Wheel, strokes);
-  }
   const L: Record<string, number> = {
     comp: s.running && a.compressorLoaded ? a.supplyPsi : 0, sup: a.supplyPsi, supPri: a.supplyPsi, supSec: a.supplyPsi,
     priFoot: s.airPrimaryPsi, secFoot: s.airSecondaryPsi, appFront: a.appSecondaryPsi, appRear: a.appPrimaryPsi,
@@ -888,6 +878,22 @@ function ab3Frame() {
     r.arm.rotation.z = -0.25 + a.strokeIn[r.w] * 0.18;
     (r.mesh.material as THREE.MeshStandardMaterial).color.set(a.strokeIn[r.w] > AIR_SPEC.chambers[r.w].limit + 0.01 ? 0xff6b6b : 0xd8dde3);
   }
+}
+function ab3Frame() {
+  const P = airParts;
+  if (!P) return;
+  const s = eng().state, a = s.air;
+  if (ab3Rig) {
+    const now = performance.now(), dt = Math.min(0.1, (now - (ab3Last || now)) / 1000);
+    ab3Last = now;
+    const strokes: Partial<Record<WheelKey, number>> = {};
+    for (const w of Object.keys(BRAKE_OF) as WheelKey[]) {
+      strokes[w] = a.strokeIn[BRAKE_OF[w]] * 0.0254 * 2; // drawn at twice real travel, like the overlay
+      ab3Wheel[w] = ((ab3Wheel[w] ?? 0) - (s.speedMph * 0.447 / 0.52) * dt * 0.08) % (Math.PI * 2);
+    }
+    poseRig(ab3Rig, {}, ab3Wheel, strokes);
+  }
+  animateAirPlumbing(P);
   if (++ab3Tick % 15 === 0) {
     const cell = (k: string, v: string) => `<div><span>${k}</span><b>${v}</b></div>`;
     $('ab3Read').innerHTML = cell('Supply', `${a.supplyPsi.toFixed(0)} psi`) + cell('Primary / secondary', `${s.airPrimaryPsi.toFixed(0)} / ${s.airSecondaryPsi.toFixed(0)}`) +

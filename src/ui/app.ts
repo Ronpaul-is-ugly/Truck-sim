@@ -3,6 +3,7 @@
 // (Type-checking is off for this file; it is the original untyped UI code. The engine is fully typed.)
 import { SimEngine, catalog, mechanical, j1939, buildBits, SUPPLY_GROUP, ROUTE_3D, TYPE_OF as ENGINE_TYPE_OF } from '../engine';
 import { loadTier4Engine, HARNESS, ENGINE_FRAME_OFFSET, flagUp } from './tier4-model';
+import { buildTruckElectrical } from './truck-elec3d';
 
 // ===================== helpers =====================
 const $=id=>document.getElementById(id);
@@ -1694,7 +1695,6 @@ function h3EnvChassis(g){
   h3tube(sd,[[0.0,1.12,0],[-1.8,0.88,0],[-3.75,0.62,0]],.05,M.stl);h3tube(sd,[[-4.2,.6,0],[-5.1,.6,0]],.045,M.stl);
   [-1.15,-1.4].forEach(x=>h3cyl(g,.14,.78,[x,.88,0],'z',M.dark,24));
   // LH: battery box with step, fuel tank. RH: DPF/SCR, tailpipe, DEF tank, fuel tank
-  h3box(g,[.7,.48,.6],[0.4,.6,.82],M.stl);h3box(g,[.72,.02,.62],[0.4,.855,.82],M.alu);
   h3cyl(g,.31,1.7,[-1.0,.66,.87],'x',M.tank,40);[-0.45,-1.55].forEach(x=>h3torus(g,.315,.02,[x,.66,.87],'x',M.stl));h3cyl(g,.05,.04,[-0.4,.98,.87],'y',M.stl,16);
   h3cyl(g,.31,1.5,[-1.7,.66,-.87],'x',M.tank,40);[-1.15,-2.25].forEach(x=>h3torus(g,.315,.02,[x,.66,-.87],'x',M.stl));h3cyl(g,.05,.04,[-1.1,.98,-.87],'y',M.stl,16);
   [[-0.45,1],[-1.55,1],[-1.15,-1],[-2.25,-1]].forEach(([x,s])=>h3box(g,[.1,.36,.2],[x,.82,s*.52],M.dark));
@@ -1725,6 +1725,8 @@ function h3EnvChassis(g){
   for(let i=0;i<9;i++)h3line(g,[[3.125,1.42+i*.06,-.45],[3.125,1.42+i*.06,.45]],em);
   // engine (the same Tier 4 model) between the rails
   const eg=new THREE.Group();h3EnvEngine(eg,true);eg.position.set(1.65,0.80,0);g.add(eg);
+  // batteries, main cables, ground strap, PDC, ECM / ABS feeds, CAN backbone and the 9-pin (src/ui/truck-elec3d.ts)
+  buildTruckElectrical(g);
   const grid=new THREE.GridHelper(20,40,0x1a1a22,0x111116);g.add(grid);
   h3envlab('FRONT ▸',[3.5,1.0,0]);h3envlab('TANDEM DRIVE AXLES',[-4.65,0.25,1.6]);h3envlab('LH FUEL TANK',[-1.0,0.25,1.2]);
   h3envlab('BATTERY BOX / STEP',[0.4,0.25,1.15]);h3envlab('DPF / SCR',[0.35,0.3,-1.25]);h3envlab('DEF TANK',[-0.67,0.35,-1.15]);h3envlab('5TH WHEEL',[-4.55,1.45,0]);h3envlab('AIR TANKS',[-2.55,0.25,1.0]);h3envlab('TRANSMISSION',[0.40,1.5,0.0]);
@@ -1740,7 +1742,7 @@ function h3Build(){
   // Tier 4 model: its own harness, ECM and sensors show in the level 3 overview; during a job the meter draws the
   // circuits (and their module / component) itself, so those parts of the model step aside
   const t4own=lvl===3&&!job&&ENG3D.state==='ready';
-  H3.envs[lvl].g.traverse(o=>{const u=o.userData;if(u.t4harness)o.visible=t4own;else if(u.t4ecm)o.visible=lvl===3&&!job;else if(u.t4sensor)o.visible=!(job&&job.route.cid===u.t4sensor);});
+  H3.envs[lvl].g.traverse(o=>{const u=o.userData;if(u.t4harness)o.visible=t4own;else if(u.t4ecm)o.visible=lvl===3&&!job;else if(u.t4sensor)o.visible=!(job&&job.route.cid===u.t4sensor);else if(u.elecModule)o.visible=!(job&&job.route.module===u.elecModule);});
   {const eg=H3.envs[lvl].g;eg.updateMatrixWorld(true);if(H3.mountLvl!==lvl||H3.mountSrc!==eg){H3.mountEnv=[];eg.traverse(o=>{if(o.isMesh&&!o.userData.t4harness&&o.visible!==false&&!(o.material&&o.material.transparent&&o.material.opacity<0.3)&&!(o.parent&&(o.parent.userData.inside)))H3.mountEnv.push(o);});H3.mountLvl=lvl;H3.mountSrc=eg;}}
   if(!job&&!t4own)W.add(h3BgHarness(lvl,null));
   if(!job){H3.secs.ov=lvl===3?{p:new THREE.Vector3(-0.15,0.62,0),d:2.8}:{p:new THREE.Vector3(-1.5,0.9,0),d:10};return;}
