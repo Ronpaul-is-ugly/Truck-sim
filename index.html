@@ -23,13 +23,12 @@
 
   <nav class="pnav" id="nav" aria-label="Simulator pages">
     <button data-tab="learn"><b>Course</b><span>Lessons, specs &amp; quizzes</span></button>
-    <button data-tab="truck"><b>Whole truck</b><span>One diagnosis, every system</span></button>
+    <button data-tab="truck"><b>Whole truck</b><span>Diagnosis &amp; shop tools</span></button>
     <button data-tab="engine"><b>Engine</b><span>Construction &amp; fundamentals</span></button>
     <button data-tab="air"><b>Air brakes</b><span>Compressor to chambers</span></button>
     <button data-tab="drive"><b>Powertrain</b><span>Clutch, transmission &amp; axles</span></button>
     <button data-tab="meter"><b>Multimeter</b><span>Electrical &amp; harness</span></button>
     <button data-tab="bus"><b>CAN network</b><span>J1939 bus &amp; monitor</span></button>
-    <button data-tab="scan" data-page="tools"><b>Diagnostic tools</b><span>Scan tool, faults &amp; codes</span></button>
   </nav>
 
   <section class="panel" id="ctrlCard" style="--c:var(--amber)">
@@ -241,8 +240,9 @@
   </div>
 
 
-  <nav class="nav subnav" id="subnav" data-pages="tools">
-    <button data-tab="scan">Scan tool</button><button data-tab="faults">Faults</button><button data-tab="codes">Code library</button><button data-tab="reference">Reference</button>
+  <div id="tdJobBar" data-pages="truck meter"></div>
+  <nav class="nav subnav" id="subnav" data-pages="truck">
+    <button data-tab="truck">Diagnosis</button><button data-tab="scan">Scan tool</button><button data-tab="compress">Compression tester</button><button data-tab="faults">Fault injection</button><button data-tab="codes">Code library</button><button data-tab="reference">Reference</button>
   </nav>
 
   <div class="tabsec" id="sec-faults">
@@ -255,6 +255,7 @@
   <div class="tabsec" id="sec-learn"></div>
 
   <div class="tabsec" id="sec-truck"></div>
+  <div class="tabsec" id="sec-compress"></div>
   <div class="tabsec" id="sec-engine"></div>
 
   <div class="tabsec" id="sec-air"></div>

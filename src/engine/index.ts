@@ -34,3 +34,7 @@ export {
   SYSTEMS, SYSTEM_NAME, TRUCK_FAULTS, truckCodes, truckStatus, truckLinks, silentModules, systemOfCode, applyTruckFault, scoreTruckJob,
   type SystemId, type SystemStatus, type Link, type TruckCode, type TruckFault, type TruckScore, type Level,
 } from './diagnosis';
+export {
+  COMPRESSION_SPEC, compressionTest, crankingSpeed, crankFactor, judgeCompression, relativeCompression,
+  type CompressionReading, type CrankInfo, type CompressionVerdict, type RelativeCompression,
+} from './tools/compression';
