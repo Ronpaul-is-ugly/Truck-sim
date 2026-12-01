@@ -23,11 +23,10 @@
 
   <nav class="pnav" id="nav" aria-label="Simulator pages">
     <button data-tab="learn"><b>Course</b><span>Lessons, specs &amp; quizzes</span></button>
-    <button data-tab="truck"><b>Whole truck</b><span>Diagnosis &amp; shop tools</span></button>
+    <button data-tab="truck"><b>Whole truck</b><span>Diagnosis, tools &amp; faults</span></button>
     <button data-tab="engine"><b>Engine</b><span>Construction &amp; fundamentals</span></button>
     <button data-tab="air"><b>Air brakes</b><span>Compressor to chambers</span></button>
     <button data-tab="drive"><b>Powertrain</b><span>Clutch, transmission &amp; axles</span></button>
-    <button data-tab="meter"><b>Multimeter</b><span>Electrical &amp; harness</span></button>
     <button data-tab="bus"><b>CAN network</b><span>J1939 bus &amp; monitor</span></button>
   </nav>
 
@@ -240,9 +239,9 @@
   </div>
 
 
-  <div id="tdJobBar" data-pages="truck meter"></div>
+  <div id="tdJobBar" data-pages="truck"></div>
   <nav class="nav subnav" id="subnav" data-pages="truck">
-    <button data-tab="truck">Diagnosis</button><button data-tab="scan">Scan tool</button><button data-tab="compress">Compression tester</button><button data-tab="faults">Fault injection</button><button data-tab="codes">Code library</button><button data-tab="reference">Reference</button>
+    <button data-tab="truck">Diagnosis</button><button data-tab="scan">Scan tool</button><button data-tab="meter">Multimeter</button><button data-tab="compress">Compression tester</button><button data-tab="faults">Fault injection</button><button data-tab="codes">Code library</button><button data-tab="reference">Reference</button>
   </nav>
 
   <div class="tabsec" id="sec-faults">
@@ -274,8 +273,9 @@
   </div>
 
   <div class="tabsec" id="sec-meter">
+    <div id="tmWrap"></div>
     <section class="panel" id="dmmCard" style="--c:var(--amber)">
-      <h2>Multimeter</h2>
+      <h2>Multimeter · sensor circuits and harness</h2>
       <div class="lvlBar"><span class="lab" style="margin:0">Difficulty</span><div class="seg" id="lvlBar"><button data-lvl="1" class="on">1 · Bench</button><button data-lvl="2">2 · Blind schematic</button><button data-lvl="3">3 · Engine harness 3D</button><button data-lvl="4">4 · Whole truck 3D</button><button data-lvl="5">5 · Compound faults</button></div></div>
       <p id="lvlDesc"></p>
       <div id="schemWrap">

@@ -1,0 +1,42 @@
+/* Whole-truck multimeter (src/ui/truck-meter.ts). Tek tokens only; the schematic is a dark "screen". */
+.tmGrid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(260px,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.tmGrid{grid-template-columns:1fr}}
+#tmSvg{width:100%;height:auto;display:block;background:var(--k-1);border:1px solid var(--line)}
+.tmFrame{fill:var(--k-3);stroke:var(--k-7)}
+.tmCab{fill:none;stroke:var(--k-6);stroke-dasharray:5 5}
+.tmBlock{fill:var(--k-2);stroke:var(--k-6)}
+.tmBat{fill:var(--k-3);stroke:var(--k-8)}
+.tmMod{fill:var(--k-3);stroke:var(--k-8)}
+.tmFuse{fill:var(--k-1);stroke:var(--amber)}
+.tmT{fill:var(--k-10);font:10px var(--f-mono);letter-spacing:.12em}
+.tmWarnT{fill:var(--amber)}
+.tmClampT{fill:var(--blue);font-weight:600}
+.tmWire{fill:none;stroke:var(--k-9);stroke-width:2.5}
+.tmWire.tmPos{stroke:var(--red-dk)}
+.tmWire.tmThin{stroke-width:1.5}
+.tmTerm{fill:var(--k-9)}
+.tmCable{fill:none;stroke:var(--k-11);stroke-width:6;stroke-linejoin:round}
+.tmCable.tmClampable{stroke:var(--k-12)}
+.tmCable.tmClamped{stroke:var(--blue)}
+.tmHitC{fill:none;stroke:transparent;stroke-width:22;cursor:pointer}
+.tmPt{cursor:pointer;outline:none}
+.tmPt.off{opacity:.35;pointer-events:none}
+.tmHit{fill:transparent}
+.tmPt:hover .tmHit,.tmPt:focus-visible .tmHit{fill:var(--k-5)}
+.tmDot{fill:var(--k-1);stroke:var(--k-13);stroke-width:2.5}
+.tmPt.r .tmDot{fill:var(--red);stroke:var(--red-lt)}
+.tmPt.b .tmDot{fill:var(--k-15);stroke:var(--k-15)}
+.tmPl{fill:var(--k-12);font:600 10px var(--f-mono);letter-spacing:.08em}
+.tmLcd{margin-top:12px}
+#tmLcd{font:700 34px var(--f-display)}
+.tmLeads{margin-top:10px;font-size:13px;display:grid;gap:4px}
+.tmLed{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.tmLed.r{background:var(--red)}
+.tmLed.b{background:var(--ink)}
+.tmR{color:var(--red)}
+.tmCond{margin-top:8px;font-size:13px}
+.tmNote{margin-top:8px;color:var(--amber-lt)}
+.tmLog{max-height:300px;overflow:auto}
+#tmMode{flex-wrap:wrap}
+#tmLcdMode{font:600 12px var(--f-mono);color:var(--green)}
+#tmLcd{color:var(--green-lt)}

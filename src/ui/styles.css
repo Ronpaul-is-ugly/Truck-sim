@@ -245,7 +245,7 @@ a{color:var(--cyan)}
 .small{font-size:13px}
 
 /* page navigation: one page per system, tools grouped */
-.pnav{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin:4px 0 14px}
+.pnav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:4px 0 14px}
 .pnav button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:12px 14px;background:var(--k-3);border:1px solid var(--line2);border-top:3px solid var(--k-5);text-transform:none;letter-spacing:0}
 .pnav button b{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:400;color:var(--k-12)}
 .pnav button span{font-size:12px;color:var(--muted);font-weight:400}

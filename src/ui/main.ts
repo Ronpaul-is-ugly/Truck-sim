@@ -7,6 +7,7 @@ import './engine';
 import './learn';
 import './truck-diag';
 import './compression';
+import './truck-meter';
 import '../design/tek-sim.css';
 import { initTheme } from '../design/theme';
 initTheme();
