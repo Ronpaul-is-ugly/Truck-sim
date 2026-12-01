@@ -150,6 +150,8 @@ export const TEARDOWN: TeardownPart[] = [
       { id: 'tCompHsg', name: 'Compressor housing', does: 'Collects air from the spinning compressor wheel and slows it down so speed turns into pressure (boost).', made: 'Cast aluminum.' },
       { id: 'tCompWheel', name: 'Compressor wheel', does: 'Draws filtered air in at the center and flings it outward at very high speed.', made: 'Cast or billet aluminum alloy.' },
       { id: 'tCenter', name: 'Center housing (bearing housing)', does: 'Holds the shaft bearings and carries engine oil (and on many turbos coolant) to keep them alive at 100,000+ rpm.', made: 'Gray or ductile cast iron; bronze journal bearings.' },
+      { id: 'tBearings', name: 'Journal and thrust bearings', does: 'Two floating bronze bearings ride on oil films inside and outside; the thrust bearing takes the end load. Shaft play beyond spec, or oil on both sides, means they are worn.', made: 'Bronze bearings, steel thrust collar.' },
+      { id: 'tNozzle', name: 'VGT nozzle ring', does: 'Pivoting vanes, moved together by the actuator, narrow the gap for more boost at low speed and open it at high speed. Soot can make them stick.', made: 'Heat-resistant stainless steel.' },
       { id: 'tShaft', name: 'Shaft and turbine wheel', does: 'Exhaust gas pushes the turbine blades; the shaft carries that power to the compressor wheel.', made: 'Nickel superalloy wheel friction-welded to a hardened steel shaft.' },
       { id: 'tTurbHsg', name: 'Turbine housing', does: 'Channels exhaust from the manifold onto the turbine wheel. On a VGT, movable vanes or a sliding nozzle change the flow area.', made: 'High-silicon-moly ductile iron or cast stainless steel.' },
     ],

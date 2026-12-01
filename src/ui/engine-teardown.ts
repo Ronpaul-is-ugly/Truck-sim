@@ -65,7 +65,7 @@ function adoptModel(root: THREE.Object3D, comps: Comp[]) {
 
 // Inspection bench: the order each part comes apart in, piece by piece. Sub-parts not listed stay put (the base piece).
 const BENCH_ORDER: Record<string, string[]> = {
-  turbo: ['tCompHsg', 'tCompWheel', 'tTurbHsg', 'tShaft'],
+  turbo: ['tCompHsg', 'tCompWheel', 'tTurbHsg', 'tNozzle', 'tShaft', 'tBearings'],
   exhaustManifold: ['emGasket', 'emFront'],
   intakeManifold: ['imInlet', 'imThrottle'],
   exhaustOutlet: ['xoSensors', 'xoDoser', 'xoFlex'],
