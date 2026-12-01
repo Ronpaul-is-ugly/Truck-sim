@@ -331,7 +331,7 @@ export const ALIAS: Record<string, string> = {
   rocker: 'rockers', injector: 'injectors', commonRail: 'fuel', waterJacket: 'cooling', liner: 'liners', piston: 'pistons',
   // teardown sub-parts that deserve the full write-up
   pRing1: 'rings', pRing2: 'rings', pRing3: 'rings', pRod: 'rod', pCap: 'rod', pShells: 'mainBearings', vIntake: 'valves',
-  vExhaust: 'valves', fRail: 'fuel', eCooler: 'egr', eValve: 'egr', xoSensors: 'exhaustOutlet', xoDoser: 'exhaustOutlet', ffPrimary: 'fuelFilter', ffSecondary: 'fuelFilter', ecmBox: 'ecm', ecmHarness: 'harness', hMain: 'harness', hBranch: 'harness', hInj: 'harness', pBolts: 'rod', pClips: 'pistons', pPin: 'pistons', acpCase: 'airComp', stMotor: 'starter', aBody: 'alternator', bBelt: 'belt', injBody: 'injectors', omFilters: 'oilModule', wpStat: 'waterPump',
+  vExhaust: 'valves', fRail: 'fuel', eCooler: 'egr', eValve: 'egr', xoSensors: 'exhaustOutlet', xoDoser: 'exhaustOutlet', ffPrimary: 'fuelFilter', ffSecondary: 'fuelFilter', ecmBox: 'ecm', ecmHarness: 'harness', hMain: 'harness', hBranch: 'harness', hInj: 'harness', pBolts: 'rod', pClips: 'pistons', pPin: 'pistons', acpCase: 'airComp', stArmature: 'starter', aStator: 'alternator', aRotor: 'alternator', bBelt: 'belt', injBody: 'injectors', omFilters: 'oilModule', wpStat: 'waterPump',
 };
 export function detailFor(id: string | null | undefined) {
   if (!id) return null;

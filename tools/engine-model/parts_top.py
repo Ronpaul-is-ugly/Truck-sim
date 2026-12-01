@@ -270,9 +270,30 @@ def turbo():
     for dx, dz in ((0.042, 0.042), (-0.042, 0.042), (0.042, -0.042), (-0.042, -0.042)):
         bolt((X + dx, Y - 0.09, Z + dz), "y", 0.0075, "tTurbHsg", te, kind="nut", surf="bolt_hot")
     # center (bearing) housing: water and oil cooled, V-band clamps either side
-    cast([cyl(0.04, 0.06, (X + 0.025, Y, Z), "x", "iron", seg=32), cyl(0.012, 0.03, (X + 0.025, Y + 0.04, Z), "y", "iron", seg=12),
-          box((0.03, 0.04, 0.035), (X + 0.025, Y - 0.045, Z), "iron"), cyl(0.009, 0.06, (X + 0.025, Y, Z + 0.04), "z", "iron", seg=12)],
-         "chra", "iron", "tCenter", None, voxel=0.002, target=4000)
+    chra = cast([cyl(0.04, 0.06, (X + 0.025, Y, Z), "x", "iron", seg=32), cyl(0.012, 0.03, (X + 0.025, Y + 0.04, Z), "y", "iron", seg=12),
+                 box((0.03, 0.04, 0.035), (X + 0.025, Y - 0.045, Z), "iron"), cyl(0.009, 0.06, (X + 0.025, Y, Z + 0.04), "z", "iron", seg=12)],
+                "chra", "iron", "tCenter", None, voxel=0.002, target=4000)
+    boolean(chra, [cyl(0.0122, 0.08, (X + 0.025, Y, Z), "x", "machined", seg=28), cyl(0.023, 0.006, (X + 0.056, Y, Z), "x", "machined", seg=32)])
+    # bearing system: two floating bronze journal bearings, thrust bearing and collar at the compressor end
+    be = (0.1, 0.14, 0)
+    for x in (X + 0.008, X + 0.042):
+        lathe([(0.0064, -0.006), (0.0118, -0.006), (0.0118, 0.006), (0.0064, 0.006), (0.0064, -0.006)], (x, Y, Z), "bearing", "tBearings", be, "x", 28)
+        for k in range(4):
+            a4 = k / 4 * math.tau
+            cyl(0.0014, 0.003, (x, Y + math.cos(a4) * 0.0117, Z + math.sin(a4) * 0.0117), "x", "hole", "tBearings", be, seg=6)
+    lathe([(0.0075, -0.0016), (0.022, -0.0016), (0.022, 0.0016), (0.0075, 0.0016), (0.0075, -0.0016)], (X + 0.055, Y, Z), "bearing", "tBearings", be, "x", 32)
+    for k in range(3):
+        a3 = k / 3 * math.tau + 0.5
+        box((0.0034, 0.006, 0.0016), (X + 0.055, Y + math.cos(a3) * 0.013, Z + math.sin(a3) * 0.013), "hole", "tBearings", be, rot=(-a3, 0, 0))
+    cyl(0.014, 0.004, (X + 0.0595, Y, Z), "x", "journal", "tBearings", be, seg=24)  # thrust collar
+    # VGT nozzle ring: pivoting vanes between the turbine housing and the wheel
+    ne = (-0.14, 0.13, 0)
+    lathe([(0.04, 0), (0.063, 0), (0.063, 0.004), (0.04, 0.004), (0.04, 0)], (X - 0.034, Y, Z), "stainless", "tNozzle", ne, "x", 40)
+    for k in range(12):
+        a12 = k / 12 * math.tau
+        box((0.012, 0.016, 0.0022), (X - 0.041, Y + math.cos(a12) * 0.051, Z + math.sin(a12) * 0.051), "stainless", "tNozzle", ne, rot=(-a12 + 0.9, 0, 0))
+        cyl(0.002, 0.008, (X - 0.03, Y + math.cos(a12) * 0.051, Z + math.sin(a12) * 0.051), "x", "steel", "tNozzle", ne, seg=6)
+    torus(0.058, 0.0022, (X - 0.027, Y, Z), "x", "stainless", "tNozzle", ne, seg=40, rseg=5)  # unison ring
     vband(0.052, (X - 0.005, Y, Z), "x", "tCenter")
     vband(0.05, (X + 0.058, Y, Z), "x", "tCenter")
     tube([(X + 0.025, Y + 0.055, Z), (X + 0.05, Y + 0.07, Z + 0.08), (X + 0.09, Y - 0.1, Z + 0.11), (X + 0.1, Y - 0.25, Z + 0.1)], 0.0045, "stainless", "tCenter", he, rseg=8)
@@ -289,6 +310,9 @@ def turbo():
     # shaft, turbine wheel (inconel) and compressor wheel (forged aluminum), hidden until it comes apart
     se = (-0.08, -0.14, 0)
     cyl(0.006, 0.2, (X + 0.02, Y, Z), "x", "journal", "tShaft", se, seg=10)
+    for x in (X - 0.004, X + 0.066):  # piston-ring seals at each end of the shaft
+        torus(0.0085, 0.0012, (x, Y, Z), "x", "ring", "tShaft", se, seg=20, rseg=4)
+        cyl(0.0085, 0.006, (x, Y, Z), "x", "journal", "tShaft", se, seg=16)
     bolt((X + 0.118, Y, Z), "x", 0.008, "tCompWheel", (0.1, -0.14, 0), kind="nut")
 
     def wheel(x, r, surf, sub, ex, n, back, splitter=False):

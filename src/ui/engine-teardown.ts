@@ -50,7 +50,7 @@ function adoptModel(root: THREE.Object3D, comps: Comp[]) {
       u.p0 = o.position.clone();
       if (u.rockerCyl) u.rocker = { cyl: u.rockerCyl, valve: u.rockerValve };
       if (u.bridgeCyl) u.bridge = { cyl: u.bridgeCyl, valve: u.bridgeValve };
-      if (typeof u.inst === 'number' || u.spin || u.rocker) c.inst.push(o);
+      if (typeof u.inst === 'number' || u.spin || u.rocker || u.cp) c.inst.push(o);
       const m = o as THREE.Mesh;
       if (m.isMesh) {
         m.castShadow = m.receiveShadow = true;
@@ -65,7 +65,7 @@ function adoptModel(root: THREE.Object3D, comps: Comp[]) {
 
 // Inspection bench: the order each part comes apart in, piece by piece. Sub-parts not listed stay put (the base piece).
 const BENCH_ORDER: Record<string, string[]> = {
-  turbo: ['tCompHsg', 'tCompWheel', 'tTurbHsg', 'tShaft'],
+  turbo: ['tCompHsg', 'tCompWheel', 'tTurbHsg', 'tNozzle', 'tShaft', 'tBearings'],
   exhaustManifold: ['emGasket', 'emFront'],
   intakeManifold: ['imInlet', 'imThrottle'],
   exhaustOutlet: ['xoSensors', 'xoDoser', 'xoFlex'],
@@ -79,20 +79,20 @@ const BENCH_ORDER: Record<string, string[]> = {
   valves: ['vRetainers', 'vSprings', 'vIntake', 'vExhaust'],
   headGasket: ['hgRings'],
   damper: ['dPulley'],
-  waterPump: ['wpStat'],
+  waterPump: ['wpStat', 'wpPulley', 'wpImpeller', 'wpSeal', 'wpShaft'],
   frontCover: ['fcSeal'],
   oilModule: ['omFilters'],
   flywheel: ['fwRing'],
   flywheelHousing: ['fhGears'],
   oilPan: ['opPlug'],
-  oilPump: ['pPickup'],
+  oilPump: ['pPickup', 'pCover', 'pGears', 'pRelief'],
   belt: ['bBelt', 'bTensioner', 'bIdler'],
-  alternator: ['aPulley', 'aBracket'],
-  acComp: ['acClutch'],
+  alternator: ['aPulley', 'aCover', 'aRegulator', 'aRectifier', 'aFront', 'aRotor', 'aRear', 'aBracket'],
+  acComp: ['acPlate', 'acClutch', 'acCoil', 'acRear', 'acValve', 'acFront', 'acSwash', 'acPistons'],
   harness: ['hInj', 'hBranch'],
   egr: ['eValve', 'ePipes'],
-  starter: ['stSolenoid', 'stDrive'],
-  airComp: ['acpHead', 'acpGear'],
+  starter: ['stSolenoid', 'stPlunger', 'stEndCap', 'stBrushes', 'stFrame', 'stArmature', 'stLever', 'stDrive', 'stGears'],
+  airComp: ['acpHead', 'acpValves', 'acpCover', 'acpPiston', 'acpGear', 'acpCrank'],
   pistons: ['pBolts', 'pCap', 'pShells', 'pClips', 'pPin', 'pRod', 'pRing1', 'pRing2', 'pRing3'],
   mainCaps: ['mcBolts'],
   crankshaft: ['ckGear'],
@@ -311,6 +311,18 @@ export function mountTeardown(root: HTMLElement) {
         else if (kind === 'cam') turnTo(o, (camPhi * Math.PI) / 360);
         else if (kind === 'gear') turnTo(o, (phi * ratio * Math.PI) / 180);
         else if (kind === 'belt') turnTo(o, ((o.userData.ang as number) || 0) + (dphi * ratio * Math.PI) / 180);
+      }
+      // air compressor: its piston and rod follow its own crankshaft, which turns with the drive gear
+      const cps = c.inst.filter((o) => o.userData.cp);
+      if (cps.length) {
+        const a = (c.inst.find((o) => o.userData.spin)?.userData.ang as number) || 0;
+        for (const o of cps) {
+          const r = o.userData.cpR as number, l = o.userData.cpL as number;
+          if (o.userData.y0 === undefined) o.userData.y0 = o.position.y - r - l;
+          const z = r * Math.sin(a);
+          o.position.y = (o.userData.y0 as number) + r * Math.cos(a) + Math.sqrt(l * l - z * z);
+          if (o.userData.cp === 'rod') o.rotation.x = -Math.asin(z / l);
+        }
       }
       if (c.part.id === 'pistons' && (insp || (live('pistons') && crankOn()))) {
         const p = insp ? 0 : phi;
