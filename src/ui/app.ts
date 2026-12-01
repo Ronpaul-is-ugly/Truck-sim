@@ -390,27 +390,26 @@ $('loadSel').addEventListener('change',e=>{eng.dispatch({type:'setLoad',load:e.t
 $('roadSel').addEventListener('change',e=>{eng.dispatch({type:'setRoad',road:e.target.value});});
 $('btnBrake').addEventListener('click',()=>{if(S.ctrl.key==='run'&&S.mphAct>1){eng.dispatch({type:'brake'});updateCtrlUI();}});
 // ===================== tab navigation =====================
-const TABNAMES=['learn','faults','truck','engine','air','drive','scan','meter','bus','codes','reference'];
-// Each system is its own page; the tool tabs share the Diagnostic tools page. One SimEngine behind all of them.
-const PAGEOF={learn:'learn',truck:'truck',engine:'engine',air:'air',drive:'drive',meter:'meter',bus:'can',scan:'tools',faults:'tools',codes:'tools',reference:'tools'};
+const TABNAMES=['learn','faults','truck','compress','engine','air','drive','scan','meter','bus','codes','reference'];
+// Each system is its own page; the shop tools (scan tool, compression tester, fault injection, codes) are tabs of
+// the Whole truck page, so they are used on the same whole-truck jobs. One SimEngine behind all of them.
+const PAGEOF={learn:'learn',truck:'truck',engine:'engine',air:'air',drive:'drive',meter:'meter',bus:'can',scan:'truck',compress:'truck',faults:'truck',codes:'truck',reference:'truck'};
 const PAGES={learn:['Technician course','Diesel engine and truck systems, organized on the ASE medium/heavy truck test areas'],
-  truck:['Whole truck diagnosis','Engine, charging, air brakes, powertrain, aftertreatment and the network as one truck: every code, every cross-system effect, one diagnosis'],
+  truck:['Whole truck diagnosis','Every system on one truck, and the shop tools to diagnose it: scan tool, compression tester, multimeter, fault injection and the code library'],
   engine:['Diesel engine fundamentals','Construction, the four-stroke cycle, timing and mechanical diagnosis on a Tier 4 inline six'],
   air:['Air brake system','Compressor, governor, dryer, tanks, foot valve, relay valve and chambers on the same truck'],
   drive:['Powertrain: transmission & drive axles','Clutch, 10-speed transmission, driveshaft, inter-axle and wheel differentials on the same truck'],
   meter:['Electrical · multimeter','Circuits, sensors and harness diagnosis on the 3D engine and chassis'],
-  can:['CAN / J1939 network','How CAN works, the truck network, the instrument cluster and every frame on the bus'],
-  tools:['Diagnostic tools & reference','Scan tool, fault injection, code library and J1939 reference']};
-S.lastTool='scan';
+  can:['CAN / J1939 network','How CAN works, the truck network, the instrument cluster and every frame on the bus']};
 function showTab(t){
-  if(t==='can')t='bus';if(t==='tools')t=S.lastTool;
+  if(t==='can')t='bus';if(t==='tools')t='scan';
   if(!TABNAMES.includes(t))t='engine';
-  const pg=PAGEOF[t];if(pg==='tools')S.lastTool=t;
+  const pg=PAGEOF[t];
   TABNAMES.forEach(n=>$('sec-'+n).classList.toggle('on',n===t));
   document.querySelectorAll('[data-pages]').forEach(e=>{e.hidden=!e.dataset.pages.split(' ').includes(pg);});
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',PAGEOF[b.dataset.tab]===pg));
   document.querySelectorAll('#subnav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
-  document.body.dataset.page=pg;
+  document.body.dataset.page=pg;document.body.dataset.tab=t;window.dispatchEvent(new CustomEvent('tek:tab',{detail:t}));
   $('pageTitle').textContent=PAGES[pg][0];$('pageSub').textContent=PAGES[pg][1];document.title=PAGES[pg][0]+' · Tek Simulator';
   const changed=S.page!==pg;S.curTab=t;S.page=pg;
   try{history.replaceState(null,'','#'+t);}catch(e){}

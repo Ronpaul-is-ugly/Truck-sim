@@ -2,6 +2,8 @@
 // (window.simEngine). It shows the system map with the live cross-system effects, every code from every
 // module in one list, what each system shows, hands-on checks from all systems in one place, and
 // whole-truck jobs scored on the root cause. The logic lives in src/engine/diagnosis.ts; this file draws.
+// The shop tools (scan tool, compression tester, multimeter, fault injection, code library) are tabs of this
+// page: a job started here stays open across them, with one labor clock (see `shop` below).
 import './truck-diag.css';
 import {
   SYSTEMS, SYSTEM_NAME, TRUCK_FAULTS, ENGINE_CHECKS, AIR_CHECKS, DRIVETRAIN_CHECKS, ELECTRICAL_CHECKS,
@@ -23,7 +25,8 @@ const BUDGET = 90;
 type CheckGroup = 'electrical' | 'engine' | 'brakes' | 'powertrain';
 const CHECKS: Record<CheckGroup, { id: string; label: string; minutes: number }[]> = {
   electrical: ELECTRICAL_CHECKS,
-  engine: ENGINE_CHECKS,
+  // compression is done with the compression tester tab (per cylinder, dry and wet)
+  engine: ENGINE_CHECKS.filter((c) => c.id !== 'compression' && c.id !== 'wetCompression'),
   brakes: AIR_CHECKS,
   powertrain: DRIVETRAIN_CHECKS,
 };
@@ -33,10 +36,35 @@ const U = {
   group: 'electrical' as CheckGroup,
   log: [] as { sys: string; label: string; text: string; t: number }[],
   minutes: 0,
-  job: null as null | { fault: TruckFault; ids: string[]; done: string | null; startT: number },
+  job: null as null | { fault: TruckFault; ids: string[]; done: string | null; startT: number; wo: number; scanned: boolean },
   crossOnly: true,
   sig: '',
 };
+
+const jobListeners: (() => void)[] = [];
+/** Shared with the tool tabs: one job, one labor clock, one log. */
+export const shop = {
+  /** A whole-truck job is open (not yet submitted). */
+  jobOpen: () => !!U.job && !U.job.done,
+  /** Job number, changes with each new job (tools reset their setup when it changes). */
+  jobId: () => (U.job ? U.job.wo : 0),
+  addLabor(sys: string, label: string, minutes: number, text: string): void {
+    const e = eng();
+    e.dispatch({ type: 'labor', what: `${sys}:${label}`, minutes });
+    U.minutes += minutes;
+    U.log.unshift({ sys, label: `${label} · ${minutes} min`, text, t: e.timeMs });
+    U.log = U.log.slice(0, 30);
+    renderLog();
+    renderJobBar();
+  },
+  onJobChange(cb: () => void): void {
+    jobListeners.push(cb);
+  },
+};
+function jobChanged(): void {
+  renderJobBar();
+  jobListeners.forEach((f) => f());
+}
 
 // ---------------- markup ----------------
 const sec = $('sec-truck');
@@ -77,6 +105,7 @@ sec.innerHTML = `
     <h2>Hands-on checks, every system</h2>
     <div class="seg" id="tdGroup">${(['electrical', 'engine', 'brakes', 'powertrain'] as CheckGroup[]).map((g) => `<button data-g="${g}">${SYSTEM_NAME[g]}</button>`).join('')}</div>
     <div class="bar" id="tdChecks" style="margin-top:10px"></div>
+    <div class="small muted" id="tdToolHint" style="margin-top:8px"></div>
     <div class="tdLabor" id="tdLabor"></div>
     <div class="tdLog" id="tdLog"></div>
   </section>
@@ -206,6 +235,9 @@ function renderCodes(): void {
 function renderChecks(): void {
   document.querySelectorAll('#tdGroup button').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.g === U.group));
   $('tdChecks').innerHTML = CHECKS[U.group].map((c) => `<button data-c="${c.id}">${c.label} <span class="muted">${c.minutes} min</span></button>`).join('');
+  $('tdToolHint').innerHTML = U.group === 'engine'
+    ? 'Compression: use the <a href="#compress">compression tester</a> (cylinder by cylinder, dry and wet).'
+    : U.group === 'electrical' ? 'Circuit and harness faults: use the <a href="#meter">multimeter</a>. Codes from every module: the <a href="#scan">scan tool</a>.' : '';
   renderLog();
 }
 function renderLog(): void {
@@ -218,12 +250,31 @@ function runCheck(id: string): void {
   const e = eng();
   const c = CHECKS[U.group].find((x) => x.id === id)!;
   const r = e.dispatch({ type: CHECK_ACTION[U.group], check: id } as never);
-  e.dispatch({ type: 'labor', what: `${U.group}:${id}`, minutes: c.minutes });
-  U.minutes += c.minutes;
-  U.log.unshift({ sys: SYSTEM_NAME[U.group], label: c.label, text: r.text ?? '', t: e.timeMs });
-  U.log = U.log.slice(0, 20);
-  renderLog();
+  shop.addLabor(SYSTEM_NAME[U.group], c.label, c.minutes, r.text ?? '');
 }
+
+// ---------------- job bar: follows the job across the tool tabs ----------------
+function renderJobBar(): void {
+  const bar = $('tdJobBar');
+  const j = U.job;
+  if (!j) {
+    bar.innerHTML = '';
+    return;
+  }
+  const tab = document.body.dataset.tab;
+  const tools: [string, string][] = [['truck', 'Diagnosis'], ['scan', 'Scan tool'], ['compress', 'Compression'], ['meter', 'Multimeter']];
+  bar.innerHTML = `<div class="jbMain"><div class="lab">Work order ${j.wo}${j.done ? ' · closed' : ''}</div><div class="jbC">${j.fault.complaint}</div></div>
+    <div class="jbLabor"><div class="lab">Labor · flat rate ${BUDGET} min</div><b style="color:${U.minutes > BUDGET ? 'var(--red)' : 'var(--green)'}">${U.minutes} min</b></div>
+    <div class="jbTools">${tools.map(([t, l]) => `<a href="#${t}" class="${tab === t ? 'on' : ''}">${l}</a>`).join('')}${tab !== 'truck' && !j.done ? '<a href="#truck" class="jbGo">Name the root cause →</a>' : ''}</div>`;
+}
+window.addEventListener('tek:tab', (ev) => {
+  const t = (ev as CustomEvent).detail as string;
+  if (t === 'scan' && U.job && !U.job.done && !U.job.scanned) {
+    U.job.scanned = true;
+    shop.addLabor('Scan tool', 'Connect to the 9-pin, read every module', 5, 'Scan tool connected. Codes and live data are on the Scan tool tab; the same codes, tagged by system, are on the Diagnosis tab.');
+  }
+  renderJobBar();
+});
 
 // ---------------- jobs ----------------
 function answerOptions(): string {
@@ -244,7 +295,7 @@ function renderJob(): void {
   const f = j.fault;
   if (!j.done) {
     $('tdJob').innerHTML = `<div class="egCard"><div class="lab">Driver complaint</div>${f.complaint}</div>
-      <p class="small muted">Drive it, read every module, run checks on any system, then name the root cause.</p>
+      <p class="small muted">Drive it, read every module with the <a href="#scan">scan tool</a>, run checks on any system, put a <a href="#compress">compression tester</a> or the <a href="#meter">multimeter</a> on it, then name the root cause. The job and the labor clock follow you across the tool tabs.</p>
       <div class="lab">Root cause</div>
       <select id="tdAns" style="width:100%"><option value="">Choose the part that failed…</option>${answerOptions()}</select>
       <div class="bar" style="margin-top:10px"><button class="dark" id="tdSubmit">Submit diagnosis</button><button id="tdGiveUp">Show me</button></div>`;
@@ -264,8 +315,10 @@ function startJob(): void {
   resetAll();
   drive('cruise');
   const ids = applyTruckFault(e, f.id);
-  U.job = { fault: f, ids, done: null, startT: e.timeMs };
+  U.job = { fault: f, ids, done: null, startT: e.timeMs, wo: Math.floor(10000 + Math.random() * 89999), scanned: false };
   renderJob();
+  renderLog();
+  jobChanged();
 }
 function resetAll(): void {
   const b = document.getElementById('btnReset') as HTMLButtonElement | null;
@@ -274,6 +327,7 @@ function resetAll(): void {
   U.log = [];
   U.minutes = 0;
   U.job = null;
+  jobChanged();
 }
 
 // ---------------- vehicle controls (drive the shared Vehicle control panel) ----------------
@@ -348,10 +402,12 @@ $('tdJob').addEventListener('click', (ev) => {
     U.job.done = v;
     eng().dispatch({ type: 'submitDiagnosis', circuit: 'truck', location: TRUCK_FAULTS.find((x) => x.id === v)!.system, kind: v });
     renderJob();
+    jobChanged();
   }
   if (t.id === 'tdGiveUp' && U.job) {
     U.job.done = '(none)';
     renderJob();
+    jobChanged();
   }
 });
 $('tdJob').addEventListener('change', (ev) => {
@@ -375,7 +431,7 @@ $('tdInstr').addEventListener('click', (ev) => {
 
 // ---------------- refresh ----------------
 function refresh(): void {
-  if (document.body.dataset.page !== 'truck') return;
+  if (document.body.dataset.tab !== 'truck') return;
   const e = eng();
   if (!e) return;
   const links = truckLinks(e);

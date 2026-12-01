@@ -1,0 +1,64 @@
+/* Compression tester tab (src/ui/compression.ts). Tek tokens only; the SVGs are dark "screens" in both themes. */
+.ctGrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:900px){.ctGrid{grid-template-columns:1fr}}
+#ctHead,#ctGauge,#ctRel{width:100%;height:auto;display:block;background:var(--k-1);border:1px solid var(--line)}
+#ctGauge{max-width:380px;margin:0 auto}
+.ctHeadBody{fill:var(--k-2);stroke:var(--k-6)}
+.ctCyl{cursor:pointer;outline:none}
+.ctHit{fill:transparent;stroke:none}
+.ctCyl:hover .ctHit,.ctCyl:focus-visible .ctHit{fill:var(--k-3)}
+.ctBore{fill:var(--k-3);stroke:var(--k-7);stroke-width:1.5}
+.ctCyl.sel .ctBore{stroke:var(--blue);stroke-width:3}
+.ctCyl.ok .ctPsi{fill:var(--green)}
+.ctCyl.low .ctPsi{fill:var(--red)}
+.ctCyl.low .ctBore{fill:var(--red-tint)}
+.ctInj{fill:var(--k-6);stroke:var(--k-9)}
+.ctHole{fill:var(--k-0);stroke:var(--k-8)}
+.ctAdapter{fill:none;stroke:var(--amber);stroke-width:3}
+.ctNum{fill:var(--k-12);font:600 12px var(--f-mono);letter-spacing:.1em}
+.ctPsi{fill:var(--k-14);font:700 22px var(--f-display)}
+.ctWetT{fill:var(--amber-lt);font:11px var(--f-mono)}
+.ctTiny{fill:var(--k-9);font:10px var(--f-mono);letter-spacing:.1em}
+.ctFace{fill:var(--k-2);stroke:var(--k-6);stroke-width:2}
+.ctBandLow{fill:none;stroke:var(--red-dk);stroke-width:8}
+.ctBandOk{fill:none;stroke:var(--green-dk);stroke-width:8}
+.ctTick{stroke:var(--k-8);stroke-width:1.5}
+.ctTickM{stroke:var(--k-13);stroke-width:2.5}
+.ctTickL{fill:var(--k-12);font:500 13px var(--f-mono)}
+.ctUnit{fill:var(--k-10);font:600 11px var(--f-mono);letter-spacing:.2em}
+.ctNeedle{stroke:var(--red);stroke-width:3.5;stroke-linecap:round}
+.ctHub{fill:var(--k-14)}
+.ctDot{fill:var(--k-5)}
+.ctDotOn{fill:var(--amber)}
+.ctRead{margin-top:10px;text-align:center}
+.ctBig{font:700 56px/1 var(--f-display);color:var(--ink)}
+.ctBig small{font:500 12px var(--f-mono);letter-spacing:.14em;color:var(--muted);margin-left:8px;text-transform:uppercase}
+.ctMeta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:8px;font:12px var(--f-mono);color:var(--muted)}
+.ctMeta b{color:var(--ink)}
+.ctState{background:var(--k-2);border:1px solid var(--line);border-left:5px solid var(--k-7);padding:10px 12px;font-size:13.5px}
+.ctState.ctReady{border-left-color:var(--green)}
+.ctState button{margin-left:6px}
+.ctObs{margin-top:12px;font-size:13px;max-height:220px;overflow:auto}
+.ctObs>div{padding:6px 0;border-bottom:1px solid var(--line)}
+.ctRowSel td{background:var(--k-3)}
+.ctBad{color:var(--red)}
+.ctGood{color:var(--green)}
+.ctUp{color:var(--amber)}
+.ctAxis{stroke:var(--k-8)}
+#ctRel .ctGridL{stroke:var(--k-4);stroke-dasharray:3 4}
+.ctBar{fill:var(--k-11)}
+.ctBarLow{fill:var(--red)}
+.ctBarT{fill:var(--k-14);font:600 12px var(--f-mono)}
+#ctRel{margin-top:10px}
+.ctGuide td{font-size:12.5px}
+/* job bar: the open whole-truck job, shown on every tool tab */
+#tdJobBar:empty{display:none}
+#tdJobBar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px 22px;align-items:center;background:var(--k-2);border:1px solid var(--line2);border-left:5px solid var(--violet);padding:10px 14px;margin:0 0 12px}
+@media (max-width:900px){#tdJobBar{grid-template-columns:1fr}}
+#tdJobBar .lab{margin-bottom:3px}
+.jbC{font-size:13.5px}
+.jbLabor b{font:700 26px/1 var(--f-display)}
+.jbTools{display:flex;flex-wrap:wrap;gap:6px}
+.jbTools a{font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;border:1px solid var(--line2);color:var(--ink2);text-decoration:none}
+.jbTools a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.jbTools a.jbGo{border-color:var(--violet);color:var(--violet)}
