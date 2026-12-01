@@ -6,6 +6,7 @@ import './drivetrain';
 import './engine';
 import './learn';
 import './truck-diag';
+import './truck3d';
 import './compression';
 import './truck-meter';
 import '../design/tek-sim.css';

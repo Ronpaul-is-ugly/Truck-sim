@@ -245,6 +245,11 @@
   </nav>
 
   <div class="tabsec" id="sec-faults">
+    <section class="panel" style="--c:var(--red)">
+      <h2>Faults on the truck · 3D</h2>
+      <div class="wt3Slot"></div>
+      <p class="note" style="margin-bottom:0">Each fault set below (whole-truck or circuit) lights up on its own part: red for an open, short or broken part, amber for a drift or added resistance. Click a fault tag to fly to it. Turn <b>Faults on model</b> off to set faults blind for a student.</p>
+    </section>
     <div class="row r2">
       <section class="panel" style="--c:var(--amber)"><h2 class="togH" onclick="togglePanel(this,event)"><span class="caret">▾</span> Inject a fault</h2><div class="tabs" id="tabs"></div><div id="faultPanel"></div></section>
       <section class="panel explain" id="explain" style="--c:var(--red)"><h2 class="togH" onclick="togglePanel(this,event)"><span class="caret">▾</span> Fault code explained</h2><div id="explainBody"><p class="muted">Inject a fault, then click its code (in the fault list, the scan tool or the cluster) to see what it means, how it is encoded in DM1, and how to diagnose it.</p></div></section>
@@ -269,6 +274,11 @@
         <div class="scanBody" id="scanBody"></div>
       </div>
       <p class="note">A generic J1939 tool sees standard broadcasts (DM1 codes, standard live data) and sends standard requests (DM2, DM11, DM3). OEM software adds proprietary data such as raw sensor voltages and OEM-specific tests.</p>
+    </section>
+    <section class="panel" style="--c:var(--blue)">
+      <h2>On the truck · data-link adapter on the 9-pin</h2>
+      <div class="wt3Slot"></div>
+      <p class="note" style="margin-bottom:0">The 9-pin (J1939-13) sits under the dash, left of the steering column. Pin A is ground, B is battery +, C and D are CAN-H and CAN-L. From there the twisted pair runs down to the left frame rail, back to the TCM and ABS ECU (terminator at the rear end) and forward to the engine ECM (terminator at the engine). The adapter's light blinks while the bus has traffic.</p>
     </section>
   </div>
 

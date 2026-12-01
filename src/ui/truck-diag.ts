@@ -48,6 +48,8 @@ export const shop = {
   jobOpen: () => !!U.job && !U.job.done,
   /** Job number, changes with each new job (tools reset their setup when it changes). */
   jobId: () => (U.job ? U.job.wo : 0),
+  /** Fault ids of the open job: the 3D truck keeps them hidden (only their physical symptoms show) until it is submitted. */
+  hiddenFaultIds: (): string[] => (U.job && !U.job.done ? U.job.ids : []),
   addLabor(sys: string, label: string, minutes: number, text: string): void {
     const e = eng();
     e.dispatch({ type: 'labor', what: `${sys}:${label}`, minutes });
@@ -90,6 +92,11 @@ sec.innerHTML = `
       <div class="small muted" style="margin-top:6px">Some faults only show up a certain way: a weak alternator at idle, a starting fault on a restart, a range fault pulling away from a stop. The batteries are time-compressed, so a dead alternator flattens them in a few minutes instead of an hour.</div>
     </div>
   </div>
+</section>
+<section class="panel" style="--c:var(--blue)">
+  <h2>The truck · 3D · every system on one model</h2>
+  <div class="wt3Slot"></div>
+  <p class="note">The Tier 4 engine in its mounts, the batteries, cables, ground strap, fuses, ECM and ABS feeds, the CAN backbone and the 9-pin, the air system from compressor to chambers, and the clutch, transmission, driveshaft and tandem axles. Every tool on this page works on this truck: the multimeter probes its terminals, the compression gauge goes in its cylinders, the scan tool plugs into its 9-pin. Faults set on the <a href="#faults">Fault injection</a> tab light up on their part; a job's own fault stays hidden until you submit it, but what you could see on a real truck (a missing belt, a green corroded strap) is there to find.</p>
 </section>
 <section class="panel" style="--c:var(--amber)">
   <h2>What each system shows</h2>

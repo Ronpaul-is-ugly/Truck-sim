@@ -5,6 +5,7 @@
 import './truck-meter.css';
 import { TRUCK_POINTS, TRUCK_CLAMPS, truckMeasure, canCrank, type TruckPoint, type TruckClamp, type TruckMeterMode } from '../engine';
 import { shop } from './truck-diag';
+import { wt3 } from './truck3d';
 
 const $ = (id: string) => document.getElementById(id)!;
 const eng = () => window.simEngine;
@@ -29,11 +30,13 @@ const MODES: [TruckMeterMode, string][] = [['dcv', 'V ⎓'], ['acv', 'V ~'], ['o
 
 $('tmWrap').innerHTML = `
 <section class="panel" style="--c:var(--amber)">
-  <h2>Multimeter · the whole truck's power: batteries, starter, alternator, grounds, module feeds, 9-pin</h2>
+  <h2>Multimeter · on the truck: batteries, starter, alternator, grounds, module feeds, 9-pin</h2>
   <div class="tmGrid">
     <div>
-      <svg id="tmSvg" class="tek-screen" viewBox="0 0 980 450" role="img" aria-label="Starting and charging system schematic: click a point to put a lead on it"></svg>
-      <div class="small muted" style="margin-top:6px">Click a point for the <b class="tmR">red</b> lead, then another for the <b>black</b> lead. On the amp clamp, click a thick cable. The readings are live: change the key, crank it or run it and watch them move.</div>
+      <div class="wt3Slot"></div>
+      <div class="small muted" style="margin-top:6px">Probe the truck itself: click a terminal (or its tag) for the <b class="tmR">red</b> lead, then another for the <b>black</b> lead. On the amp clamp, click a cable. The readings are live: change the key, crank it or run it and watch them move.</div>
+      <details class="tmSchem" style="margin-top:10px"><summary class="lab" style="cursor:pointer">Wiring diagram · the same points, also clickable</summary>
+      <svg id="tmSvg" class="tek-screen" viewBox="0 0 980 450" role="img" aria-label="Starting and charging system schematic: click a point to put a lead on it"></svg></details>
     </div>
     <div class="tmSide">
       <div class="lab">Truck</div>
@@ -191,6 +194,7 @@ function where(): string {
 }
 function renderReading(): void {
   const r = read();
+  wt3.setMeter({ mode: M.mode, red: M.red, black: M.black, clamp: M.clamp, isolated: M.isolated, cranking: cranking(), text: r.text });
   $('tmLcd').textContent = r.text;
   $('tmLcdMode').textContent = MODES.find((m) => m[0] === M.mode)![1];
   $('tmNote').innerHTML = r.note ?? '';
@@ -252,6 +256,37 @@ function setKey(k: 'off' | 'on' | 'run'): void {
   }
   setTimeout(renderAll, 300);
 }
+function pickPoint(id: TruckPoint): void {
+  if (M.red === id) M.red = null;
+  else if (M.black === id) M.black = null;
+  else if (!M.red) M.red = id;
+  else if (!M.black) M.black = id;
+  else {
+    M.red = id;
+    M.black = null;
+  }
+  renderAll();
+}
+function pickClamp(id: TruckClamp): void {
+  M.clamp = id;
+  renderAll();
+}
+const CLAMP_IDS = TRUCK_CLAMPS.map((c) => c.id) as string[];
+// clicks on the 3D truck: a test point, or a cable while on the amp clamp
+wt3.onPick((id) => {
+  if (document.body.dataset.tab !== 'meter') return false;
+  const m = /^(pt|el):(\w+)$/.exec(id);
+  if (!m) return false;
+  if (m[1] === 'pt' && M.mode !== 'amps') {
+    pickPoint(m[2] as TruckPoint);
+    return true;
+  }
+  if (m[1] === 'el' && M.mode === 'amps' && CLAMP_IDS.includes(m[2])) {
+    pickClamp(m[2] as TruckClamp);
+    return true;
+  }
+  return false;
+});
 $('tmWrap').addEventListener('click', (ev) => {
   const t = ev.target as HTMLElement;
   const kb = t.closest('#tmKey button') as HTMLElement | null;
@@ -263,23 +298,9 @@ $('tmWrap').addEventListener('click', (ev) => {
     return renderAll();
   }
   const c = t.closest('[data-clamp]') as Element | null;
-  if (c && M.mode === 'amps') {
-    M.clamp = c.getAttribute('data-clamp') as TruckClamp;
-    return renderAll();
-  }
+  if (c && M.mode === 'amps') return pickClamp(c.getAttribute('data-clamp') as TruckClamp);
   const p = t.closest('[data-pt]') as Element | null;
-  if (p && M.mode !== 'amps') {
-    const id = p.getAttribute('data-pt') as TruckPoint;
-    if (M.red === id) M.red = null;
-    else if (M.black === id) M.black = null;
-    else if (!M.red) M.red = id;
-    else if (!M.black) M.black = id;
-    else {
-      M.red = id;
-      M.black = null;
-    }
-    return renderAll();
-  }
+  if (p && M.mode !== 'amps') return pickPoint(p.getAttribute('data-pt') as TruckPoint);
   switch (t.id) {
     case 'tmSwap':
       [M.red, M.black] = [M.black, M.red];
