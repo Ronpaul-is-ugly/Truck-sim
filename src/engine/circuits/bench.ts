@@ -328,7 +328,7 @@ export const BENCH: BenchCircuit[] = [
   // ------------------------------------------------------------------ 7 · Sensors
   {
     id: 'sensor', title: 'Sensor circuits · 5 V reference, thermistor, potentiometer', short: 'Sensors', lesson: 'elec-semis',
-    intro: 'Inside the ECM a regulated 5 V reference feeds a pull-up resistor; the coolant sensor (an NTC thermistor) to ground forms a voltage divider, so the signal voltage falls as the engine warms. The pedal sensor is a potentiometer: 5 V across the track, the wiper picks off 0.5–4.5 V. The ECM sets an FMI 3 or FMI 4 code when a signal leaves that window.',
+    intro: 'Inside the ECM a regulated 5 V reference feeds a pull-up resistor; the coolant sensor (an NTC thermistor) to ground forms a voltage divider, so the signal voltage falls as the engine warms. The pedal sensor is a potentiometer: 5 V across the track, the wiper picks off 0.5–4.5 V. The ECM sets an FMI 3 or FMI 4 code when a signal leaves that 0.5–4.5 V range.',
     params: [
       { id: 'temp', label: 'Coolant temperature', min: -30, max: 120, step: 1, value: 85, unit: '°C' },
       { id: 'pedal', label: 'Pedal position', min: 0, max: 100, step: 1, value: 20, unit: '%' },
