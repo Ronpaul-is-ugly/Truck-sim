@@ -47,7 +47,7 @@ describe('curriculum data', () => {
   });
 
   it('links only to simulator pages that exist', () => {
-    const pages = ['#learn', '#engine', '#air', '#drive', '#meter', '#bus', '#can', '#scan', '#faults', '#codes', '#reference', '#tools'];
+    const pages = ['#learn', '#circuits', '#engine', '#air', '#drive', '#meter', '#bus', '#can', '#scan', '#faults', '#codes', '#reference', '#tools'];
     LESSONS.forEach((l) => (l.sim || []).forEach((s) => expect(pages, l.id).toContain(s.href)));
   });
   it('references only diagrams that exist', () => {

@@ -42,3 +42,4 @@ export {
   TRUCK_POINTS, TRUCK_CLAMPS, truckMeasure, canCrank,
   type TruckPoint, type TruckClamp, type TruckMeterMode, type TruckMeterOpts, type TruckReading,
 } from './physics/truckmeter';
+export * as circuits from './circuits';

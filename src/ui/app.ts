@@ -391,11 +391,12 @@ $('loadSel').addEventListener('change',e=>{eng.dispatch({type:'setLoad',load:e.t
 $('roadSel').addEventListener('change',e=>{eng.dispatch({type:'setRoad',road:e.target.value});});
 $('btnBrake').addEventListener('click',()=>{if(S.ctrl.key==='run'&&S.mphAct>1){eng.dispatch({type:'brake'});updateCtrlUI();}});
 // ===================== tab navigation =====================
-const TABNAMES=['learn','faults','truck','compress','engine','air','drive','scan','meter','bus','codes','reference'];
+const TABNAMES=['learn','circuits','faults','truck','compress','engine','air','drive','scan','meter','bus','codes','reference'];
 // Each system is its own page; the shop tools (scan tool, compression tester, fault injection, codes) are tabs of
 // the Whole truck page, so they are used on the same whole-truck jobs. One SimEngine behind all of them.
-const PAGEOF={learn:'learn',truck:'truck',engine:'engine',air:'air',drive:'drive',meter:'truck',bus:'can',scan:'truck',compress:'truck',faults:'truck',codes:'truck',reference:'truck'};
+const PAGEOF={learn:'learn',circuits:'circuits',truck:'truck',engine:'engine',air:'air',drive:'drive',meter:'truck',bus:'can',scan:'truck',compress:'truck',faults:'truck',codes:'truck',reference:'truck'};
 const PAGES={learn:['Technician course','Diesel engine and truck systems, organized on the ASE medium/heavy truck test areas'],
+  circuits:['Electrical fundamentals: Ohm\'s law, circuits & components','Build, measure and break 12 V and 24 V truck circuits with the multimeter, learn every component, and practise the maths'],
   truck:['Whole truck diagnosis','One truck model, every system: set faults anywhere on it, then find them with the scan tool, multimeter and compression tester'],
   engine:['Diesel engine fundamentals','Construction, the four-stroke cycle, timing and mechanical diagnosis on a Tier 4 inline six'],
   air:['Air brake system','Compressor, governor, dryer, tanks, foot valve, relay valve and chambers on the same truck'],

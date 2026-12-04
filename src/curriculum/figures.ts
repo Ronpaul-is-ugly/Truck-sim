@@ -5,6 +5,7 @@ import { AIR_DUAL, SCAM, TRAILER } from './figs/air';
 import { AFTER, BORE, COMMON_RAIL, COOL, ENGINE_BRAKE, FOUR_STROKE, LUBE, OIL_ANALYSIS, TORQUE_SEQ, TURBO, VALVE_LASH } from './figs/engine';
 import { AC, HVAC_AIR } from './figs/hvac';
 import { CLUTCH, DIFF, PT, UJOINT } from './figs/powertrain';
+import { OHM, SP, VDROP, WIRE, RELAYMOTOR, SENS } from './figs/circuits';
 import { CAN, CIRC, METER_FIG, PARASITIC, RELAY, SEVEN_WAY, STARTING } from './figs/electrical';
 import { HELIX, MECHFUEL, VE } from './figs/fuel';
 import { AC_CLUTCH, AMT, BELT, CAB_CHECK, CALIPER, CAREER, COOLANT_CHART, EMISSIONS_TIMELINE, FRAME_WELD, HV_SYSTEM, KINGPIN, PERF_FLOW, PM_WALK, PTO, STORED_ENERGY } from './figs/extra';
@@ -18,6 +19,12 @@ export const FIGURES: Record<string, { svg: string; caption: string }> = {
   'lube-flow': { svg: LUBE, caption: 'Pressure lubrication: pump, cooler, filters, main gallery and the parts it feeds, with the valves that protect the system.' },
   'trailer-air': { svg: TRAILER, caption: 'Trailer air system with spring brakes: red supply line charges the reservoir and holds off the spring brakes; the blue service line signals the relay valve to apply the service chambers.' },
   'powertrain-flow': { svg: PT, caption: 'Power flow in a tandem-drive tractor: engine, clutch or torque converter, transmission (with PTO opening), driveshaft, forward axle with inter-axle differential, and rear axle.' },
+  'ohm-law': { svg: OHM, caption: "Ohm's law triangle, the twelve forms of Ohm's and Watt's laws, and the same 2.4 Ω heater on a 12 V and a 24 V system: twice the voltage gives twice the current and four times the power." },
+  'series-parallel': { svg: SP, caption: 'Worked examples with the readings a meter would show: in series the current is the same and the drops add to the source; in parallel each branch has full voltage and the currents add; series-parallel is reduced to one resistance and then worked back out.' },
+  'vdrop-map': { svg: VDROP, caption: 'Where to put the meter for a voltage drop test on a headlamp circuit, and the readings from the Circuits page bench, healthy and with a corroded ground eyelet. The three readings always add up to the battery voltage.' },
+  'wire-protection': { svg: WIRE, caption: 'Typical copper resistance per foot by wire size, blade fuse ratings by colour, and how SAE J553 Type I, II and III circuit breakers behave on an overload.' },
+  'relay-motor': { svg: RELAYMOTOR, caption: 'A relay lets a small coil current switch a large load current; a diode across the coil clamps the switch-off spike; a starter solenoid uses pull-in and hold-in windings; a DC motor draws its highest current when stalled.' },
+  'sensor-circuits': { svg: SENS, caption: 'ECM sensor circuits: an NTC coolant sensor on a 5 V pull-up gives a voltage that falls as the engine warms (curve from the Circuits page model), a 3-wire potentiometer gives 0.5–4.5 V, and magnetic and Hall-effect speed sensors give different waveforms.' },
   'circuit-faults': { svg: CIRC, caption: 'A simple circuit from battery through fuse, switch and connector to the load and back through ground, with the three faults marked: an open, a short to ground and high resistance.' },
   'can-backbone': { svg: CAN, caption: 'J1939 backbone: twisted CAN-H/CAN-L pair with 120 Ω terminators at both ends, modules on short stubs, and the diagnostic connector.' },
   'mech-fuel-flow': { svg: MECHFUEL, caption: 'Mechanical fuel system: the low-pressure side (blue) supplies clean fuel to the injection pump; the governor sets fuel; the high-pressure side (red) feeds each nozzle. Overflow and leak-off fuel return to the tank.' },

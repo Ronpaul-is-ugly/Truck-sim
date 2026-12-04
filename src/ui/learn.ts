@@ -191,3 +191,9 @@ $('lnBody').addEventListener('click', (e) => {
 });
 
 renderAll();
+
+// Other pages link straight to a lesson (the Circuits page's "Read the lesson" links).
+window.addEventListener('tek:lesson', (e) => {
+  const l = lessonById.get((e as CustomEvent).detail);
+  if (l) openLesson(l.id, l.area);
+});
