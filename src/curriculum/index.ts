@@ -8,6 +8,8 @@ import { ENGINE_C } from './engine-c';
 import { BRAKES } from './brakes';
 import { BRAKES_B } from './brakes-b';
 import { ELECTRICAL } from './electrical';
+import { CIRCUITS_A } from './circuits-a';
+import { CIRCUITS_B } from './circuits-b';
 import { ELECTRICAL_B, HVAC_B } from './electrical-b';
 import { DRIVETRAIN } from './drivetrain';
 import { POWERTRAIN } from './powertrain';
@@ -53,7 +55,7 @@ function withExtra(l: Lesson): Lesson {
   };
 }
 
-const BASE: Lesson[] = [...FOUNDATIONS, ...FOUNDATIONS_B, ...ENGINE_A, ...ENGINE_B, ...ENGINE_C, ...ENGINE_D, ...ELECTRICAL, ...ELECTRICAL_B, ...BRAKES, ...BRAKES_B, ...BRAKES_C, ...DRIVETRAIN, ...POWERTRAIN, ...SUSPENSION, ...SUSPENSION_B, ...HVAC, ...HVAC_B, ...PMI, ...PMI_B];
+const BASE: Lesson[] = [...FOUNDATIONS, ...FOUNDATIONS_B, ...ENGINE_A, ...ENGINE_B, ...ENGINE_C, ...ENGINE_D, ...CIRCUITS_A, ...CIRCUITS_B, ...ELECTRICAL, ...ELECTRICAL_B, ...BRAKES, ...BRAKES_B, ...BRAKES_C, ...DRIVETRAIN, ...POWERTRAIN, ...SUSPENSION, ...SUSPENSION_B, ...HVAC, ...HVAC_B, ...PMI, ...PMI_B];
 export const LESSONS: Lesson[] = BASE.map(withExtra);
 
 export const lessonById = new Map(LESSONS.map((l) => [l.id, l]));

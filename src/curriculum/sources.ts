@@ -39,7 +39,13 @@ export const SOURCES: Source[] = [
   { id: 'iso-22241', title: 'ISO 22241: Diesel engines, NOx reduction agent AUS 32 (DEF)', publisher: 'ISO', url: 'https://www.iso.org/standard/71558.html' },
   { id: 'astm-coolant', title: 'ASTM D6210 (fully formulated HD coolant) and ASTM D4985 (low-silicate coolant requiring SCA)', publisher: 'ASTM International' },
 
+  { id: 'sae-j1128', title: 'SAE J1128, Low Voltage Primary Cable (GPT, GXL, TXL, SXL and related types)', publisher: 'SAE International', url: 'https://www.sae.org/standards/content/j1128/' },
+  { id: 'sae-j553', title: 'SAE J553, Circuit Breakers (Type I automatic reset, Type II modified reset, Type III manual reset)', publisher: 'SAE International', url: 'https://www.sae.org/standards/content/j553/' },
+  { id: 'iso-8820', title: 'ISO 8820, Road vehicles: Fuse-links (blade, bolt-in and other types)', publisher: 'ISO', url: 'https://www.iso.org/standard/79066.html' },
+  { id: 'din-72552', title: 'DIN 72552, Terminal markings for motor vehicles (15, 30, 31, 50, 85, 86, 87 and others)', publisher: 'DIN' },
+
   // Public OEM / government technical references
+  { id: 'openstax-up2', title: 'University Physics Volume 2, Chapters 9–10 (current and resistance; direct-current circuits) and Chapter 8 (capacitance)', publisher: 'OpenStax, Rice University (CC BY 4.0)', url: 'https://openstax.org/details/books/university-physics-volume-2' },
   { id: 'doe-fund', title: 'DOE Fundamentals Handbook: Mechanical Science (DOE-HDBK-1018/1-93), Module 1: Diesel Engine Fundamentals', publisher: 'U.S. Department of Energy', url: 'https://www.standards.doe.gov/standards-documents/1000/1018-bhdbk-1993-v1' },
   { id: 'dieselnet', title: 'DieselNet Technology Guide (engine design, emissions, aftertreatment)', publisher: 'DieselNet / Ecopoint Inc.', url: 'https://dieselnet.com/tech/' },
   { id: 'bosch-ve', title: 'Diesel Distributor Fuel-Injection Pumps VE (Technical Instruction, 4th ed., 1999)', publisher: 'Robert Bosch GmbH', note: 'Used for VE pump operation and the injection system comparison table; text paraphrased, figures redrawn as original schematics.' },

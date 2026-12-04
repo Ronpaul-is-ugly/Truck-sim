@@ -5,6 +5,7 @@ import './airbrakes';
 import './drivetrain';
 import './engine';
 import './learn';
+import './circuits';
 import './truck-diag';
 import './truck3d';
 import './compression';

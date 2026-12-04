@@ -1,0 +1,137 @@
+/* Circuits page (src/ui/circuits.ts). Tek tokens only; the schematic and the capacitor trace are dark "screens". */
+.ckLaws{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media (max-width:1000px){.ckLaws{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.ckLaws{grid-template-columns:1fr}}
+.ckLaw{background:var(--k-2);border:1px solid var(--line);padding:12px 14px}
+.ckLaw p{margin:6px 0 0;font-size:13.5px;color:var(--ink2)}
+.ckBig{font:700 30px var(--f-display);color:var(--white);letter-spacing:.02em;line-height:1.1}
+.ckRules{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 18px;margin-top:12px;font-size:13.5px}
+@media (max-width:760px){.ckRules{grid-template-columns:1fr}}
+.ckRules .lab{display:block;margin-bottom:2px}
+
+.ckPick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.ckPick button{padding:7px 10px;text-transform:none;letter-spacing:0;font-size:13px}
+.ckPick button small{font:500 10px var(--f-mono);color:var(--muted);margin-right:6px}
+.ckPick button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ckPick button.on small{color:var(--bg);opacity:.7}
+.ckIntro{font-size:14px;color:var(--ink2);margin:0 0 12px;max-width:980px}
+.ckIntro a{color:var(--blue)}
+.ckGrid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(270px,1fr);gap:20px;align-items:start}
+@media (max-width:900px){.ckGrid{grid-template-columns:1fr}}
+#ckSvg{width:100%;height:auto;display:block;background:var(--k-1);border:1px solid var(--line);
+  background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:16px 16px}
+.ckSide .seg{flex-wrap:wrap}
+.ckCtl{margin-top:8px;display:grid;gap:10px}
+.ckP input[type=range]{width:100%}
+.ckP .bar{margin-top:4px}
+.ckP button.sm{padding:4px 8px;font-size:11px}
+.ckLcd{margin-top:10px}
+.ckLcd #ckLcd{font:700 34px var(--f-display);color:var(--green-lt)}
+.ckLcd small{font:600 13px var(--f-mono);color:var(--green)}
+#ckLcdMode{font:600 12px var(--f-mono);color:var(--green)}
+.ckLeads{margin-top:10px;font-size:13px;display:grid;gap:4px}
+.ckNote{margin-top:8px;color:var(--amber);min-height:1em}
+.ckChk{display:block;margin-top:6px;color:var(--muted)}
+.ckOut{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ckOut span{background:var(--k-2);border:1px solid var(--line);padding:5px 9px;font-size:12px;color:var(--muted)}
+.ckOut b{font:600 14px var(--f-mono);color:var(--ink);margin-right:6px}
+.ckOut b.bad{color:var(--red)}
+.ckTry{margin:4px 0 12px;padding-left:20px;font-size:14px}
+.ckTry li{margin:4px 0}
+.ckQ{background:var(--k-2);border:1px solid var(--line);padding:8px 10px;margin:6px 0;font-size:14px}
+.ckQ .bar{margin-top:6px}
+.ckQ input,.ckProb input{width:120px}
+.ckLog{max-height:280px;overflow:auto}
+#ckFaults select{max-width:100%}
+
+/* schematic symbols */
+.ckW{fill:none;stroke:var(--k-8);stroke-width:2;stroke-linecap:round}
+.ckW.on{stroke:var(--k-11)}
+.ckBat path{fill:none;stroke:var(--k-13);stroke-width:2.5}
+.ckBat path{stroke-width:2.5}
+.ckBat.off path{stroke:var(--k-7)}
+.ckSym{fill:var(--k-12);font:600 13px var(--f-mono)}
+.ckR{fill:none;stroke:var(--k-13);stroke-width:2;stroke-linejoin:round}
+.ckR.hot{stroke:var(--red);filter:drop-shadow(0 0 4px var(--red))}
+.ckR.dead,.ckLamp.dead,.ckDi.dead{stroke:var(--k-7)}
+.ckX{fill:none;stroke:var(--red);stroke-width:2.5}
+.ckLamp{fill:var(--amber);stroke:var(--k-13);stroke-width:1.5}
+.ckLampX{stroke:var(--k-2);stroke-width:1.5}
+.ckGlow{fill:var(--amber);filter:blur(6px)}
+.ckGlow.led{fill:var(--green)}
+.ckDi{fill:var(--k-3);stroke:var(--k-13);stroke-width:1.75;stroke-linejoin:round}
+.ckDi.lit{fill:var(--green);stroke:var(--green-lt)}
+.ckDot{fill:var(--k-13)}
+.ckBlade{stroke:var(--k-13);stroke-width:2.5;stroke-linecap:round}
+.ckBlade.on{stroke:var(--k-15)}
+.ckFuse{fill:var(--k-2);stroke:var(--amber);stroke-width:1.5}
+.ckFuse.hot{stroke:var(--red)}
+.ckFuse.blown{stroke:var(--red);fill:var(--red-tint)}
+.ckMot{fill:var(--k-2);stroke:var(--k-13);stroke-width:2}
+.ckMotX{stroke:var(--k-11);stroke-width:2}
+.ckRot{animation:ckSpin linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ckSpin{to{transform:rotate(360deg)}}
+.ckCoil{fill:var(--k-2);stroke:var(--k-13);stroke-width:1.75}
+.ckCoil.on{stroke:var(--blue);fill:var(--blue-tint)}
+.ckCap{fill:none;stroke:var(--k-13);stroke-width:3}
+.ckPl{fill:var(--k-11);font:500 10px var(--f-mono);letter-spacing:.04em;pointer-events:none}
+.ckPl.dim{fill:var(--k-8);font-size:9px}
+.ckBox{fill:none;stroke:var(--k-7);stroke-dasharray:5 4}
+.ckBoxT{fill:var(--k-9);font:500 9.5px var(--f-mono);letter-spacing:.14em}
+.ckWarn{fill:var(--amber);font:600 10px var(--f-mono);letter-spacing:.12em}
+.ckFlow{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-dasharray:3 13;stroke-linecap:round;animation:ckFlow linear infinite;pointer-events:none;opacity:.9}
+@keyframes ckFlow{from{stroke-dashoffset:16}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.ckFlow,.ckRot{animation:none}}
+.ckHit{stroke:transparent;stroke-width:18;fill:none}
+.ckHit.clamp,.ckHit.tog{cursor:pointer}
+.ckHit.clamp:hover,.ckHit.tog:hover{stroke:rgba(78,164,255,.18)}
+.ckHit.sel{stroke:rgba(78,164,255,.35)}
+.ckPt{cursor:pointer;outline:none}
+.ckPt.off{opacity:.3;pointer-events:none}
+.ckPtHit{fill:transparent}
+.ckPt:hover .ckPtHit,.ckPt:focus-visible .ckPtHit{fill:var(--k-5)}
+.ckPtDot{fill:var(--k-1);stroke:var(--k-13);stroke-width:2}
+.ckPt.r .ckPtDot{fill:var(--red);stroke:var(--red-lt)}
+.ckPt.b .ckPtDot{fill:var(--k-15);stroke:var(--k-15)}
+.ckPtT{fill:var(--k-13);font:600 9.5px var(--f-mono);letter-spacing:.06em;paint-order:stroke;stroke:var(--k-1);stroke-width:3px}
+
+/* capacitor trace */
+.ckRc{margin-top:10px}
+#ckRcSvg{width:100%;display:block;background:var(--k-1);border:1px solid var(--line)}
+.ckRcBg{fill:var(--k-2);stroke:var(--line)}
+.ckRcGrid{stroke:var(--k-6);stroke-width:1}
+.ckRcGrid.dash{stroke-dasharray:4 4}
+.ckRcT{fill:var(--k-10);font:500 9.5px var(--f-mono)}
+.ckRcLine{fill:none;stroke:var(--green);stroke-width:2}
+
+/* component library */
+.ckPartGrid{display:grid;grid-template-columns:260px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:800px){.ckPartGrid{grid-template-columns:1fr}}
+.ckPartList{display:grid;gap:4px;max-height:760px;overflow:auto}
+.ckPartList button{display:flex;align-items:center;gap:8px;padding:4px 8px;text-transform:none;letter-spacing:0;font-size:13px;text-align:left}
+.ckPartList button svg{width:60px;height:30px;flex:none}
+.ckPartList button.on{border-color:var(--ink);background:var(--k-3)}
+.ckPartCard{background:var(--k-2);border:1px solid var(--line);padding:14px 16px;font-size:14.5px;line-height:1.55}
+.ckPartCard h3{margin:0 0 4px}
+.ckPartCard h4{font:500 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px}
+.ckPartCard ul,.ckPartCard ol{padding-left:20px;margin:4px 0}
+.ckPartHead{display:flex;gap:14px;align-items:center}
+.ckPartHead svg{width:140px;height:70px;flex:none;background:var(--k-1);border:1px solid var(--line)}
+.ckSymL{fill:none;stroke:var(--k-13);stroke-width:2;stroke-linejoin:round}
+.ckSymL.fill{fill:var(--k-4)}
+.ckSymL.dash{stroke-dasharray:4 3;stroke-width:1.25}
+.ckSymB{fill:var(--k-3);stroke:var(--k-13);stroke-width:1.5}
+.ckSymD{fill:var(--k-13)}
+.ckPartList .ckW,.ckPartHead .ckW{stroke:var(--k-9)}
+
+/* practice */
+.ckKinds{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.ckKinds button{padding:6px 10px;text-transform:none;letter-spacing:0;font-size:13px}
+.ckKinds button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ckProb{background:var(--k-2);border:1px solid var(--line);padding:14px 16px;max-width:920px}
+.ckProbQ{font-size:16px;margin:6px 0 12px}
+.ckSteps{font:500 13.5px var(--f-mono);margin:10px 0 0;padding-left:22px;color:var(--ink2)}
+.ckSteps li{margin:3px 0}
+.ckScore{display:flex;gap:18px;margin-top:12px}
+.ckScore span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;font-family:var(--f-mono)}
+.ckScore b{font:700 22px var(--f-display);color:var(--white);margin-right:6px}
