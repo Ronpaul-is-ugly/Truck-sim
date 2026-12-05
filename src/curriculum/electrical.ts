@@ -20,7 +20,7 @@ export const ELECTRICAL: Lesson[] = [
       {
         h: 'Voltage, current, resistance',
         p: [
-          'Voltage (V, volts) is electrical pressure: the difference in potential that pushes current. Current (I, amperes) is the flow of charge. Resistance (R, ohms) opposes current. Ohm\'s law ties them together: V = I × R. Power (P, watts) = V × I. A 12 V headlamp drawing 5 A uses 60 W and has a hot resistance of 2.4 Ω.',
+          'Voltage (E, volts) is electrical pressure: the difference in potential that pushes current. Current (I, amperes) is the flow of charge. Resistance (R, ohms) opposes current. Ohm\'s law ties them together: E = I × R. Power (P, watts) = E × I. A 12 V headlamp drawing 5 A uses 60 W and has a hot resistance of 2.4 Ω.',
           'Trucks in North America use 12 V systems with several batteries in parallel; some equipment and many buses and military vehicles use 24 V. Electric and hybrid trucks add high-voltage systems that need special training.',
           'Every working circuit needs a source, protection (fuse or breaker), a control (switch or relay), a load, and a complete path back to the source (usually the frame and ground cables). If any part of the path is broken, no current flows.',
         ],
@@ -49,8 +49,8 @@ export const ELECTRICAL: Lesson[] = [
       },
     ],
     specs: [
-      { item: 'Ohm\'s law', value: 'V = I × R' },
-      { item: 'Power', value: 'P = V × I' },
+      { item: 'Ohm\'s law', value: 'E = I × R' },
+      { item: 'Power', value: 'P = E × I' },
       { item: 'Two 120 Ω in parallel', value: '60 Ω' },
       { item: 'DMM input impedance', value: '≈ 10 MΩ (digital)' },
       { item: 'Typical max drop per connection', value: '≈ 0.1 V under load', note: 'Guideline; use OEM spec.' },
@@ -81,7 +81,7 @@ export const ELECTRICAL: Lesson[] = [
       { term: 'Amp clamp', def: 'An inductive probe that measures current by the magnetic field around a wire.' },
     ],
     quiz: [
-      { q: 'A 12 V circuit has 4 Ω of resistance. Current is:', choices: ['48 A', '3 A', '0.33 A', '16 A'], answer: 1, why: 'I = V ÷ R = 12 ÷ 4 = 3 A.' },
+      { q: 'A 12 V circuit has 4 Ω of resistance. Current is:', choices: ['48 A', '3 A', '0.33 A', '16 A'], answer: 1, why: 'I = E ÷ R = 12 ÷ 4 = 3 A.' },
       { q: 'Two 120 Ω resistors in parallel measure:', choices: ['240 Ω', '120 Ω', '60 Ω', '0 Ω'], answer: 2, why: 'Equal resistors in parallel: half of one.' },
       { q: 'The best test for a corroded cable connection is:', choices: ['Resistance with circuit off', 'Voltage drop with circuit operating', 'Continuity beep test', 'Measuring open-circuit voltage'], answer: 1, why: 'High resistance shows clearly only when current flows.' },
       { q: 'Resistance must be measured with the circuit:', choices: ['Powered', 'Unpowered and the part isolated', 'Grounded', 'Running at full load'], answer: 1, why: 'The meter supplies its own current; outside voltage ruins the reading and can damage the meter.' },

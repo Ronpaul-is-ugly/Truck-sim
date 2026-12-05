@@ -72,7 +72,7 @@ export const PARTS: PartInfo[] = [
       'Small resistors are marked with coloured bands or a printed code. Fixed resistors are found inside modules (pull-up resistors on sensor inputs), as CAN bus terminators (120 Ω), in blower motor speed packs and as current limiters for LEDs.',
     ],
     truck: ['J1939 terminating resistors (two × 120 Ω = 60 Ω across CAN-H/CAN-L)', 'HVAC blower motor resistor pack', 'Pull-up and pull-down resistors in the ECM for sensor inputs', 'Load resistors for LED turn signals'],
-    test: ['Power off and isolate one end, then measure ohms. Compare with the marked or specified value and its tolerance.', 'In circuit, measure the voltage drop and current, then R = V ÷ I.'],
+    test: ['Power off and isolate one end, then measure ohms. Compare with the marked or specified value and its tolerance.', 'In circuit, measure the voltage drop and current, then R = E ÷ I.'],
     fails: ['Burned open from overheating (a blower stuck on high only)', 'Value drifted high from heat', 'Cracked from vibration'],
   },
   {

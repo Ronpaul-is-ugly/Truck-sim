@@ -121,7 +121,7 @@ export const CIRCUITS_B: Lesson[] = [
     ],
     quiz: [
       { q: 'Which wire is the thickest?', choices: ['18 AWG', '14 AWG', '10 AWG', '22 AWG'], answer: 2, why: 'Smaller AWG numbers are larger wires.' },
-      { q: 'A 14 AWG wire run of 40 ft round trip (≈ 2.5 mΩ/ft) carries 8 A. The drop is about:', choices: ['0.08 V', '0.8 V', '8 V', '0.02 V'], answer: 1, why: 'R = 40 × 0.0025 = 0.1 Ω; V = 8 × 0.1 = 0.8 V.' },
+      { q: 'A 14 AWG wire run of 40 ft round trip (≈ 2.5 mΩ/ft) carries 8 A. The drop is about:', choices: ['0.08 V', '0.8 V', '8 V', '0.02 V'], answer: 1, why: 'R = 40 × 0.0025 = 0.1 Ω; E = 8 × 0.1 = 0.8 V.' },
       { q: 'A fuse is chosen mainly to protect:', choices: ['The load', 'The battery', 'The wire', 'The switch'], answer: 2, why: 'The fuse must open before the wire overheats.' },
       { q: 'A circuit draws 9 A continuously. Using the 125 % practice, the fuse is:', choices: ['7.5 A', '10 A', '15 A', '30 A'], answer: 2, why: '9 × 1.25 = 11.25 A; the next standard size is 15 A, and the wire must be rated above it.' },
       { q: 'A circuit breaker that keeps cycling on and off by itself is:', choices: ['Type I', 'Type II', 'Type III', 'A fusible link'], answer: 0, why: 'Type I breakers reset automatically when they cool.' },

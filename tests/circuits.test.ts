@@ -170,3 +170,53 @@ describe('practice problems', () => {
     }
   });
 });
+
+describe("Ohm's law workbench (E, I, R, P)", () => {
+  it('solves every pair of E, I, R, P back to the same circuit', () => {
+    const E = 13.5, R = 3.2, I = E / R, P = E * I;
+    const all = { E, I, R, P } as const;
+    const keys = ['E', 'I', 'R', 'P'] as const;
+    for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) {
+      const r = C.ohmSolve({ [keys[a]]: all[keys[a]], [keys[b]]: all[keys[b]] })!;
+      for (const k of keys) expect(r[k]).toBeCloseTo(all[k], 9);
+      expect(r.steps.length).toBe(2);
+      expect(r.steps.join(' ')).not.toMatch(/\bV ?[=×÷]/);
+    }
+  });
+  it('refuses fewer or more than two values, or non-positive ones', () => {
+    expect(C.ohmSolve({ E: 12 })).toBeNull();
+    expect(C.ohmSolve({ E: 12, I: 2, R: 6 })).toBeNull();
+    expect(C.ohmSolve({ E: 12, R: 0 })).toBeNull();
+  });
+  it('formats with engineering prefixes', () => {
+    expect(C.eng(0.002, 'A')).toBe('2 mA');
+    expect(C.eng(2490, 'Ω')).toBe('2.49 kΩ');
+    expect(C.eng(0.0015, 'Ω')).toBe('1.5 mΩ');
+  });
+  it('lamp filament current is below proportional above its rated point and above it below', () => {
+    const rated = 55 / 12.8;
+    expect(C.lampAmps(12.8, 55, 12.8)).toBeCloseTo(rated, 9);
+    expect(C.lampAmps(6.4, 55, 12.8)).toBeGreaterThan(rated / 2);
+    expect(C.lampAmps(0, 55, 12.8)).toBe(0);
+  });
+  it('what-if ratios follow proportion: E × 2 gives I × 2 and P × 4; R × 2 gives I ÷ 2', () => {
+    expect(C.whatIf(12, 6, 'E2')).toMatchObject({ iRatio: 2, pRatio: 4 });
+    expect(C.whatIf(12, 6, 'R2')).toMatchObject({ iRatio: 0.5, pRatio: 0.5 });
+  });
+  it('practice problems are written in E, I, R notation', () => {
+    for (const [k] of C.PROBLEM_KINDS) for (let seed = 1; seed < 30; seed++) {
+      const pr = C.makeProblem(seed, k);
+      expect(pr.steps.join(' ')).not.toMatch(/\bV ?[=×÷²]|[×÷] ?V\b/);
+    }
+  });
+  it('wheel answers agree with the solver for the same resistance', () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const pr = C.makeProblem(seed, 'wheel');
+      const g = pr.given as Record<string, number>;
+      const r = C.ohmSolve(g)!;
+      const res = C.solve([{ kind: 'battery', id: 'b', a: 'p', b: 'g', volts: r.E, rInt: 1e-9 }, { kind: 'res', id: 'x', a: 'p', b: 'g', ohms: r.R }]);
+      expect(res.parts.x.i).toBeCloseTo(r.I, 3);
+      expect(C.checkAnswer(pr, pr.answer)).toBe(true);
+    }
+  });
+});
