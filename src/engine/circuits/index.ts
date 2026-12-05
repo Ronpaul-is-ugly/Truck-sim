@@ -2,3 +2,4 @@
 export * from './solver';
 export * from './bench';
 export * from './problems';
+export * from './ohm';

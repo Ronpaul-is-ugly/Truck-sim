@@ -184,7 +184,7 @@ export const DEEP_1B: Record<string, LessonExtra> = {
       { term: 'Winter front', def: 'A cover that blocks part of the grille to help an engine warm up in cold weather.' },
     ],
     quiz: [
-      { q: 'A 1,500 W, 120 V block heater element should measure about:', choices: ['9.6 Ω', '0.96 Ω', '96 Ω', '960 Ω'], answer: 0, why: 'R = V²/P = 120 × 120 / 1,500 = 9.6 Ω. An open reading means the element has failed.' },
+      { q: 'A 1,500 W, 120 V block heater element should measure about:', choices: ['9.6 Ω', '0.96 Ω', '96 Ω', '960 Ω'], answer: 0, why: 'R = E²/P = 120 × 120 / 1,500 = 9.6 Ω. An open reading means the element has failed.' },
       { q: 'Why must ether never be used on an engine with a grid heater?', choices: ['The hot grid can ignite the ether in the intake and cause an explosion', 'Ether freezes the grid heater', 'Ether damages the DEF system', 'Ether drains the batteries'], answer: 0, why: 'Ether is highly flammable; a hot intake grid or glow plug ignites it before it reaches the cylinders.' },
     ],
   },
