@@ -5,6 +5,7 @@
 import './circuits.css';
 import { circuits as C } from '../engine';
 import { PARTS, partSymbol } from './circuit-parts';
+import { mountOhmBench } from './ohm-bench';
 
 type Part = C.Part;
 const $ = (id: string) => document.getElementById(id)!;
@@ -48,14 +49,14 @@ function solved() {
 const sec = $('sec-circuits');
 sec.innerHTML = `
 <nav class="egJump"><span>On this page</span>
-  <a href="#ck-laws">The laws</a><a href="#ck-bench">Circuit bench</a><a href="#ck-parts">Components</a><a href="#ck-practice">Practice problems</a><a href="#learn" data-lesson="elec-ohm">Course lessons</a>
+  <a href="#ck-laws">The laws</a><a href="#ck-ohm">E-I-R workbench</a><a href="#ck-bench">Circuit bench</a><a href="#ck-parts">Components</a><a href="#ck-practice">Practice problems</a><a href="#learn" data-lesson="elec-ohm">Course lessons</a>
 </nav>
 <section class="panel" style="--c:var(--amber)" id="ck-laws">
   <h2>Ohm's law, Watt's law and the circuit rules · 12 V and 24 V truck systems</h2>
   <div class="ckLaws">
-    <div class="ckLaw"><div class="ckBig">V = I × R</div><p><b>Ohm's law.</b> Voltage (V, volts) pushes current (I, amps) through resistance (R, ohms). Know any two and you have the third: I = V ÷ R, R = V ÷ I.</p></div>
-    <div class="ckLaw"><div class="ckBig">P = V × I</div><p><b>Watt's law.</b> Power (P, watts) is the rate a load turns electrical energy into light, motion or heat. Also P = I² × R and P = V² ÷ R.</p></div>
-    <div class="ckLaw"><div class="ckBig">Σ V = 0</div><p><b>Kirchhoff's voltage law.</b> Around any loop the voltage drops add up to the source. In a series circuit the loads share the battery voltage.</p></div>
+    <div class="ckLaw"><div class="ckBig">E = I × R</div><p><b>Ohm's law.</b> Voltage (E, volts) pushes current (I, amps) through resistance (R, ohms). Know any two and you have the third: I = E ÷ R, R = E ÷ I.</p></div>
+    <div class="ckLaw"><div class="ckBig">P = E × I</div><p><b>Watt's law.</b> Power (P, watts) is the rate a load turns electrical energy into light, motion or heat. Also P = I² × R and P = E² ÷ R.</p></div>
+    <div class="ckLaw"><div class="ckBig">Σ E = 0</div><p><b>Kirchhoff's voltage law.</b> Around any loop the voltage drops add up to the source. In a series circuit the loads share the battery voltage.</p></div>
     <div class="ckLaw"><div class="ckBig">Σ I = 0</div><p><b>Kirchhoff's current law.</b> Current into a junction equals current out. In a parallel circuit the branch currents add up in the fuse.</p></div>
   </div>
   <div class="ckRules">
@@ -114,6 +115,8 @@ sec.innerHTML = `
   <div class="ckKinds" id="ckKinds"></div>
   <div class="ckProb" id="ckProb"></div>
 </section>`;
+
+mountOhmBench($('ck-laws'));
 
 // ---------------- drawing ----------------
 const NS = 'http://www.w3.org/2000/svg';

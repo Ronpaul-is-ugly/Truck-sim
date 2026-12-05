@@ -140,7 +140,7 @@ export const ENGINE_C: Lesson[] = [
       {
         h: 'Starting aids',
         p: [
-          'Block heaters are electric elements in the coolant (in a core-plug or a tank-type heater) or in the oil pan. A plugged-in heater keeps coolant warm overnight, which warms the cylinder walls and oil and greatly reduces cranking load and white smoke. Typical heavy-duty heaters run on 120 V and draw 750 to 1,500 W. Test one with an ohmmeter (resistance from the element\'s rating: R = V²/W, about 10 to 19 ohms for those sizes) or an amp clamp on the cord, and inspect cords for damage.',
+          'Block heaters are electric elements in the coolant (in a core-plug or a tank-type heater) or in the oil pan. A plugged-in heater keeps coolant warm overnight, which warms the cylinder walls and oil and greatly reduces cranking load and white smoke. Typical heavy-duty heaters run on 120 V and draw 750 to 1,500 W. Test one with an ohmmeter (resistance from the element\'s rating: R = E²/W, about 10 to 19 ohms for those sizes) or an amp clamp on the cord, and inspect cords for damage.',
           'Intake air (grid) heaters are resistive grids in the intake manifold that heat incoming air before and during cranking and sometimes after start to reduce white smoke. They draw high current, often well over 100 A per grid, through a relay the ECM controls based on intake or coolant temperature. A wait-to-start lamp tells the driver when preheat is done. Glow plugs are used mainly on smaller indirect- and direct-injection diesels; each cylinder has a heated tip in the combustion chamber, also controlled by a module or the ECM. Test glow plugs with an ohmmeter (low resistance, often under a few ohms) or by current draw.',
           'Ether (diethyl ether) has a very low auto-ignition temperature and can start a cold engine, but it is dangerous. Never use ether on an engine with an active grid heater or glow plugs: the hot element can ignite the ether in the intake and cause an explosion. Metered ether systems inject a measured shot only when conditions allow. Aerosol starting fluid sprayed into the intake can cause severe engine damage (bent rods, broken rings) from early, violent combustion and is not approved by most engine makers.',
         ],
@@ -162,7 +162,7 @@ export const ENGINE_C: Lesson[] = [
     ],
     specs: [
       { item: 'Typical block heater', value: '120 V, 750–1,500 W' },
-      { item: 'Block heater resistance (calculated)', value: 'R = V² / W (≈ 9.6 Ω for 1,500 W, ≈ 19 Ω for 750 W)' },
+      { item: 'Block heater resistance (calculated)', value: 'R = E² / W (≈ 9.6 Ω for 1,500 W, ≈ 19 Ω for 750 W)' },
       { item: 'Minimum cranking speed', value: 'often 100–150 rpm', note: 'Use the engine maker\'s value.' },
       { item: 'DEF freezing point', value: '≈ 12 °F (−11 °C)', note: 'ISO 22241 32.5% urea solution.' },
       { item: 'Battery at 0 °F', value: 'well under half its 80 °F cranking power' },
@@ -212,7 +212,7 @@ export const ENGINE_C: Lesson[] = [
     quiz: [
       { q: 'Why must ether never be used with an energized grid heater?', choices: ['It thins the oil', 'The hot element can ignite the ether in the intake and cause an explosion', 'It damages the battery', 'It freezes the fuel'], answer: 1, why: 'Ether ignites very easily; a hot grid or glow plug can set it off in the manifold.' },
       { q: 'Diesel fuel cloud point is the temperature where:', choices: ['Fuel boils', 'Wax crystals first appear', 'Fuel stops flowing completely', 'Water freezes'], answer: 1, why: 'Cloud point is the first visible wax; pour point is where flow stops.' },
-      { q: 'A 1,500 W, 120 V block heater should measure about:', choices: ['0.1 Ω', '9.6 Ω', '96 Ω', '1,500 Ω'], answer: 1, why: 'R = V²/W = 14,400 / 1,500 ≈ 9.6 Ω.' },
+      { q: 'A 1,500 W, 120 V block heater should measure about:', choices: ['0.1 Ω', '9.6 Ω', '96 Ω', '1,500 Ω'], answer: 1, why: 'R = E²/W = 14,400 / 1,500 ≈ 9.6 Ω.' },
       { q: 'Cold flow additives work best when:', choices: ['Added after the truck gels', 'Added before the fuel gets cold', 'Added to DEF', 'Mixed with engine oil'], answer: 1, why: 'They cannot dissolve wax that has already formed.' },
       { q: 'DEF freezes at about:', choices: ['32 °F', '12 °F', '−40 °F', '50 °F'], answer: 1, why: 'The 32.5% urea solution freezes near 12 °F (−11 °C); tanks are heated.' },
       { q: 'The first thing to check on a cold crank, no-start is:', choices: ['Injector replacement', 'Cranking speed and codes', 'Turbo boost', 'Valve lash'], answer: 1, why: 'Without enough cranking speed the ECM may not inject at all.' },

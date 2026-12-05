@@ -90,7 +90,7 @@ export const BENCH: BenchCircuit[] = [
   // ------------------------------------------------------------------ 1 · Ohm's law
   {
     id: 'ohm', title: "Ohm's law and Watt's law", short: "Ohm's law", lesson: 'elec-ohm',
-    intro: 'One battery, one switch, one resistor. Change the voltage and the resistance and watch the current and the heat. Every reading obeys V = I × R and P = V × I.',
+    intro: 'One battery, one switch, one resistor. Change the voltage and the resistance and watch the current and the heat. Every reading obeys E = I × R and P = E × I.',
     params: [
       { id: 'v', label: 'Battery', min: 0, max: 28, step: 0.1, value: 12.6, unit: 'V', presets: [[12.6, '12 V system'], [25.2, '24 V system']] },
       { id: 'r', label: 'R1 resistance', min: 0.5, max: 100, step: 0.5, value: 6, unit: 'Ω' },
@@ -105,20 +105,20 @@ export const BENCH: BenchCircuit[] = [
       { kind: 'res', id: 'r1', a: 't1', b: 't2', ohms: p.r, watts: 50 }, W('w3', 't2', 'bn'), G('gb', 'bn'),
     ],
     tryThis: [
-      'Measure volts across R1 (red on R1 top, black on R1 bottom) and clamp the current. Divide: V ÷ I gives the resistance you set.',
+      'Measure volts across R1 (red on R1 top, black on R1 bottom) and clamp the current. Divide: E ÷ I gives the resistance you set.',
       'Double the voltage to the 24 V preset. The current doubles too: resistance did not change.',
-      'Halve the resistance. The current doubles and the power (heat) doubles. Set R1 to 1 Ω on 24 V and the resistor cooks: P = V²/R.',
+      'Halve the resistance. The current doubles and the power (heat) doubles. Set R1 to 1 Ω on 24 V and the resistor cooks: P = E²/R.',
       'Open S1. The current stops, and the full battery voltage appears across the open switch.',
       'Disconnect the battery and measure R1 with the ohmmeter. With the battery connected the meter refuses: never measure ohms on a live circuit.',
     ],
     questions: [
       { q: 'Measure the current through R1. Enter it in amps.', unit: 'A', calc: (r) => Math.abs(r.i('r1')) },
       { q: 'What power is R1 turning into heat right now?', unit: 'W', calc: (r) => Math.abs(r.pw('r1')) },
-      { q: 'Using only your two readings, what is R1 (V ÷ I)?', unit: 'Ω', calc: (_r, p) => p.r, tol: 0.06 },
+      { q: 'Using only your two readings, what is R1 (E ÷ I)?', unit: 'Ω', calc: (_r, p) => p.r, tol: 0.06 },
     ],
     faults: [
       { id: 'r1open', label: 'R1 burned open', ops: [{ op: 'open', part: 'r1' }], tell: 'No current. Battery voltage across R1 top to bottom; R1 reads OL with the battery off.' },
-      { id: 'sw', label: 'Switch contacts burned (high resistance)', ops: [{ op: 'ohms', part: 's1', add: 1.5 }], tell: 'Several volts dropped across the closed switch (S1 in to S1 out) and less current than V ÷ R1 predicts.' },
+      { id: 'sw', label: 'Switch contacts burned (high resistance)', ops: [{ op: 'ohms', part: 's1', add: 1.5 }], tell: 'Several volts dropped across the closed switch (S1 in to S1 out) and less current than E ÷ R1 predicts.' },
       { id: 'gnd', label: 'Corroded ground wire', ops: [{ op: 'ohms', part: 'w3', add: 1.2 }], tell: 'Volts from R1 bottom to B− is well above zero while current flows.' },
     ],
   },
@@ -187,8 +187,8 @@ export const BENCH: BenchCircuit[] = [
     tryThis: [
       'Clamp each lamp, then the fuse. The fuse current is the sum of the branch currents (Kirchhoff\'s current law).',
       'Turn the headlamp off. The other lamps stay just as bright: each branch has the full battery voltage.',
-      'The 55 W lamp draws the most current, so it has the lowest resistance. Measure the lamps cold with the battery off: a lamp reads far less than V²/W because a cold filament has about a twelfth of its hot resistance.',
-      'Try the 24 V preset on these 12 V lamps. Power goes up four times (P = V²/R) and the filaments burn open.',
+      'The 55 W lamp draws the most current, so it has the lowest resistance. Measure the lamps cold with the battery off: a lamp reads far less than E²/W because a cold filament has about a twelfth of its hot resistance.',
+      'Try the 24 V preset on these 12 V lamps. Power goes up four times (P = E²/R) and the filaments burn open.',
     ],
     questions: [
       { q: 'Clamp the fuse. What total current is it carrying?', unit: 'A', calc: (r) => Math.abs(r.i('f')) },
@@ -224,7 +224,7 @@ export const BENCH: BenchCircuit[] = [
       'Measure the drop across the dimmer and across the lamps. Together they add to the battery voltage.',
       'Turn the dimmer up: more of the voltage is dropped in the rheostat (as heat), so the lamps dim.',
       'Pull one lamp (fault list: lamp 2 open). The other two get brighter: less total current means less drop across the dimmer.',
-      'Work it on paper: each lamp is about 55 Ω hot. Three in parallel ≈ 18 Ω. Add the dimmer for the total, then I = V ÷ Rt.',
+      'Work it on paper: each lamp is about 55 Ω hot. Three in parallel ≈ 18 Ω. Add the dimmer for the total, then I = E ÷ Rt.',
     ],
     questions: [
       { q: 'What voltage is dropped across the dimmer?', unit: 'V', calc: (r) => Math.abs(r.v('d0') - r.v('d1')) },
@@ -437,7 +437,7 @@ export const BENCH: BenchCircuit[] = [
     ],
     tryThis: [
       'Press Charge and watch the trace. At one time constant (τ = R × C) the capacitor is at 63 % of the battery; at five it is full.',
-      'Clamp the resistor while it charges: the current starts at V ÷ R and dies away to zero. A charged capacitor blocks DC.',
+      'Clamp the resistor while it charges: the current starts at E ÷ R and dies away to zero. A charged capacitor blocks DC.',
       'Switch to Discharge. The capacitor drives current back through the resistor the other way, falling to 37 % in one time constant.',
       'Double R or C and the curve takes twice as long.',
     ],

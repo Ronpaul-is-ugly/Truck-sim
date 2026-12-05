@@ -40,16 +40,16 @@ export const OHM = sheet({ id: 'ohm-law', code: 'ELE·10', w: 920, h: 330, title
   s.push(panelHead(30, 'A · Ohm\'s law triangle', 230));
   // triangle
   s.push(ln('M145 50 L245 220 L45 220 Z', INK2, 1.5), ln('M80 160 H210 M145 160 V220', DIM, 1));
-  s.push(val(145, 130, 'V', AMB.base, 'middle', 34), val(95, 206, 'I', BLU.lt, 'middle', 28), val(195, 206, 'R', GRN.lt, 'middle', 28));
-  s.push(sans(30, 250, 'Cover the one you want:', INK2, 'start', 11), val(30, 268, 'V = I × R', AMB.lt, 'start', 10.5), val(110, 268, 'I = V ÷ R', BLU.lt, 'start', 10.5), val(190, 268, 'R = V ÷ I', GRN.lt, 'start', 10.5));
-  s.push(mono(30, 290, 'volts · amps · ohms', MUTED, 'start', 8));
+  s.push(val(145, 130, 'E', AMB.base, 'middle', 34), val(95, 206, 'I', BLU.lt, 'middle', 28), val(195, 206, 'R', GRN.lt, 'middle', 28));
+  s.push(sans(30, 250, 'Cover the one you want:', INK2, 'start', 11), val(30, 268, 'E = I × R', AMB.lt, 'start', 10.5), val(110, 268, 'I = E ÷ R', BLU.lt, 'start', 10.5), val(190, 268, 'R = E ÷ I', GRN.lt, 'start', 10.5));
+  s.push(mono(30, 290, 'E volts (EMF) · I amps · R ohms', MUTED, 'start', 8));
   // wheel
   s.push(panelHead(300, 'B · Find any value from two others', 280));
   const cx = 440, cy = 160, R0 = 38, R1 = 120;
   s.push(circ(cx, cy, R1, EDGE, BG, 1), circ(cx, cy, R0, INK2, BODY, 1.25), ln(`M${cx - R1} ${cy} H${cx + R1} M${cx} ${cy - R1} V${cy + R1}`, EDGE, 1));
   const quad: [string, string, string[], number, number][] = [
-    ['V', AMB.base, ['I × R', '√(P × R)', 'P ÷ I'], -1, -1], ['I', BLU.lt, ['V ÷ R', 'P ÷ V', '√(P ÷ R)'], 1, -1],
-    ['R', GRN.lt, ['V ÷ I', 'V² ÷ P', 'P ÷ I²'], -1, 1], ['P', RED.lt, ['V × I', 'I² × R', 'V² ÷ R'], 1, 1],
+    ['E', AMB.base, ['I × R', '√(P × R)', 'P ÷ I'], -1, -1], ['I', BLU.lt, ['E ÷ R', 'P ÷ E', '√(P ÷ R)'], 1, -1],
+    ['R', GRN.lt, ['E ÷ I', 'E² ÷ P', 'P ÷ I²'], -1, 1], ['P', RED.lt, ['E × I', 'I² × R', 'E² ÷ R'], 1, 1],
   ];
   quad.forEach(([k, c, f, sx, sy]) => {
     s.push(val(cx + sx * 17, cy + sy * 14 + 5, k, c, 'middle', 15));
@@ -216,3 +216,39 @@ export const SENS = sheet({ id: 'sensor-circuits', code: 'ELE·15', w: 920, h: 3
   return s.join('');
 })(), legend(0, 0, [[AMB.base, '5 V reference / signal'], [GND, 'sensor return'], [METER, 'meter', 'dash'], [RED.tint, 'fault zone', 'box']], 18), 'Schematic and curves');
 
+
+// ---------- ELE·16 The E–I graph and Ohm's law as a diagnostic ----------
+
+export const OHMDX = sheet({ id: 'ohm-graph', code: 'ELE·16', w: 920, h: 330, title: 'E–I graphs for resistors and a lamp filament, and what the current tells you', kind: 'Reference' }, (() => {
+  const s: string[] = [];
+  s.push(panelHead(30, 'A · Current against voltage', 400));
+  const X0 = 70, X1 = 420, Y0 = 280, Y1 = 50, EM = 28, IM = 14;
+  const x = (e: number) => X0 + (e / EM) * (X1 - X0), y = (i: number) => Y0 - (i / IM) * (Y0 - Y1);
+  for (let e = 0; e <= 28; e += 4) s.push(ln(`M${x(e)} ${Y0} V${Y1}`, e ? HAIR : EDGE, 1), mono(x(e), Y0 + 14, String(e), MUTED, 'middle', 8));
+  for (let i = 0; i <= 14; i += 2) s.push(ln(`M${X0} ${y(i)} H${X1}`, i ? HAIR : EDGE, 1), mono(X0 - 6, y(i) + 3, String(i), MUTED, 'end', 8));
+  s.push(mono(X1, Y0 + 30, 'E · volts', MUTED, 'end', 8), mono(X0 - 40, Y1 - 18, 'I · amps', MUTED, 'start', 8));
+  ([[2, RED.lt], [4, AMB.base], [8, GRN.lt]] as [number, string][]).forEach(([r, c]) => {
+    const e1 = Math.min(EM, IM * r);
+    s.push(ln(`M${x(0)} ${y(0)} L${x(e1)} ${y(e1 / r)}`, c, 2), val(x(e1) - 4, y(e1 / r) - 7, `${r} Ω`, c, 'end', 10));
+  });
+  let d = '';
+  for (let e = 0; e <= 14.4; e += 0.4) d += `${d ? 'L' : 'M'}${x(e).toFixed(1)} ${y((55 / 12.8) * Math.pow(e / 12.8, 0.55)).toFixed(1)} `;
+  s.push(ln(d, BLU.lt, 2, { dash: '5 3' }), val(x(13.6), y(5.0), '55 W lamp', BLU.lt, 'start', 9.5));
+  s.push(para(X0 + 8, Y1 + 16, ['Straight line through zero: a resistor.', 'Slope = 1 ÷ R, so a steeper line is a smaller R.', 'The lamp bends over: hotter filament, higher R.'], INK2, 'start', 10, 14));
+  // panel B: diagnostic table
+  s.push(panelHead(470, 'B · Same voltage applied: what the current says', 420));
+  const rows: [string, string, string, string][] = [
+    ['Normal', 'I ≈ E ÷ R(spec)', 'Load works as designed', GRN.lt],
+    ['Low', 'I below spec', 'Added resistance: corrosion, loose pin, burned switch, bad ground', AMB.base],
+    ['Zero', 'I = 0', 'Open circuit: broken wire, blown fuse, open filament or coil', MUTED],
+    ['High', 'I above spec', 'Too little resistance: short to ground, shorted coil, stalled motor', RED.lt],
+  ];
+  rows.forEach(([a, b, c, col], i) => {
+    const yy = 52 + i * 56;
+    s.push(rect(470, yy, 420, 48, EDGE, BODY, 1), ln(`M470 ${yy} v48`, col, 4), val(484, yy + 20, a.toUpperCase(), col, 'start', 12), val(484, yy + 37, b, INK2, 'start', 9.5));
+    const words = c.split(': ');
+    s.push(sans(600, yy + 20, words[0] + (words[1] ? ':' : ''), INK, 'start', 11), words[1] ? sans(600, yy + 37, words[1], INK2, 'start', 10) : '');
+  });
+  s.push(sans(470, 292, 'Then a voltage drop test finds where: the part with the unwanted resistance drops the voltage.', INK2, 'start', 10.5));
+  return s.join('');
+})(), legend(0, 0, [[RED.lt, '2 Ω'], [AMB.base, '4 Ω'], [GRN.lt, '8 Ω'], [BLU.lt, 'lamp filament', 'dash']], 18), 'Graph and table');

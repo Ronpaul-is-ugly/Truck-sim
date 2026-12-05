@@ -183,7 +183,7 @@ export const DEEP_4: Record<string, LessonExtra> = {
       { term: 'CAT rating', def: 'A meter\'s safety category, showing the environments and voltages it can be used on.' },
     ],
     quiz: [
-      { q: 'A battery cable connection has 0.01 Ω resistance and carries 500 A while cranking. How much voltage does it drop?', choices: ['5 V', '0.5 V', '50 V', '0.05 V'], answer: 0, why: 'V = I × R = 500 × 0.01 = 5 V, which leaves the starter badly short of voltage.' },
+      { q: 'A battery cable connection has 0.01 Ω resistance and carries 500 A while cranking. How much voltage does it drop?', choices: ['5 V', '0.5 V', '50 V', '0.05 V'], answer: 0, why: 'E = I × R = 500 × 0.01 = 5 V, which leaves the starter badly short of voltage.' },
       { q: 'Why do many relays have a diode across the coil?', choices: ['To absorb the voltage spike when the coil is switched off', 'To make the relay click louder', 'To raise the coil current', 'To allow AC operation'], answer: 0, why: 'The collapsing field induces a spike that can damage the switching transistor; the diode absorbs it.' },
     ],
   },
