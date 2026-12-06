@@ -87,10 +87,12 @@ def injectors():
         ig = group(f"inj{i+1}", (CX(i), 0, 0), inst=i)
         with in_group(ig):
             b = (0, 0.05, 0)
-            lathe([(0, 0.375), (0.0025, 0.375), (0.0035, 0.385), (0.0055, 0.4), (0.0055, 0.42), (0.009, 0.425), (0.009, 0.44), (0.0105, 0.445),
+            # the nozzle tip stands about 5 mm proud of the fire deck (head face at DECK + 0.003), so it clears the
+            # piston bowl at TDC (crown at 0.412, bowl floor lower) and its spray holes sit in the combustion chamber
+            lathe([(0, 0.413), (0.0025, 0.413), (0.0035, 0.416), (0.0055, 0.419), (0.0055, 0.42), (0.009, 0.425), (0.009, 0.44), (0.0105, 0.445),
                    (0.0105, 0.525), (0.0125, 0.528), (0.0125, 0.536), (0, 0.536)], (0, 0, 0), "injector", "injBody", b, "y", 24)
-            cyl(0.0025, 0.008, (0, 0.371, 0), "y", "carbon", "injNozzle", (0, -0.06, 0), seg=10, r2=0.0035)
-            cyl(0.0056, 0.028, (0, 0.405, 0), "y", "injector", "injNozzle", (0, -0.06, 0), seg=14)
+            cyl(0.0025, 0.003, (0, 0.4115, 0), "y", "carbon", "injNozzle", (0, -0.06, 0), seg=10, r2=0.0035)
+            cyl(0.0056, 0.006, (0, 0.416, 0), "y", "injector", "injNozzle", (0, -0.06, 0), seg=14)
             cyl(0.015, 0.03, (0, 0.551, 0), "y", "plastic", "injBody", b, seg=20, bevel=0.002)
             box((0.022, 0.014, 0.016), (0, 0.574, 0.008), "plastic", "injBody", b, r=0.003)
             for dx in (-0.004, 0.004):

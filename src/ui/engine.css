@@ -151,3 +151,22 @@ table.egSpec td:first-child{color:var(--muted);width:42%}
 .tdCkt td,.tdCkt th{padding:3px 5px;vertical-align:middle}
 .tdCkt tr.on td{background:rgba(255,190,40,.14)}
 .tdCkt button{padding:2px 8px;font-size:11px}
+
+/* X-ray: glass engine with the cylinders firing inside */
+#tdXray.on{background:var(--amber);color:#000;border-color:var(--amber)}
+.tdXray{margin-top:8px;border:1px solid var(--line);background:var(--k-3);padding:8px 10px}
+.tdXray[hidden]{display:none}
+.tdXray .bar{flex-wrap:wrap;align-items:center;gap:6px;margin:0}
+.tdXray .bar button{font-size:11px}
+.tdXrMsg{margin:8px 0 6px;font-size:13px;line-height:1.45;color:var(--k-12)}
+.tdXrMsg b{color:var(--k-15)}
+.tdKey{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--k-11)}
+.tdKey span::before{content:'';display:inline-block;width:9px;height:9px;margin-right:6px;background:var(--kc);vertical-align:-1px}
+.tdCyls{position:absolute;z-index:2;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;pointer-events:none}
+.tdCyls[hidden]{display:none}
+.tdCyls div{background:rgba(8,8,10,.8);border:1px solid #2a2a30;border-top:3px solid var(--pc);padding:4px 6px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.tdCyls div.hot{box-shadow:0 0 0 1px var(--pc),0 0 14px -2px var(--pc)}
+.tdCyls b{font:600 12px 'IBM Plex Mono',monospace;color:#f2f2f2}
+.tdCyls span{font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--pc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdCyls em{font:400 9.5px 'IBM Plex Mono',monospace;font-style:normal;color:#9a9aa2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){.tdCyls{grid-template-columns:repeat(3,1fr)}.tdCyls em{display:none}}
