@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import HARNESS from './engine-harness.json';
+import { upgradeTier4 } from './tier4-upgrades';
 
 export const TIER4_MODEL = 'models/tier4_engine.glb';
 export { HARNESS };
@@ -34,7 +35,10 @@ export function loadTier4Engine(): Promise<THREE.Group> {
     model = fetchModel().then((buf) => new Promise<THREE.Group>((res, rej) => {
       const gl = new GLTFLoader();
       gl.setMeshoptDecoder(MeshoptDecoder);
-      gl.parse(buf, '', (g) => res(g.scene), rej);
+      gl.parse(buf, '', (g) => {
+        upgradeTier4(g.scene);
+        res(g.scene);
+      }, rej);
     }));
     model.catch((e) => {
       console.warn('Tier 4 engine model failed to load', e);

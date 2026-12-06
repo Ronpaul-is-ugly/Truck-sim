@@ -23,7 +23,7 @@ export const XRAY_SOLID = new Set(['pistons', 'crankshaft', 'injectors', 'valves
 export const XRAY_OPACITY = 0.12;
 
 /** Turn a part's meshes to glass (or back). Remembers each material's own settings. */
-export function ghostPart(g: THREE.Object3D, on: boolean) {
+export function ghostPart(g: THREE.Object3D, on: boolean, opacity = XRAY_OPACITY) {
   g.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
@@ -41,7 +41,7 @@ export function ghostPart(g: THREE.Object3D, on: boolean) {
     if (on && !u.xr) {
       u.xr = { t: mat.transparent, o: mat.opacity, d: mat.depthWrite };
       mat.transparent = true;
-      mat.opacity = XRAY_OPACITY;
+      mat.opacity = opacity;
       mat.depthWrite = false;
       mat.needsUpdate = true;
     } else if (!on && u.xr) {
