@@ -2,7 +2,8 @@
 // the engine, the dash gauges are the cluster's pressure sensors, and the codes go out on the J1939 bus.
 // This file only draws and dispatches actions; the physics lives in src/engine/physics/airbrakes.ts.
 import THREE from './three-global';
-import { attachTruckModel, loadTruckModel, poseRig, BRAKE_OF, type TruckRig, type WheelKey } from './truck-model';
+import { createAirAnatomy } from '../anatomy/viewer';
+import { EngineAir } from '../anatomy/engine-air';
 import { FONT, ROLE, SIGNAL } from '../design/palette';
 import { AIR_CHECKS, AIR_FAULTS, AIR_SPEC, AIR_TESTS, WHEEL_IDS, type SimEngine, type Wheel, type AirCheck, type AirFault } from '../engine';
 
@@ -67,16 +68,8 @@ sec.innerHTML = `
 </section>
 <section class="panel" style="--c:var(--blue)">
   <h2>The air system on the truck · 3D</h2>
-  <div class="v3wrap">
-    <div><div class="v3box" id="ab3d"></div>
-      <p class="note" style="margin:6px 0 0">The same truck chassis and Tier 4 engine the multimeter uses, with the air system on it. Lines glow with pressure: <span style="color:var(--blue)">supply</span>, <span style="color:var(--green)">primary</span>, <span style="color:var(--red)">secondary</span>, <span style="color:var(--amber)">spring hold-off</span>. Pushrods move with the pedal; travel is drawn twice its real size.</p></div>
-    <div>
-      <div class="bar" style="flex-wrap:wrap"><button id="ab3Home">Reset view</button><button id="ab3Wheel">Look at a rear wheel end</button></div>
-      <div class="v3chips" id="ab3Chips"></div>
-      <div class="egCard" id="ab3Card"></div>
-      <div class="egRead" id="ab3Read" style="grid-template-columns:repeat(2,1fr)"></div>
-    </div>
-  </div>
+  <p class="note" style="margin:0 0 10px">An anatomical model of this truck's air system, with a trailer hooked up. Every housing is see-through and the air glows with its pressure: <span style="color:var(--blue)">supply</span>, <span style="color:var(--green)">primary</span>, <span style="color:var(--red)">secondary</span>, <span style="color:var(--amber)">spring hold-off</span>, <span style="color:var(--violet)">trailer</span>. The key, pedal and knobs above work it. Plumbing practice takes the lines off a separate practice truck for you to reconnect.</p>
+  <div id="abAnat"></div>
 </section>
 <div class="row r2">
   <section class="panel" style="--c:var(--amber)">
@@ -728,24 +721,8 @@ function loop(now: number) {
 }
 requestAnimationFrame(loop);
 
-// ---------------- 3D: the air system on the shared truck chassis ----------------
-// World frame of h3EnvChassis: +x forward, +y up, +z = left (driver) side. Front axle x 2.2, drive axles x -4.0 and -5.3.
+// ---------------- 3D: the air system on the shared truck chassis (used by the Whole truck model) ----------------
 type V3 = [number, number, number];
-const AIR3D: { id: string; label: string; pos: V3; dist?: number; view?: V3; what: string; check: string }[] = [
-  { id: 'compressor', label: 'Compressor', pos: [0.99, 1.47, 0.36], what: 'Gear-driven off the engine, so it turns whenever the engine runs. It only pumps when the governor loads it; unloaded, it spins without building air.', check: 'Build-up time: 85 to 100 psi in 45 seconds or less at fast idle.' },
-  { id: 'governor', label: 'Governor', pos: [0.95, 1.62, 0.4], what: 'Senses supply pressure and unloads the compressor at cut-out (about 125 psi), then loads it again at cut-in (about 20 psi lower).', check: 'Cut-out 120 to 135 psi; cut-in no more than 25 psi below cut-out.' },
-  { id: 'dryer', label: 'Air dryer', pos: [1.25, 0.98, 0.64], what: 'Desiccant cartridge that strips water and oil from the compressor air. Each time the governor cuts out it purges with a short blast.', check: 'One purge at every cut-out; a purge valve that blows constantly is stuck open. Water in the tanks means a saturated cartridge.' },
-  { id: 'supply', label: 'Supply (wet) tank', pos: [-1.95, 0.95, 0.1], what: 'First tank after the dryer. It catches what water gets through and feeds the primary and secondary tanks through one-way check valves.', check: 'Drain daily. The check valves must hold each circuit if the other one leaks.' },
-  { id: 'primary', label: 'Primary tank', pos: [-2.55, 1.03, 0.8], what: 'Feeds the primary (rear) circuit: the foot valve\'s primary side and the rear relay valve.', check: 'Green needle on the dash gauge.' },
-  { id: 'secondary', label: 'Secondary tank', pos: [-2.55, 0.4, 0.86], what: 'Feeds the secondary (front) circuit through the foot valve to the steer axle chambers.', check: 'Red needle on the dash gauge.' },
-  { id: 'foot', label: 'Foot valve', pos: [0.72, 1.48, 0.45], dist: 2.4, what: 'Dual treadle valve. Pedal travel meters air from both tanks: primary delivery signals the rear relay valve, secondary delivery goes to the front chambers.', check: 'Applied leakage: no more than 4 psi in one minute with a full brake application (tractor only).' },
-  { id: 'park', label: 'Park control valve', pos: [0.72, 1.88, 0.15], dist: 2.4, what: 'Yellow diamond knob. Pushed in, it sends air to hold off the spring brakes; pulled out, it exhausts that air and the springs apply.', check: 'Pops out on its own between 20 and 45 psi as air is fanned down.' },
-  { id: 'relay', label: 'Relay valve', pos: [-4.65, 1.08, 0.0], what: 'Mounted near the drive axles. A small control signal from the foot valve opens it, and it fills the rear chambers straight from the primary tank: faster application and release.', check: 'Rear chambers should apply and release as fast as the fronts.' },
-  { id: 'qr', label: 'Quick release valve', pos: [2.05, 1.08, 0.0], what: 'Sits between the front chambers and dumps their air right there when the pedal is released, instead of sending it all the way back to the foot valve.', check: 'Front brakes release promptly; air exhausts at the valve.' },
-  { id: 'frontCh', label: 'Front service chamber', pos: [2.45, 0.72, 0.72], view: [3.2, 0.4, -0.1], what: 'Type 20 service chamber. Air on the diaphragm pushes the pushrod out against the slack adjuster.', check: 'Pushrod stroke at 90 to 100 psi: readjust above 1-3/4 in.' },
-  { id: 'springCh', label: 'Spring brake chamber', pos: [-3.66, 0.62, 0.68], view: [-3.0, 0.14, 0.05], what: 'Type 30/30: a service chamber plus a powerful spring held back by hold-off air. Lose that air and the spring applies the brake.', check: 'Pushrod stroke at 90 to 100 psi: readjust above 2 in. Never take a spring chamber apart.' },
-  { id: 'slack', label: 'Slack adjuster', pos: [-3.86, 0.42, 0.68], view: [-3.05, 0.12, 0.1], what: 'Lever between the pushrod and the S-cam. It turns the pushrod\'s push into cam rotation and takes up lining wear automatically.', check: 'Measure applied stroke; an automatic slack that keeps going out of adjustment means a foundation brake problem.' },
-];
 const ab3Mat = (c: number) => new THREE.MeshStandardMaterial({ color: c, metalness: 0.4, roughness: 0.55 });
 const glow = (c: number) => new THREE.MeshStandardMaterial({ color: 0x15151a, emissive: c, emissiveIntensity: 0.2, metalness: 0.2, roughness: 0.6 });
 export interface AirParts {
@@ -756,7 +733,6 @@ export interface AirParts {
   tanks: Record<string, THREE.MeshStandardMaterial>;
   knob: THREE.Object3D;
 }
-let airParts: AirParts | null = null;
 export function ab3Build(g: THREE.Group): AirParts {
   const add = (m: THREE.Object3D, p: V3, spot: string) => { m.position.set(p[0], p[1], p[2]); m.userData.spot = spot; g.add(m); return m; };
   const cyl = (r: number, len: number, mat: THREE.Material, axis: 'x' | 'y' | 'z', seg = 24) => {
@@ -850,9 +826,6 @@ export function ab3Build(g: THREE.Group): AirParts {
   return { lines, rods, purge, comp, tanks, knob: kg };
 }
 const lit = (m: THREE.MeshStandardMaterial | undefined, psi: number) => { if (m) m.emissiveIntensity = 0.08 + 1.1 * Math.max(0, Math.min(1, psi / 125)); };
-let ab3Rig: TruckRig | null = null;
-const ab3Wheel: Partial<Record<WheelKey, number>> = {};
-let ab3Last = 0;
 /** Light the air lines and tanks with pressure, pump the compressor, purge the dryer and move the crude pushrods.
  * Shared with the Whole truck 3D model (src/ui/truck3d.ts), which builds the same plumbing with ab3Build. */
 export function animateAirPlumbing(P: AirParts) {
@@ -879,61 +852,5 @@ export function animateAirPlumbing(P: AirParts) {
     (r.mesh.material as THREE.MeshStandardMaterial).color.set(a.strokeIn[r.w] > AIR_SPEC.chambers[r.w].limit + 0.01 ? 0xff6b6b : 0xd8dde3);
   }
 }
-function ab3Frame() {
-  const P = airParts;
-  if (!P) return;
-  const s = eng().state, a = s.air;
-  if (ab3Rig) {
-    const now = performance.now(), dt = Math.min(0.1, (now - (ab3Last || now)) / 1000);
-    ab3Last = now;
-    const strokes: Partial<Record<WheelKey, number>> = {};
-    for (const w of Object.keys(BRAKE_OF) as WheelKey[]) {
-      strokes[w] = a.strokeIn[BRAKE_OF[w]] * 0.0254 * 2; // drawn at twice real travel, like the overlay
-      ab3Wheel[w] = ((ab3Wheel[w] ?? 0) - (s.speedMph * 0.447 / 0.52) * dt * 0.08) % (Math.PI * 2);
-    }
-    poseRig(ab3Rig, {}, ab3Wheel, strokes);
-  }
-  animateAirPlumbing(P);
-  if (++ab3Tick % 15 === 0) {
-    const cell = (k: string, v: string) => `<div><span>${k}</span><b>${v}</b></div>`;
-    $('ab3Read').innerHTML = cell('Supply', `${a.supplyPsi.toFixed(0)} psi`) + cell('Primary / secondary', `${s.airPrimaryPsi.toFixed(0)} / ${s.airSecondaryPsi.toFixed(0)}`) +
-      cell('Compressor', !s.running ? 'stopped' : a.compressorLoaded ? 'pumping' : 'unloaded') + cell('Spring brakes', a.springApply > 0.5 ? 'applied' : 'released') +
-      cell('Front stroke', `${a.strokeIn.lf.toFixed(2)}" / ${a.strokeIn.rf.toFixed(2)}"`) + cell('Rear stroke', `${a.strokeIn.lr.toFixed(2)}" / ${a.strokeIn.rr.toFixed(2)}"`);
-  }
-}
-let ab3Tick = 0;
-const ab3 = (window as unknown as { v3Viewer: (box: HTMLElement, o: unknown) => { select(id: string): void; home(now?: boolean): void; fly(p: unknown, t: unknown): void } }).v3Viewer($('ab3d'), {
-  env: 'truck',
-  envLabels: false,
-  spots: AIR3D,
-  cams: { truck: [[3.4, 4.2, 6.6], [-1.4, 0.9, 0]] },
-  extra: (g: THREE.Group, V: { renderer?: THREE.WebGLRenderer }) => {
-    airParts = ab3Build(g);
-    ab3Rig = null;
-    loadTruckModel().then((src) => {
-      if (ab3Rig && ab3Rig.root.parent === g) return;
-      ab3Rig = attachTruckModel(g, src, V.renderer);
-      g.traverse((o) => { if (o.userData.crude) o.visible = false; });
-    }).catch(() => undefined);
-    return airParts;
-  },
-  onFrame: ab3Frame,
-  onPick: (id: string) => ab3Show(id),
-});
-function ab3Show(id: string | null) {
-  const c = AIR3D.find((x) => x.id === id);
-  $('ab3Card').innerHTML = c
-    ? `<h4>${esc(c.label)}</h4><p>${esc(c.what)}</p><p><span class="k">Check</span>${esc(c.check)}</p>`
-    : '<p class="muted">Click a label or a part to see what it does and how it is checked. Work the pedal, the park knob and the key in the panel above and watch the lines and pushrods.</p>';
-  document.querySelectorAll('#ab3Chips button').forEach((b) => b.classList.toggle('on', (b as HTMLElement).dataset.s === id));
-}
-$('ab3Chips').innerHTML = AIR3D.map((c) => `<button data-s="${c.id}">${esc(c.label)}</button>`).join('');
-$('ab3Chips').addEventListener('click', (ev) => {
-  const b = (ev.target as HTMLElement).closest('button[data-s]') as HTMLElement | null;
-  if (!b) return;
-  ab3.select(b.dataset.s!);
-  ab3Show(b.dataset.s!);
-});
-$('ab3Home').addEventListener('click', () => ab3.home());
-$('ab3Wheel').addEventListener('click', () => { ab3.select('springCh'); ab3Show('springCh'); });
-ab3Show(null);
+// the anatomical model, driven by this page's truck
+createAirAnatomy($('abAnat'), { source: new EngineAir(eng), embedded: true });

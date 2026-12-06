@@ -43,3 +43,30 @@ describe('anatomy air model', () => {
     expect(m.stroke('lf')).toBeGreaterThan(1.75);
   });
 });
+
+describe('trailer and plumbing practice', () => {
+  it('charges the trailer and releases its spring brakes, applies them when the red line is lost', () => {
+    const m = new AirModel(); m.speed = 1; m.engine = 2; m.supply = 120; m.pri = 120; m.sec = 120;
+    m.setTrailer(true);
+    run(m, 40);
+    expect(m.tTank).toBeGreaterThan(80);
+    expect(m.springAt('tl')).toBe(0);
+    m.pedal = 0.6; run(m, 2);
+    expect(m.ch.tl).toBeGreaterThan(60);
+    m.pedal = 0; m.setTrailer(false); run(m, 4);
+    expect(m.springAt('tl')).toBeGreaterThan(0.9);
+  });
+  it('an open line blows air and starves what is downstream', () => {
+    const m = new AirModel(); m.speed = 1; m.engine = 2;
+    m.cut = new Set(['wetPri']);
+    run(m, 120);
+    expect(m.pri).toBeLessThan(1);
+    expect(m.vent.cut_wetPri).toBeGreaterThan(0);
+    m.cut = new Set(['relayL']);
+    m.supply = m.pri = m.sec = 120;
+    m.setPark(true); run(m, 1);
+    m.pedal = 0.7; run(m, 1);
+    expect(m.ch.lr).toBe(0);
+    expect(m.ch.rr).toBeGreaterThan(60);
+  });
+});

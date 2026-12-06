@@ -199,7 +199,7 @@ export const PARTS: Record<string, PartInfo> = {
     check: 'A blow from its exhaust with the park brake released means a leaking spring brake diaphragm downstream or a bad valve.',
   },
   tpv: {
-    n: 21, name: 'Tractor protection valve', short: 'Tractor protection valve', sys: 'trailer',
+    n: 21, name: 'Tractor protection valve', short: 'Tractor protection', sys: 'trailer',
     what: 'Protects the tractor\'s air if the trailer breaks away or a trailer line fails.',
     how: [
       'The red (supply) line pressure holds it open.',
@@ -211,7 +211,7 @@ export const PARTS: Record<string, PartInfo> = {
   gladhands: {
     n: 22, name: 'Gladhands', sys: 'trailer',
     what: 'The couplers that connect the tractor air lines to the trailer.',
-    how: ['Red: emergency (supply) line, always charged when the trailer knob is in.', 'Blue: service (control) line, charged only while the brakes are applied.', 'Rubber seals make the joint; the hands lock by twisting together.'],
+    how: ['Red: emergency (supply) line, always charged when the trailer knob is in.', 'Blue: service (control) line, charged only while the brakes are applied.', 'Rubber seals make the joint; the tractor and trailer hands lock by twisting together.'],
     check: 'Check the seals for cracks and leaks at the joint, and that red goes to red, blue to blue.',
   },
   gauge: {
@@ -219,6 +219,46 @@ export const PARTS: Record<string, PartInfo> = {
     what: 'Shows the driver the pressure in the primary (green) and secondary (red) tanks.',
     how: ['Each needle reads its own tank.', 'A low air warning light and buzzer come on below 60 psi.'],
     check: 'Fan the brakes with the engine off: the warning must come on at or above 60 psi.',
+  },
+  trailerTank: {
+    n: 24, name: 'Trailer reservoir', short: 'Trailer tank', sys: 'trailer',
+    what: 'The trailer carries its own air. This tank stores it, filled from the tractor through the red (supply) line.',
+    how: [
+      'Red line air flows through the spring brake valve and its one-way check into the tank.',
+      'Charging a trailer from empty takes a while and pulls the tractor gauges down: that is normal.',
+      'When the brakes are applied, the trailer relay valve takes its air from here, not from the tractor.',
+    ],
+    check: 'Drain it daily like the tractor tanks. If the trailer brakes drag after charging, check that the tank actually built pressure.',
+  },
+  tsbv: {
+    n: 25, name: 'Trailer spring brake valve', short: 'Trailer spring valve', sys: 'trailer',
+    what: 'Decides whether the trailer spring brakes are held off, from the pressure in the red line.',
+    how: [
+      'Red line above about 60 psi: it sends air to the trailer spring brake hold-off chambers and the springs release.',
+      'Red line lost (knob pulled, hose broken, trailer breaks away): it exhausts the hold-off air and the springs apply.',
+      'Its check valve keeps the trailer tank from bleeding back out of a broken red line.',
+    ],
+    check: 'With the trailer charged, pull the red knob: you should hear the trailer exhaust and the trailer brakes set.',
+  },
+  trelay: {
+    n: 26, name: 'Trailer relay valve', short: 'Trailer relay valve', sys: 'trailer',
+    what: 'Applies the trailer service brakes from the trailer\'s own tank, using the blue line only as a signal.',
+    how: [
+      'The blue (service) line carries the foot valve signal through the tractor protection valve.',
+      'That signal pushes the relay piston: trailer tank air flows to the trailer service chambers.',
+      'Off the pedal, the signal exhausts and the relay dumps the chambers at the trailer.',
+    ],
+    check: 'Hand-valve or pedal apply with the trailer charged: all trailer pushrods should move together and release quickly.',
+  },
+  tspring: {
+    n: 27, name: 'Trailer spring brake chambers (Type 30/30)', short: 'Trailer chambers', sys: 'trailer',
+    what: 'Same 30/30 piggyback chambers as the tractor drive axle, worked by the trailer relay and spring brake valves.',
+    how: [
+      'Service half: air from the trailer relay valve when the brakes are applied.',
+      'Spring half: hold-off air from the trailer spring brake valve keeps the power spring caged.',
+      'Lose the red line and the springs apply: this is the trailer\'s parking and emergency brake.',
+    ],
+    check: 'Type 30 readjustment limit: 2.0 in at 90 to 100 psi. Check the trailer like the tractor, every wheel.',
   },
 };
 

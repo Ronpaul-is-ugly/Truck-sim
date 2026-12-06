@@ -3,18 +3,18 @@
 // x runs rear (-) to front (+), y up, z left (-) to right (+).
 import * as THREE from 'three';
 import { K } from '../design/palette';
-import type { AirModel } from './air-model';
+import type { AirView, WheelId } from './air-model';
 import {
   MAT, CIRC, partMats, shell, solid, gas, springGeo, gear, lathe, tankProfile, pipePath, canvasTex, v3,
   type Circ, type PartMats,
 } from './kit';
 
 export interface PartRec { objs: THREE.Object3D[]; pm: PartMats; anchor: THREE.Vector3 }
-export interface LineDef { id: string; circ: Circ; r: number; curve: THREE.CurvePath<THREE.Vector3>; len: number; p: () => number; flow: string; ghost?: boolean; core?: THREE.MeshBasicMaterial; base?: THREE.Color }
+export interface LineDef { id: string; circ: Circ; r: number; curve: THREE.CurvePath<THREE.Vector3>; len: number; p: () => number; flow: string; ghost?: boolean; meshes: THREE.Object3D[]; pts: THREE.Vector3[]; core?: THREE.MeshBasicMaterial; base?: THREE.Color }
 export interface Built {
   root: THREE.Group;
   parts: Map<string, PartRec>;
-  anim: ((m: AirModel, dt: number) => void)[];
+  anim: ((m: AirView, dt: number) => void)[];
   lines: LineDef[];
   vents: Record<string, { p: THREE.Vector3; d: THREE.Vector3 }>;
   center: THREE.Vector3;
@@ -22,12 +22,13 @@ export interface Built {
 
 export const XF = 4.2;   // front axle
 export const XR = -1.4;  // rear (drive) axle (wheelbase shortened so the parts read larger)
+export const XT = -5.0;  // trailer axle
 const YA = 0.5;          // axle centre height
 const ZW = 1.25;         // chamber / slack adjuster offset
 const ZD = 1.6;          // drum offset
 const IN = 0.0254 * 1.6; // pushrod travel drawn 1.6x real size so it reads
 
-export function buildModel(m: AirModel): Built {
+export function buildModel(m: AirView): Built {
   const root = new THREE.Group();
   const parts = new Map<string, PartRec>();
   const anim: Built['anim'] = [];
@@ -48,7 +49,7 @@ export function buildModel(m: AirModel): Built {
   // ---------------- display base + ghost chassis ----------------
   {
     const shape = new THREE.Shape();
-    const [x0, x1, z0, z1, r] = [-2.55, 5.75, -2.3, 2.3, 0.35];
+    const [x0, x1, z0, z1, r] = [-5.95, 5.75, -2.3, 2.3, 0.35];
     shape.moveTo(x0 + r, z0); shape.lineTo(x1 - r, z0); shape.quadraticCurveTo(x1, z0, x1, z0 + r);
     shape.lineTo(x1, z1 - r); shape.quadraticCurveTo(x1, z1, x1 - r, z1); shape.lineTo(x0 + r, z1);
     shape.quadraticCurveTo(x0, z1, x0, z1 - r); shape.lineTo(x0, z0 + r); shape.quadraticCurveTo(x0, z0, x0 + r, z0);
@@ -81,7 +82,7 @@ export function buildModel(m: AirModel): Built {
       c.fillStyle = '#ff3b30'; c.beginPath(); c.arc(990, 48, 9, 0, Math.PI * 2); c.fill();
     });
     const pm = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.3), new THREE.MeshStandardMaterial({ map: plate.tex, roughness: 0.5, metalness: 0.3 }));
-    pm.position.set(1.6, -0.11, 2.325);
+    pm.position.set(0.0, -0.11, 2.325);
     pm.userData.noPick = true;
     root.add(pm);
   }
@@ -105,7 +106,15 @@ export function buildModel(m: AirModel): Built {
   ghost(new THREE.BoxGeometry(1.15, 0.95, 0.62), v3(4.2, 1.42, 0.02));                // engine block
   ghost(new THREE.BoxGeometry(1.25, 0.02, 1.9), v3(2.55, 1.87, 0));                   // cab floor
   ghost(new THREE.BoxGeometry(0.02, 0.75, 1.9), v3(3.28, 2.25, 0));                   // firewall / dash
-  for (const x of [XF, XR]) for (const s of [-1, 1]) {
+  // trailer: frame, upper coupler and kingpin over the tractor's fifth wheel, one axle
+  for (const z of [-0.5, 0.5]) ghost(new THREE.BoxGeometry(6.3, 0.22, 0.06), v3(-2.85, 1.6, z));
+  for (const x of [-5.7, -4.6, -3.2, -2.0, -0.2]) ghost(new THREE.BoxGeometry(0.08, 0.14, 1.0), v3(x, 1.6, 0));
+  ghost(new THREE.BoxGeometry(1.2, 0.03, 1.1), v3(-1.2, 1.47, 0));                    // upper coupler plate
+  ghost(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 12), v3(-1.4, 1.4, 0));          // kingpin
+  ghost(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 24), v3(-1.4, 1.32, 0));         // fifth wheel
+  ghost(new THREE.CylinderGeometry(0.06, 0.06, 2.9, 12), v3(XT, YA, 0), new THREE.Euler(Math.PI / 2, 0, 0));
+  ghost(new THREE.BoxGeometry(0.1, 0.9, 0.08), v3(XT, 1.05, -0.5)); ghost(new THREE.BoxGeometry(0.1, 0.9, 0.08), v3(XT, 1.05, 0.5)); // suspension hangers
+  for (const x of [XF, XR, XT]) for (const s of [-1, 1]) {
     const tire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.TorusGeometry(0.4, 0.1, 6, 36), 50), ghostEdge);
     tire.position.set(x, YA, s * (ZD + 0.12)); tire.userData.noPick = true; root.add(tire);
   }
@@ -206,29 +215,28 @@ export function buildModel(m: AirModel): Built {
     const pspr = solid(springGeo(0.02, 0.04, 4, 0.0025), MAT.spring); pspr.position.y = -0.34; g.add(pspr);
     place('dryer', g);
     vents.purge = { p: v3(DRY.x, DRY.y - 0.34, DRY.z), d: v3(0, -1, 0) };
-    anim.push((mm) => { purge.position.y = mm.purgeT > 0 || (mm.faults.has('purgeStuck') && mm.loaded && mm.rpm > 100) ? -0.305 : -0.27; });
+    anim.push((mm) => { purge.position.y = mm.purgeT > 0 || (mm.hasFault('purgeStuck') && mm.loaded && mm.rpm > 100) ? -0.305 : -0.27; });
   }
 
   // ---------------- tanks 4, 6, 7 ----------------
-  const TY = 0.5, TR = 0.2, TL = 1.2;
-  const tank = (id: string, x: number, circ: Circ, get: () => number, water = false) => {
+  const TY = 0.5, TR = 0.2;
+  const tank = (id: string, x: number, circ: Circ, get: () => number, water = false, TY = 0.5, TR = 0.2, TL = 1.2) => {
     const rec = part(id, v3(x, TY + TR + 0.02, -0.25));
     const g = new THREE.Group(); g.position.set(x, TY, 0);
     const prof = tankProfile(TR, TL, 0.07);
     const sh = shell(lathe(prof, 40), rec.pm, 20); sh.rotation.x = Math.PI / 2; g.add(sh);
     const gg = gas(lathe(tankProfile(TR * 0.93, TL, 0.06), 32), circ, get, 0.8); gg.rotation.x = Math.PI / 2; g.add(gg);
-    for (const z of [-0.38, 0.38]) { const st = solid(new THREE.TorusGeometry(TR + 0.008, 0.01, 6, 40), MAT.dark); st.position.z = z; g.add(st); }
-    // pressure label band
+    for (const z of [-TL * 0.32, TL * 0.32]) { const st = solid(new THREE.TorusGeometry(TR + 0.008, 0.01, 6, 40), MAT.dark); st.position.z = z; g.add(st); }
     place(id, g);
     // drain valve
-    const dr = part('drains', v3(1.15, TY - TR - 0.06, 0));
+    const dr = part('drains', v3(1.15, 0.5 - 0.2 - 0.06, 0));
     const dg = new THREE.Group(); dg.position.set(x, TY - TR, 0);
     const body = shell(new THREE.CylinderGeometry(0.02, 0.025, 0.05, 12), dr.pm); body.position.y = -0.02; dg.add(body);
     const ring = solid(new THREE.TorusGeometry(0.025, 0.004, 6, 16), MAT.metal); ring.position.y = -0.07; dg.add(ring);
     const stem = solid(new THREE.CylinderGeometry(0.008, 0.008, 0.04, 8), MAT.brass); stem.position.y = -0.045; dg.add(stem);
     place('drains', dg);
     anim.push((mm) => { ring.position.y = mm.drain ? -0.09 : -0.07; stem.position.y = mm.drain ? -0.06 : -0.045; });
-    vents['drain_' + (id === 'wet' ? 'supply' : id === 'primary' ? 'pri' : 'sec')] = { p: v3(x, TY - TR - 0.08, 0), d: v3(0, -1, 0) };
+    vents['drain_' + (({ wet: 'supply', primary: 'pri', secondary: 'sec' } as Record<string, string | undefined>)[id] ?? id)] = { p: v3(x, TY - TR - 0.08, 0), d: v3(0, -1, 0) };
     if (water) {
       const w = new THREE.Mesh(new THREE.BoxGeometry(0.2, 1, TL * 0.95), MAT.water);
       w.userData.noPick = true;
@@ -239,6 +247,7 @@ export function buildModel(m: AirModel): Built {
   tank('wet', 1.75, 'sup', () => m.supply, true);
   tank('primary', 1.15, 'pri', () => m.pri);
   tank('secondary', 0.55, 'sec', () => m.sec);
+  tank('trailerTank', -3.65, 'trl', () => m.tTank, false, 1.0, 0.19, 1.0);
 
   // ---------------- 5 safety valve ----------------
   {
@@ -305,10 +314,9 @@ export function buildModel(m: AirModel): Built {
     });
   }
 
-  // ---------------- 11 relay valve ----------------
-  const RV = v3(XR + 0.25, 1.0, 0);
-  {
-    const rec = part('relay', v3(RV.x, RV.y + 0.14, RV.z));
+  // ---------------- 11 relay valve (+ 26 trailer relay valve) ----------------
+  const relayValve = (id: string, RV: THREE.Vector3, circ: Circ, ctlGet: () => number, delGet: () => number, vent: string) => {
+    const rec = part(id, v3(RV.x, RV.y + 0.14, RV.z));
     const g = new THREE.Group(); g.position.copy(RV);
     g.add(shell(new THREE.CylinderGeometry(0.1, 0.1, 0.12, 32), rec.pm));
     const cover = shell(lathe([[0.1, 0], [0.09, 0.03], [0.04, 0.05], [0, 0.05]], 32), rec.pm); cover.position.y = 0.06; g.add(cover);
@@ -316,18 +324,21 @@ export function buildModel(m: AirModel): Built {
     const pist = solid(new THREE.CylinderGeometry(0.094, 0.094, 0.022, 32), MAT.metal); g.add(pist);
     const stem = solid(new THREE.CylinderGeometry(0.02, 0.02, 0.06, 12), MAT.metal); g.add(stem);
     const valve = solid(new THREE.CylinderGeometry(0.045, 0.045, 0.012, 20), MAT.rubber); g.add(valve);
-    const ctl = gas(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 24), 'pri', () => m.ctlR, 1.2); ctl.position.y = 0.06; g.add(ctl);
-    const del = gas(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 24), 'pri', () => m.svcR, 1.4); del.position.y = -0.02; g.add(del);
+    const ctl = gas(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 24), circ, ctlGet, 1.2); ctl.position.y = 0.06; g.add(ctl);
+    const del = gas(new THREE.CylinderGeometry(0.09, 0.09, 0.04, 24), circ, delGet, 1.4); del.position.y = -0.02; g.add(del);
     const ex = solid(new THREE.CylinderGeometry(0.04, 0.035, 0.03, 16), MAT.rubber); ex.position.y = -0.075; g.add(ex);
-    place('relay', g);
-    vents.relay = { p: v3(RV.x, RV.y - 0.1, RV.z), d: v3(0, -1, 0) };
-    anim.push((mm) => {
-      const t = Math.min(1, mm.ctlR / 100);
-      pist.position.y = 0.035 - t * 0.018 + (mm.ctlR - mm.svcR > 2 ? -0.004 : 0);
+    place(id, g);
+    vents[vent] = { p: v3(RV.x, RV.y - 0.1, RV.z), d: v3(0, -1, 0) };
+    anim.push(() => {
+      const c = ctlGet(), d = delGet();
+      const t = Math.min(1, c / 100);
+      pist.position.y = 0.035 - t * 0.018 + (c - d > 2 ? -0.004 : 0);
       stem.position.y = pist.position.y - 0.03;
-      valve.position.y = mm.ctlR - mm.svcR > 2 ? -0.05 : -0.04;
+      valve.position.y = c - d > 2 ? -0.05 : -0.04;
     });
-  }
+  };
+  relayValve('relay', v3(XR + 0.25, 1.0, 0), 'pri', () => m.ctlR, () => m.svcR, 'relay');
+  relayValve('trelay', v3(-4.15, 1.3, 0.22), 'trl', () => m.trailerSvc, () => m.tSvc, 'trelay');
 
   // ---------------- 12 quick release + 20 spring brake QR ----------------
   const qrv = (id: string, P: THREE.Vector3, circ: Circ, get: () => number, vent: string) => {
@@ -346,15 +357,17 @@ export function buildModel(m: AirModel): Built {
   };
   qrv('qr', v3(XF, 0.95, 0), 'sec', () => m.svcF, 'qr');
   qrv('sbqr', v3(XR + 0.6, 1.12, 0), 'park', () => m.hold, 'sbqr');
+  qrv('tsbv', v3(-4.15, 1.3, -0.22), 'park', () => m.tHold, 'tsbv');
 
   // ---------------- 13/14 chambers, 15 slack adjusters, 16 foundation brakes ----------------
-  const wheelEnd = (x: number, side: -1 | 1, w: 'lf' | 'rf' | 'lr' | 'rr', spring: boolean) => {
+  const wheelEnd = (x: number, side: -1 | 1, w: WheelId, spring: boolean) => {
     const C = v3(x + 0.12, 0.62, side * ZW);          // camshaft centre at the slack adjuster
-    const chamberId = spring ? 'spring' : 'service';
+    const trailer = w[0] === 't';
+    const chamberId = trailer ? 'tspring' : spring ? 'spring' : 'service';
     const chX = C.x + 0.26;
     const rec = part(chamberId, v3(chX + (spring ? 0.12 : 0.02), 0.95, -ZW));
-    const circ: Circ = spring ? 'pri' : 'sec';
-    const svcGet = spring ? () => m.svcR : () => m.svcF;
+    const circ: Circ = trailer ? 'trl' : spring ? 'pri' : 'sec';
+    const svcGet = () => m.ch[w];
     // chamber built along +y, then turned so +y points forward (+x)
     const ch = new THREE.Group(); ch.position.set(chX, 0.8, side * ZW); ch.rotation.z = -Math.PI / 2;
     const npDome = shell(lathe([[0.1, 0], [0.098, -0.03], [0.085, -0.06], [0.03, -0.08], [0.02, -0.08]], 32), rec.pm); ch.add(npDome);
@@ -375,7 +388,7 @@ export function buildModel(m: AirModel): Built {
       powerSpring = solid(springGeo(0.075, 1, 6, 0.009), MAT.spring); ch.add(powerSpring);
       sPiston = solid(new THREE.CylinderGeometry(0.1, 0.1, 0.012, 32), MAT.metal); ch.add(sPiston);
       adapter = solid(new THREE.CylinderGeometry(0.014, 0.014, 1, 10), MAT.metal); ch.add(adapter);
-      holdGas = gas(new THREE.CylinderGeometry(0.1, 0.1, 1, 28), 'park', () => m.hold, 1.4); ch.add(holdGas);
+      holdGas = gas(new THREE.CylinderGeometry(0.1, 0.1, 1, 28), 'park', () => m.ho[w], 1.4); ch.add(holdGas);
       cage = solid(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 8), MAT.brass); cage.position.y = 0.37; ch.add(cage); void cage;
       const nut = solid(new THREE.CylinderGeometry(0.02, 0.02, 0.015, 6), MAT.brass); nut.position.y = 0.43; ch.add(nut);
     }
@@ -438,7 +451,7 @@ export function buildModel(m: AirModel): Built {
       const brake = Math.min(1, st / 1.0);
       shA.scale.setScalar(1 + brake * 0.035); shB.scale.setScalar(1 + brake * 0.035);
       if (spring && powerSpring && sPiston && holdGas && adapter) {
-        const sp1 = mm.spring;
+        const sp1 = mm.springAt(w);
         const py = 0.11 - sp1 * 0.035;
         sPiston.position.y = py;
         powerSpring.position.y = py + 0.006; powerSpring.scale.y = 0.294 - py;
@@ -453,6 +466,8 @@ export function buildModel(m: AirModel): Built {
   wheelEnd(XF, 1, 'rf', false);
   wheelEnd(XR, -1, 'lr', true);
   wheelEnd(XR, 1, 'rr', true);
+  wheelEnd(XT, -1, 'tl', true);
+  wheelEnd(XT, 1, 'tr', true);
 
   // ---------------- 17 two-way check valve ----------------
   const DC = v3(2.2, 1.3, 0.2);
@@ -488,7 +503,7 @@ export function buildModel(m: AirModel): Built {
       acc += dt;
       if (acc < 0.08) return;
       acc = 0;
-      const next = { p: Math.round(mm.pri), s: Math.round(mm.sec), low: mm.lowAir, park: mm.spring > 0.5 };
+      const next = { p: Math.round(mm.pri), s: Math.round(mm.sec), low: mm.lowAir, park: mm.springAt('lr') > 0.5 };
       if (next.p === shown.p && next.s === shown.s && next.low === shown.low && next.park === shown.park) return;
       shown = next;
       gg.redraw((c) => drawGauge(c, mm.pri, mm.sec));
@@ -551,14 +566,25 @@ export function buildModel(m: AirModel): Built {
       void ghRec;
       place('gladhands', gh);
     }
+    // trailer-side gladhands on the trailer nose
+    for (const [y, z, mat] of [[1.62, -0.3, MAT.red], [1.52, 0.3, MAT.blue]] as const) {
+      const gh = new THREE.Group(); gh.position.set(-0.2, y, z);
+      const disc = solid(new THREE.CylinderGeometry(0.035, 0.035, 0.018, 24), mat); disc.rotation.z = Math.PI / 2; gh.add(disc);
+      const mate = solid(new THREE.CylinderGeometry(0.035, 0.035, 0.018, 24), mat); mate.rotation.z = Math.PI / 2; mate.position.x = 0.022; gh.add(mate);
+      const seal = solid(new THREE.TorusGeometry(0.02, 0.006, 6, 18), MAT.rubber); seal.rotation.y = Math.PI / 2; seal.position.x = 0.011; gh.add(seal);
+      const nip = solid(new THREE.CylinderGeometry(0.012, 0.012, 0.05, 10), MAT.brass); nip.rotation.z = Math.PI / 2; nip.position.x = -0.03; gh.add(nip);
+      const plate = solid(new THREE.BoxGeometry(0.01, 0.1, 0.1), MAT.cast); plate.position.x = -0.06; gh.add(plate);
+      place('gladhands', gh);
+    }
   }
 
   // ---------------- lines ----------------
   const P = (a: number[][]) => a.map(([x, y, z]) => v3(x, y, z));
   const lines: LineDef[] = [];
   const LD = (id: string, circ: Circ, r: number, pts: number[][], p: () => number, flow = id, ghostLine = false) => {
-    const curve = pipePath(P(pts), Math.max(0.035, r * 3));
-    lines.push({ id, circ, r, curve, len: curve.getLength(), p, flow, ghost: ghostLine });
+    const pp = P(pts);
+    const curve = pipePath(pp, Math.max(0.035, r * 3));
+    lines.push({ id, circ, r, curve, len: curve.getLength(), p, flow, ghost: ghostLine, meshes: [], pts: pp });
   };
   const RC = 0.88; // rear chamber service port height
   LD('disch', 'sup', 0.02, [[3.34, 1.335, -0.42], [3.2, 1.335, -0.42], [3.2, 1.335, -0.95], [3.2, 0.72, -0.95], [2.87, 0.72, -0.95]], () => m.supply * (m.loaded && m.rpm > 100 ? 1.05 : 1));
@@ -571,22 +597,32 @@ export function buildModel(m: AirModel): Built {
   LD('secFoot', 'sec', 0.016, [[0.55, 0.5, 0.67], [0.55, 0.5, 0.95], [0.55, 1.42, 0.95], [2.65, 1.42, 0.95], [2.65, 1.66, 0.95], [2.65, 1.66, 0.45], [2.915, 1.66, 0.45]], () => m.sec);
   LD('priRelay', 'pri', 0.02, [[1.15, 0.7, 0.45], [1.15, 0.78, 0.45], [XR + 0.5, 0.78, 0.45], [XR + 0.5, 1.0, 0.45], [XR + 0.5, 1.0, 0], [XR + 0.35, 1.0, 0]], () => m.pri);
   LD('footRelay', 'pri', 0.01, [[3.0, 1.78, 0.535], [3.0, 1.78, 0.62], [2.45, 1.78, 0.62], [2.45, 1.18, 0.62], [XR + 0.25, 1.18, 0.62], [XR + 0.25, 1.18, 0], [XR + 0.25, 1.11, 0]], () => m.ctlR);
-  for (const s of [-1, 1]) LD(s < 0 ? 'relayL' : 'relayR', 'pri', 0.015, [[XR + 0.25, 0.97, s * 0.1], [XR + 0.25, 0.97, s * ZW], [XR + 0.41, 0.97, s * ZW], [XR + 0.41, RC, s * ZW]], () => m.svcR);
+  for (const s of [-1, 1]) LD(s < 0 ? 'relayL' : 'relayR', 'pri', 0.015, [[XR + 0.25, 0.97, s * 0.1], [XR + 0.25, 0.97, s * ZW], [XR + 0.41, 0.97, s * ZW], [XR + 0.41, RC, s * ZW]], s < 0 ? () => m.ch.lr : () => m.ch.rr);
   LD('footQR', 'sec', 0.014, [[3.0, 1.66, 0.535], [3.0, 1.66, 0.72], [3.0, 1.12, 0.72], [XF, 1.12, 0.72], [XF, 1.12, 0], [XF, 1.0, 0]], () => m.svcF);
-  for (const s of [-1, 1]) LD(s < 0 ? 'qrL' : 'qrR', 'sec', 0.014, [[XF, 0.95, s * 0.09], [XF, 0.95, s * ZW], [XF + 0.41, 0.95, s * ZW], [XF + 0.41, RC, s * ZW]], () => m.svcF);
+  for (const s of [-1, 1]) LD(s < 0 ? 'qrL' : 'qrR', 'sec', 0.014, [[XF, 0.95, s * 0.09], [XF, 0.95, s * ZW], [XF + 0.41, 0.95, s * ZW], [XF + 0.41, RC, s * ZW]], s < 0 ? () => m.ch.lf : () => m.ch.rf);
   LD('priDC', 'pri', 0.009, [[1.15, 0.7, 0.12], [1.15, 1.3, 0.12], [2.0, 1.3, 0.12], [2.0, 1.3, 0.2], [2.13, 1.3, 0.2]], () => m.pri);
   LD('secDC', 'sec', 0.009, [[0.55, 0.7, -0.1], [0.55, 1.2, -0.1], [2.4, 1.2, -0.1], [2.4, 1.3, -0.1], [2.4, 1.3, 0.2], [2.27, 1.3, 0.2]], () => m.sec);
   LD('dcDash', 'park', 0.011, [[2.2, 1.355, 0.2], [2.2, 1.52, 0.2], [3.42, 1.52, 0.2], [3.42, 2.06, 0.2]], () => m.dash);
   LD('dashP', 'park', 0.009, [[3.42, 2.06, 0.2], [3.42, 2.06, 0.05], [3.355, 2.06, 0.05]], () => m.dash);
   LD('dashT', 'park', 0.009, [[3.42, 2.06, 0.2], [3.42, 2.06, 0.32], [3.355, 2.06, 0.32]], () => m.dash);
   LD('park', 'park', 0.013, [[3.27, 2.03, 0.05], [3.27, 1.46, 0.05], [3.27, 1.46, -0.7], [XR + 0.6, 1.46, -0.7], [XR + 0.6, 1.46, 0], [XR + 0.6, 1.16, 0]], () => m.hold);
-  for (const s of [-1, 1]) LD(s < 0 ? 'sbL' : 'sbR', 'park', 0.012, [[XR + 0.6, 1.12, s * 0.09], [XR + 0.6, 1.12, s * ZW], [XR + 0.49, 1.12, s * ZW], [XR + 0.49, 0.915, s * ZW]], () => m.hold);
+  for (const s of [-1, 1]) LD(s < 0 ? 'sbL' : 'sbR', 'park', 0.012, [[XR + 0.6, 1.12, s * 0.09], [XR + 0.6, 1.12, s * ZW], [XR + 0.49, 1.12, s * ZW], [XR + 0.49, 0.915, s * ZW]], s < 0 ? () => m.ho.lr : () => m.ho.rr);
   LD('tSup', 'trl', 0.013, [[3.27, 2.03, 0.32], [3.27, 1.62, 0.32], [1.5, 1.62, 0.32], [1.5, 1.62, -0.04], [1.5, 1.54, -0.04], [1.37, 1.54, -0.04]], () => m.trailerSup);
   LD('tSvc', 'trl', 0.011, [[3.085, 1.72, 0.45], [3.15, 1.72, 0.45], [3.15, 1.72, 1.05], [1.58, 1.72, 1.05], [1.58, 1.46, 1.05], [1.58, 1.46, 0.04], [1.37, 1.46, 0.04]], () => m.trailerSvc);
   LD('ghSup', 'trl', 0.013, [[1.23, 1.54, -0.04], [1.1, 1.54, -0.04], [1.1, 1.54, -0.2], [1.0, 1.54, -0.2]], () => m.trailerSup);
   LD('ghSvc', 'trl', 0.011, [[1.23, 1.46, 0.04], [1.1, 1.46, 0.04], [1.1, 1.46, 0.2], [1.0, 1.46, 0.2]], () => m.trailerSvc);
-  LD('hoseSup', 'trl', 0.016, [[0.92, 1.54, -0.2], [0.6, 1.54, -0.2], [0.6, 1.3, -0.2], [-0.35, 1.3, -0.2], [-0.35, 1.3, -0.24]], () => m.trailerSup, 'ghSup', true);
-  LD('hoseSvc', 'trl', 0.016, [[0.92, 1.46, 0.2], [0.68, 1.46, 0.2], [0.68, 1.36, 0.2], [-0.35, 1.36, 0.2], [-0.35, 1.36, 0.24]], () => m.trailerSvc, 'ghSvc', true);
+  LD('hoseSup', 'trl', 0.018, [[0.92, 1.54, -0.2], [0.7, 1.54, -0.2], [0.7, 1.4, -0.2], [0.15, 1.4, -0.3], [0.15, 1.62, -0.3], [-0.17, 1.62, -0.3]], () => m.trailerSup);
+  LD('hoseSvc', 'trl', 0.018, [[0.92, 1.46, 0.2], [0.76, 1.46, 0.2], [0.76, 1.36, 0.2], [0.2, 1.36, 0.3], [0.2, 1.52, 0.3], [-0.17, 1.52, 0.3]], () => m.trailerSvc);
+  // trailer
+  const TC = XT + 0.41, TH = XT + 0.47;
+  LD('tSupT', 'trl', 0.014, [[-0.25, 1.62, -0.3], [-0.45, 1.62, -0.3], [-0.45, 1.42, -0.3], [-4.15, 1.42, -0.3], [-4.15, 1.42, -0.22], [-4.15, 1.37, -0.22]], () => m.trailerSup);
+  LD('tTank', 'trl', 0.014, [[-4.15, 1.3, -0.295], [-4.15, 1.3, -0.45], [-3.65, 1.3, -0.45], [-3.65, 1.19, -0.45]], () => m.tTank);
+  LD('tRelaySup', 'trl', 0.016, [[-3.65, 1.19, 0.4], [-3.65, 1.3, 0.4], [-3.95, 1.3, 0.4], [-3.95, 1.3, 0.22], [-4.05, 1.3, 0.22]], () => m.tTank);
+  LD('tSvcT', 'trl', 0.011, [[-0.25, 1.52, 0.3], [-0.45, 1.52, 0.3], [-0.45, 1.47, 0.3], [-4.15, 1.47, 0.3], [-4.15, 1.47, 0.22], [-4.15, 1.41, 0.22]], () => m.trailerSvc);
+  LD('tRelayL', 'trl', 0.014, [[-4.25, 1.27, 0.22], [-4.4, 1.27, 0.22], [-4.4, 1.12, 0.22], [-4.4, 1.12, -ZW], [TC, 1.12, -ZW], [TC, RC, -ZW]], () => m.ch.tl);
+  LD('tRelayR', 'trl', 0.014, [[-4.15, 1.24, 0.32], [-4.15, 1.08, 0.32], [-4.15, 1.08, ZW], [TC, 1.08, ZW], [TC, RC, ZW]], () => m.ch.tr);
+  LD('tHoldL', 'park', 0.012, [[-4.22, 1.3, -0.22], [TH, 1.3, -0.22], [TH, 1.3, -ZW], [TH, 0.915, -ZW]], () => m.ho.tl);
+  LD('tHoldR', 'park', 0.012, [[-4.15, 1.26, -0.15], [-4.15, 1.2, -0.15], [TH, 1.2, -0.15], [TH, 1.2, ZW], [TH, 0.915, ZW]], () => m.ho.tr);
   LD('gaugeP', 'pri', 0.006, [[1.15, 0.7, -0.5], [1.15, 1.95, -0.5], [3.36, 1.95, -0.5], [3.36, 2.29, -0.5], [3.36, 2.29, 0.17], [3.2, 2.29, 0.17]], () => m.pri, 'none');
   LD('gaugeS', 'sec', 0.006, [[0.55, 0.7, -0.5], [0.55, 2.0, -0.5], [3.4, 2.0, -0.5], [3.4, 2.33, -0.5], [3.4, 2.33, 0.23], [3.2, 2.33, 0.23]], () => m.sec, 'none');
 
@@ -601,14 +637,17 @@ export function buildModel(m: AirModel): Built {
     const core = new THREE.Mesh(new THREE.TubeGeometry(l.curve, seg, l.r * 0.5, 8, false), l.core);
     core.userData.noPick = true;
     root.add(outer, core);
+    l.meshes.push(outer, core);
     // fittings at the ends
     for (const t of [0, 1]) {
       const f = new THREE.Mesh(new THREE.CylinderGeometry(l.r * 1.45, l.r * 1.45, l.r * 2.2, 8), MAT.brass);
       const pt = l.curve.getPointAt(t), tg = l.curve.getTangentAt(t);
       f.position.copy(pt); f.quaternion.setFromUnitVectors(v3(0, 1, 0), tg.normalize());
       f.userData.noPick = true;
-      if (!l.ghost) root.add(f);
+      if (!l.ghost) { root.add(f); l.meshes.push(f); }
     }
+    // an open fitting blows at the line's upstream end
+    vents['cut_' + l.id] = { p: l.curve.getPointAt(0), d: l.curve.getTangentAt(0).clone().normalize() };
   }
 
   // vents not tied to a valve
