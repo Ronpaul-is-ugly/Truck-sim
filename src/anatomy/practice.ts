@@ -2,6 +2,13 @@
 // Ports are the ends of the removed lines; ends that sit at the same fitting are one port.
 import * as THREE from 'three';
 import type { LineDef } from './model';
+import { CIRC } from './kit';
+
+/** What each circuit color means, for the hookup panel and wrong-connection messages. */
+export const CIRC_NAME: Record<string, string> = { sup: 'supply (blue)', pri: 'primary (green)', sec: 'secondary (red)', park: 'park / dash (amber)', trl: 'trailer (violet)' };
+
+/** Guided shows where the selected line goes; on my own only names the ports. */
+export type Mode = 'guided' | 'solo';
 
 export const PORTS: Record<string, [string, string]> = {
   disch: ['Compressor discharge port', 'Air dryer inlet'],
@@ -63,10 +70,13 @@ export const JOBS: { id: string; name: string; what: string; lines: string[] }[]
 ];
 JOBS.push({ id: 'all', name: 'Whole system', what: 'Every line on the tractor and the trailer.', lines: JOBS.flatMap((j) => j.lines) });
 
-export interface Port { id: number; pos: THREE.Vector3; name: string; lines: string[]; mesh: THREE.Mesh; cls?: string }
+export interface Port { id: number; pos: THREE.Vector3; name: string; lines: string[]; mesh: THREE.Mesh; halo: THREE.Mesh; cls?: string }
 
 export class Practice {
   job = JOBS[0];
+  mode: Mode = 'guided';
+  /** A target the student asked a hint for: it glows even in on-my-own mode. */
+  reveal: number | null = null;
   active = false;
   open = new Set<string>();
   ports: Port[] = [];
@@ -84,7 +94,7 @@ export class Practice {
     this.stop();
     this.job = JOBS.find((j) => j.id === jobId) ?? JOBS[0];
     this.active = true;
-    this.mistakes = 0; this.hints = 0; this.done = 0; this.sel = null;
+    this.mistakes = 0; this.hints = 0; this.done = 0; this.sel = null; this.reveal = null;
     this.started = performance.now();
     for (const id of this.job.lines) this.open.add(id);
     for (const l of this.lines) if (this.open.has(l.id)) l.meshes.forEach((o) => (o.visible = false));
@@ -96,6 +106,7 @@ export class Practice {
     this.open.clear();
     this.ports = [];
     this.sel = null;
+    this.reveal = null;
     this.group.clear();
   }
   get total() { return this.job.lines.length; }
@@ -106,7 +117,8 @@ export class Practice {
     this.group.clear();
     this.ports = [];
     const geo = new THREE.SphereGeometry(0.026, 16, 12);
-    const hit = new THREE.SphereGeometry(0.04, 8, 6);
+    const ring = new THREE.SphereGeometry(0.038, 16, 12);
+    const hit = new THREE.SphereGeometry(0.05, 8, 6);
     for (const l of this.lines) {
       if (!this.open.has(l.id)) continue;
       const ends = [l.curve.getPointAt(0), l.curve.getPointAt(1)];
@@ -118,10 +130,13 @@ export class Practice {
           const mesh = new THREE.Mesh(geo, mat);
           mesh.renderOrder = 20;
           mesh.position.copy(p);
+          const halo = new THREE.Mesh(ring, new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, transparent: true, opacity: 0.9, side: THREE.BackSide }));
+          halo.renderOrder = 19;
+          mesh.add(halo);
           const h = new THREE.Mesh(hit, this.hitMat);
           mesh.add(h);
-          port = { id: this.ports.length, pos: p.clone(), name: same ? same[1] : PORTS[l.id]?.[i] ?? l.id, lines: [], mesh, cls: same?.[0] };
-          mesh.userData.port = port.id; h.userData.port = port.id;
+          port = { id: this.ports.length, pos: p.clone(), name: same ? same[1] : PORTS[l.id]?.[i] ?? l.id, lines: [], mesh, halo, cls: same?.[0] };
+          mesh.userData.port = port.id; h.userData.port = port.id; halo.userData.port = port.id;
           this.ports.push(port);
           this.group.add(mesh);
         }
@@ -156,7 +171,7 @@ export class Practice {
     const p = this.ports[portId];
     if (!p || !this.portOpen(p)) return { kind: 'none' };
     if (!this.sel) { this.sel = p; this.paint(); return { kind: 'select', a: p }; }
-    if (this.sel === p) { this.sel = null; this.paint(); return { kind: 'deselect' }; }
+    if (this.sel === p) { this.sel = null; this.reveal = null; this.paint(); return { kind: 'deselect' }; }
     const a = this.sel;
     const line = this.lineBetween(a, p);
     if (line) {
@@ -165,6 +180,9 @@ export class Practice {
       const l = this.lines.find((x) => x.id === line)!;
       l.meshes.forEach((o) => (o.visible = true));
       this.sel = null;
+      this.reveal = null;
+      this.flash = null;
+      this.joined = { line, until: performance.now() + 900 };
       this.paint();
       return { kind: 'connect', line, a, b: p };
     }
@@ -173,29 +191,94 @@ export class Practice {
     return { kind: 'wrong', a, b: p };
   }
   flash: { id: number; until: number } | null = null;
+  /** The line just connected, for a short glow. */
+  joined: { line: string; until: number } | null = null;
 
-  /** A port that still needs a line, and where it goes. */
-  hint(): { from: Port; to: string } | null {
-    const first = this.job.lines.find((l) => this.open.has(l));
-    if (!first) return null;
-    const from = this.ports.find((q) => q.lines.includes(first + ':0'))!;
+  /** Open lines that leave a port. */
+  openLinesAt(p: Port): string[] {
+    return [...new Set(p.lines.map((x) => x.split(':')[0]).filter((l) => this.open.has(l)))];
+  }
+  /** Ports that would complete an open line from this one. */
+  targets(p: Port | null): Port[] {
+    if (!p) return [];
+    return this.ports.filter((q) => q !== p && this.lineBetween(p, q));
+  }
+  /** Circuits of a port's open lines (all its lines once it is done). */
+  circsOf(p: Port): string[] {
+    const ids = this.openLinesAt(p);
+    const use = ids.length ? ids : p.lines.map((x) => x.split(':')[0]);
+    return [...new Set(use.map((id) => this.lines.find((l) => l.id === id)?.circ ?? 'sup'))];
+  }
+  /** The port at one end of a line. */
+  portOf(line: string, end: 0 | 1): Port | undefined {
+    return this.ports.find((q) => q.lines.includes(`${line}:${end}`));
+  }
+  /** Name of one end of a line, as the student sees it. */
+  endName(line: string, end: 0 | 1): string {
+    return SAME[`${line}:${end}`]?.[1] ?? PORTS[line]?.[end] ?? line;
+  }
+  /** Pick up a line from the work order: select its start port. */
+  pick(line: string): Port | null {
+    if (!this.open.has(line)) return null;
+    const p = this.portOf(line, 0) ?? null;
+    this.sel = p; this.reveal = null;
+    this.paint();
+    return p;
+  }
+  /** Why a pair is wrong, in shop words. */
+  whyWrong(a: Port, b: Port): string {
+    const ca = this.circsOf(a), cb = this.circsOf(b);
+    if (!ca.some((c) => cb.includes(c))) {
+      return `${a.name} is on the ${ca.map((c) => CIRC_NAME[c]).join(' / ')} circuit, but ${b.name} is on the ${cb.map((c) => CIRC_NAME[c]).join(' / ')} circuit. Air never crosses circuits through a plain line.`;
+    }
+    if (this.openLinesAt(b).length === 0) return `${b.name} already has its line.`;
+    return `Both are ${CIRC_NAME[ca[0]]}, but ${a.name} doesn't feed ${b.name}. Think about where its air has to go next.`;
+  }
+
+  /** A port that still needs a line, and where it goes. Uses the selected port if it has one. */
+  hint(): { from: Port; to: Port; toName: string } | null {
+    let line = this.sel ? this.openLinesAt(this.sel)[0] : undefined;
+    let from = this.sel;
+    if (!line || !from) {
+      line = this.job.lines.find((l) => this.open.has(l));
+      if (!line) return null;
+      from = this.portOf(line, 0)!;
+    }
+    const end: 0 | 1 = from.lines.includes(`${line}:0`) ? 1 : 0;
+    const to = this.portOf(line, end)!;
     this.hints++;
     this.sel = from;
+    this.reveal = to.id;
     this.paint();
-    return { from, to: SAME[first + ':1']?.[1] ?? PORTS[first]?.[1] ?? first };
+    return { from, to, toName: this.endName(line, end) };
+  }
+
+  /** Ports that glow as the place to connect to: all of them in guided mode, a hinted one otherwise. */
+  glowing(): Set<number> {
+    const t = this.mode === 'guided' ? this.targets(this.sel) : this.targets(this.sel).filter((q) => q.id === this.reveal);
+    return new Set(t.map((q) => q.id));
   }
 
   paint(hover: number | null = null, cam?: THREE.Camera) {
     const now = performance.now();
+    const glow = this.glowing();
+    const pulse = 0.5 + 0.5 * Math.sin(now / 160);
     for (const p of this.ports) {
       const m = p.mesh.material as THREE.MeshBasicMaterial;
+      const hm = p.halo.material as THREE.MeshBasicMaterial;
       const open = this.portOpen(p);
       p.mesh.visible = open;
       const flash = this.flash && this.flash.id === p.id && now < this.flash.until;
-      m.color.set(flash ? '#ff3b30' : this.sel === p ? '#4ea4ff' : hover === p.id ? '#ffd27a' : '#ffffff');
-      // constant size on screen: about 9 px across whatever the zoom
+      const sel = this.sel === p, isT = glow.has(p.id);
+      // the core is the circuit color, the ring says what the port is doing right now
+      m.color.set(CIRC[this.circsOf(p)[0] as keyof typeof CIRC]?.lt ?? '#ffffff');
+      hm.color.set(flash ? '#ff3b30' : sel ? '#ffffff' : isT ? '#3dff8a' : hover === p.id ? '#ffd27a' : '#0a0a0a');
+      hm.opacity = isT ? 0.5 + 0.5 * pulse : 0.95;
+      // constant size on screen: about 10 px across whatever the zoom
       const k = cam ? Math.max(0.6, cam.position.distanceTo(p.pos) * 0.17) : 1;
-      p.mesh.scale.setScalar(k * (this.sel === p || hover === p.id ? 1.6 : 1));
+      const dimmed = !!this.sel && !sel && !isT && this.mode === 'guided';
+      m.opacity = dimmed ? 0.35 : 0.95;
+      p.mesh.scale.setScalar(k * (sel || hover === p.id ? 1.6 : isT ? 1.35 + 0.25 * pulse : flash ? 1.5 : 1));
     }
   }
 }

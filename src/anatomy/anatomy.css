@@ -139,6 +139,37 @@
 .ax-pstat { font: 12px var(--f-mono); color: var(--k-11); margin: 0; }
 .ax-pstat b { color: var(--k-15); font-weight: 600; }
 .ax-pmsg { min-height: 2.8em; font-size: 14px; color: var(--amber-lt); margin: 8px 0; }
+.ax-pmsg.ok { color: var(--green-lt); }
+.ax-pmsg.bad { color: #ff8a80; }
+/* port name tags on the stage: From (selected), To (where it goes), plain on hover */
+.ax-ptags { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
+.ax-ptag { position: absolute; transform: translate(14px, -50%); font: 12px var(--f-mono); white-space: nowrap; background: rgba(0,0,0,.86); color: var(--k-14); border: 1px solid var(--k-6); border-left: 3px solid var(--c); padding: 3px 7px; }
+.ax-ptag.flip { transform: translate(calc(-100% - 14px), -50%); border-left: 1px solid var(--k-6); border-right: 3px solid var(--c); }
+.ax-ptag i { font-style: normal; font-weight: 700; margin-right: 6px; color: var(--k-10); }
+.ax-ptag.k-sel { border-color: #fff; border-left-color: var(--c); }
+.ax-ptag.flip.k-sel { border-left-color: #fff; }
+.ax-ptag.flip.k-tgt { border-left-color: #3dff8a; }
+.ax-ptag.flip.k-sel, .ax-ptag.flip.k-tgt { border-right-color: var(--c); }
+.ax-ptag.k-sel i { color: #fff; }
+.ax-ptag.k-tgt { border-color: #3dff8a; border-left-color: var(--c); }
+.ax-ptag.k-tgt i { color: #3dff8a; }
+/* how-to, legend and work order */
+.ax-howto { margin: 0 0 12px; padding-left: 20px; font-size: 13px; color: var(--k-11); display: grid; gap: 4px; }
+.ax-howto b { color: var(--k-15); font-weight: 600; }
+.ax-mode { margin: 4px 0 6px; }
+.ax-prac .ax-modeTxt { font-size: 12px; color: var(--k-10); }
+.ax-cchip { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px #000, 0 0 0 3px var(--k-7); margin-right: 6px; flex: none; vertical-align: -1px; }
+.ax-legend { font-size: 12px; color: var(--k-11); margin: 10px 0 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.ax-wo { position: relative; list-style: none; margin: 4px 0 0; padding: 0; max-height: 280px; overflow-y: auto; border: 1px solid var(--k-5); }
+.ax-wo li + li { border-top: 1px solid var(--k-4); }
+.anx .ax-wo button { display: flex; align-items: center; gap: 2px; width: 100%; text-align: left; border: 0; background: transparent; padding: 7px 10px; min-height: 0; font-size: 13px; line-height: 1.3; color: var(--k-14); }
+.anx .ax-wo button:hover:not(:disabled) { background: var(--k-3); }
+.ax-wo button > span:not(.ax-cchip) { flex: 1; }
+.ax-wo .ax-arrow { color: var(--k-9); }
+.ax-wo em { font-style: normal; color: var(--k-9); }
+.ax-wo b { color: var(--green-lt); margin-left: 6px; }
+.ax-wo li.on { background: var(--k-4); box-shadow: inset 3px 0 0 #fff; }
+.anx .ax-wo li.done button:disabled { opacity: .45; }
 .anx .ax-go { background: var(--green-tint); border-color: var(--green-dk); }
 .ax-result { font-size: 13px; color: var(--green-lt); margin: 10px 0 0; }
 .practicing .ax-card, .practicing [data-r="faultsWrap"] { display: none; }
