@@ -19,11 +19,12 @@ const CAC_X = 1.08;
 const CAC_Y0 = 0.08, CAC_Y1 = 0.68, CAC_Z = 0.42;
 
 // pipe routes
-const R_INLET: P[] = [[0.45, 0.9, -0.48], [0.45, 0.8, -0.45], [0.38, 0.7, -0.33], [0.28, 0.68, -0.27], [0.18, 0.68, -0.27]];
-const R_HOT: P[] = [[0.26, 0.86, -0.12], [0.45, 0.9, -0.14], [0.78, 0.92, -0.3], [0.98, 0.88, -0.47], [CAC_X, 0.74, -CAC_Z - 0.05]];
+const R_INLET: P[] = [[0.45, 0.9, -0.48], [0.45, 0.8, -0.45], [0.38, 0.7, -0.33], [0.3, 0.685, -0.28], [0.22, 0.68, -0.27], [0.15, 0.68, -0.27]]; // over the inlet bell
+// the hose slips over the compressor housing's outlet (it ends at x 0.2, radius 0.032)
+const R_HOT: P[] = [[0.19, 0.86, -0.12], [0.3, 0.865, -0.12], [0.45, 0.9, -0.14], [0.78, 0.92, -0.3], [0.98, 0.88, -0.47], [CAC_X, 0.74, -CAC_Z - 0.05]];
 const R_COLD: P[] = [[CAC_X, 0.74, CAC_Z + 0.05], [1.04, 0.86, 0.46], [0.86, 0.87, 0.3], [0.72, 0.8, 0.27], [0.63, 0.8, 0.27]];
 
-const COOL = new THREE.Color(0x9fd0ff), HOT = new THREE.Color(0xff7a2a), CHARGE = new THREE.Color(0x4ea4ff);
+const COOL = new THREE.Color(0x6fc3ff), HOT = new THREE.Color(0xff7a2a), CHARGE = new THREE.Color(0x3f8cff);
 const GAS = new THREE.Color(0xff4a1c), SPENT = new THREE.Color(0xa08470);
 const TX = -0.02, TY = 0.68, TZ = -0.27; // turbo shaft line
 /** Points on a spiral around the turbo shaft at x, from angle a0 to a1 (rad), radius r0 to r1. */
@@ -47,6 +48,30 @@ interface Flow {
   cyl?: number;
   valve?: 'intake' | 'exhaust';
   pts: THREE.Points;
+  /** A glowing stream down the middle of the pipe, its streaks scrolling the way the air goes. */
+  stream: THREE.Mesh;
+  tex: THREE.Texture;
+}
+const TAIL = 4; // points per particle: a bright head and a fading tail
+const TAIL_GAP = 0.018; // m between tail points
+const STREAK = 0.09; // m from one streak to the next on the stream
+
+function streakTexture(): THREE.Texture {
+  // sawtooth along the flow: dim at the back of each streak, brightest at its leading edge, so the direction shows
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 4;
+  const g = c.getContext('2d')!;
+  const gr = g.createLinearGradient(0, 0, 64, 0);
+  gr.addColorStop(0, 'rgba(255,255,255,0.12)');
+  gr.addColorStop(0.75, 'rgba(255,255,255,0.75)');
+  gr.addColorStop(0.92, 'rgba(255,255,255,1)');
+  gr.addColorStop(1, 'rgba(255,255,255,0.12)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 64, 4);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  return t;
 }
 
 function dotTexture(): THREE.Texture {
@@ -126,12 +151,12 @@ export class Induction {
     add(T, new THREE.ConeGeometry(0.08, 0.05, 24), plastic, [FILTER[0], FILTER[1] + 0.3, FILTER[2]]);
     add(T, new THREE.CylinderGeometry(0.06, 0.07, 0.04, 24), plastic, [FILTER[0], FILTER[1] - 0.19, FILTER[2]]);
     // filter-to-turbo pipe and the boost pipe to the CAC
-    tube(T, R_INLET, 0.052, hose);
-    clampAt(T, R_INLET, 0.03, 0.052);
-    clampAt(T, R_INLET, 0.97, 0.052);
-    tube(T, R_HOT.slice(0, 2).concat([[0.5, 0.9, -0.15]]), 0.04, hose);
-    tube(T, [[0.48, 0.9, -0.145], ...R_HOT.slice(2)], 0.04, alu);
-    clampAt(T, R_HOT, 0.04, 0.04);
+    tube(T, R_INLET, 0.058, hose);
+    clampAt(T, R_INLET, 0.03, 0.058);
+    clampAt(T, R_INLET, 0.975, 0.058);
+    tube(T, R_HOT.slice(0, 3).concat([[0.5, 0.9, -0.15]]), 0.037, hose);
+    tube(T, [[0.48, 0.9, -0.145], ...R_HOT.slice(3)], 0.035, alu);
+    clampAt(T, R_HOT, 0.012, 0.037);
 
     // ---- charge air cooler: cross-flow aluminum core with cast end tanks, on its own stand ----
     const C = this.byNeed.always;
@@ -152,22 +177,41 @@ export class Induction {
 
     // ---- the air itself ----
     const dot = dotTexture();
-    const flow = (curve: THREE.Curve<THREE.Vector3>, perM: number, size: number, color: Flow['color'], needs: Flow['needs'], cyl?: number, valve?: Flow['valve']) => {
+    const streak = streakTexture();
+    const flow = (curve: THREE.Curve<THREE.Vector3>, perM0: number, size0: number, color: Flow['color'], needs: Flow['needs'], cyl?: number, valve?: Flow['valve']) => {
+      const perM = perM0 * 1.3, size = size0 * 2.1; // big, bright and close together: easy to follow
       const len = curve.getLength();
       const n = Math.max(6, Math.round(len * perM));
       const u = new Float32Array(n);
       for (let i = 0; i < n; i++) u[i] = (i + Math.random() * 0.6) / n;
       const geo = new THREE.BufferGeometry();
-      const start = new Float32Array(n * 3), q = new THREE.Vector3();
-      for (let i = 0; i < n; i++) curve.getPointAt(u[i], q).toArray(start, i * 3);
+      const start = new Float32Array(n * TAIL * 3), q = new THREE.Vector3();
+      for (let i = 0; i < n * TAIL; i++) curve.getPointAt(u[Math.floor(i / TAIL)], q).toArray(start, i * 3);
       geo.setAttribute('position', new THREE.BufferAttribute(start, 3));
-      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * TAIL * 3), 3));
       const mat = new THREE.PointsMaterial({ size, map: dot, vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false });
       const pts = new THREE.Points(geo, mat);
       pts.frustumCulled = false;
       pts.renderOrder = 6;
       this.group.add(pts);
-      this.flows.push({ curve, len, n, u, color, needs, cyl, valve, pts });
+      // the stream: a thin glowing core along the same path, colored along its length like the particles
+      const segs = Math.max(16, Math.round(len * 50));
+      const sgeo = new THREE.TubeGeometry(curve, segs, size0 * 0.55, 8, false);
+      const cols = new Float32Array(sgeo.getAttribute('position').count * 3);
+      for (let i = 0; i <= segs; i++) {
+        color(i / segs, this.c);
+        for (let j = 0; j <= 8; j++) this.c.toArray(cols, (i * 9 + j) * 3);
+      }
+      sgeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+      const tex = streak.clone();
+      tex.needsUpdate = true;
+      tex.repeat.set(len / STREAK, 1);
+      const smat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, toneMapped: false });
+      const stream = new THREE.Mesh(sgeo, smat);
+      stream.renderOrder = 6;
+      stream.frustumCulled = false;
+      this.group.add(stream);
+      this.flows.push({ curve, len, n, u, color, needs, cyl, valve, pts, stream, tex });
     };
     const solid = (c: THREE.Color) => (_u: number, o: THREE.Color) => o.copy(c);
     const ramp = (a: THREE.Color, b: THREE.Color, from = 0, to = 1) => (u: number, o: THREE.Color) => o.copy(a).lerp(b, Math.min(1, Math.max(0, (u - from) / (to - from))));
@@ -178,12 +222,12 @@ export class Induction {
     flow(smoothCurve(R_INLET), 70, 0.018, solid(COOL), ['turbo']);
     // through the compressor wheel and volute: squeezing the air heats it
     // into the inducer along the shaft, flung out by the blades into the volute, which spirals to the outlet
-    flow(smoothCurve([[0.18, TY, TZ], [0.12, TY + 0.012, TZ], [0.095, TY + 0.03, TZ + 0.01], ...spiral(0.08, 0.6, 2 * Math.PI - 0.2, 0.05, 0.1, 14), [0.12, 0.84, -0.2], [0.18, 0.86, -0.14], [0.26, 0.86, -0.12]]), 90, 0.018, ramp(COOL, HOT, 0.1, 0.6), ['turbo']);
+    flow(smoothCurve([[0.18, TY, TZ], [0.12, TY + 0.012, TZ], [0.095, TY + 0.03, TZ + 0.01], ...spiral(0.08, 0.6, 2 * Math.PI - 0.2, 0.05, 0.1, 14), [0.12, 0.84, -0.2], [0.18, 0.86, -0.125], [0.19, 0.86, -0.12]]), 90, 0.018, ramp(COOL, HOT, 0.1, 0.6), ['turbo']);
     flow(smoothCurve(R_HOT), 70, 0.02, solid(HOT), ['turbo']);
     // across the CAC core in several passes: outside air through the fins takes the heat away
     for (let k = 0; k < 6; k++) {
       const y = CAC_Y0 + 0.05 + (k / 5) * (coreH - 0.1);
-      flow(poly([[CAC_X, 0.74, -CAC_Z - 0.04], [CAC_X, y, -CAC_Z - 0.03], [CAC_X, y, CAC_Z + 0.03], [CAC_X, 0.74, CAC_Z + 0.04]]), 60, 0.02, ramp(HOT, CHARGE, 0.2, 0.8), ['turbo']);
+      flow(poly([[CAC_X, 0.74, -CAC_Z - 0.04], [CAC_X, y, -CAC_Z - 0.03], [CAC_X, y, CAC_Z + 0.03], [CAC_X, 0.74, CAC_Z + 0.04]]), 60, 0.014, ramp(HOT, CHARGE, 0.2, 0.8), ['turbo']);
     }
     flow(smoothCurve(R_COLD), 70, 0.02, solid(CHARGE), ['intakeManifold']);
     // throttle, then along the plenum
@@ -209,11 +253,11 @@ export class Induction {
   setVisible(on: Record<Need, boolean>, air: boolean) {
     this.byNeed.turbo.visible = on.turbo;
     this.byNeed.intakeManifold.visible = on.intakeManifold;
-    for (const f of this.flows) f.pts.visible = air && f.needs.every((k) => on[k]);
+    for (const f of this.flows) f.pts.visible = f.stream.visible = air && f.needs.every((k) => on[k]);
   }
 
   ghost(on: boolean) {
-    ghostPart(this.group, on, 0.3); // a bit more solid than the engine glass, so the air path reads
+    for (const g of Object.values(this.byNeed)) ghostPart(g, on, 0.2); // a little more solid than the engine glass, light enough to see the air through
   }
 
   /** Move the air. speed in m/s (already slowed for the slow-motion view); phi is cylinder 1's crank angle. */
@@ -224,8 +268,10 @@ export class Induction {
       if (f.cyl) {
         k = valveLift(cylinderAngle(phi, f.cyl), f.valve ?? 'intake');
         (f.pts.material as THREE.PointsMaterial).opacity = Math.min(1, k * 1.6);
+        (f.stream.material as THREE.MeshBasicMaterial).opacity = Math.min(0.5, k);
         if (k < 0.02) continue;
       }
+      f.tex.offset.x -= (speed * dt * (f.cyl ? 0.6 + k : 1)) / STREAK;
       const du = (speed * dt * (f.cyl ? 0.6 + k : 1)) / f.len;
       const pos = f.pts.geometry.getAttribute('position') as THREE.BufferAttribute;
       const col = f.pts.geometry.getAttribute('color') as THREE.BufferAttribute;
@@ -234,11 +280,15 @@ export class Induction {
         let u = f.u[i] + du;
         if (u >= 1) u -= Math.floor(u);
         f.u[i] = u;
-        const q = f.curve.getPointAt(u, p); // CurvePath ignores the target and returns a new vector
-        pos.setXYZ(i, q.x, q.y, q.z);
         if (f.valve === 'exhaust' && f.cyl && !(fuel[f.cyl - 1] > 0)) this.c.copy(COOL); // no fuel burned: it pumps air
         else f.color(u, this.c);
-        col.setXYZ(i, this.c.r, this.c.g, this.c.b);
+        for (let j = 0; j < TAIL; j++) {
+          const uj = Math.max(0, u - (j * TAIL_GAP) / f.len);
+          const q = f.curve.getPointAt(uj, p); // CurvePath ignores the target and returns a new vector
+          const b = 0.8 * (1 - j / TAIL); // the tail fades out behind the head; kept under 1 so colors don't wash to white
+          pos.setXYZ(i * TAIL + j, q.x, q.y, q.z);
+          col.setXYZ(i * TAIL + j, this.c.r * b, this.c.g * b, this.c.b * b);
+        }
       }
       pos.needsUpdate = true;
       col.needsUpdate = true;
