@@ -11,7 +11,7 @@ import { AIR_SPEC } from '../engine/physics/airbrakes';
 import { buildModel, type LineDef } from './model';
 import { ALL_GLASS, CIRC, updateGases } from './kit';
 import { PARTS, ORDER, SYS } from './info';
-import { Practice, JOBS } from './practice';
+import { Practice, JOBS, CIRC_NAME, type Mode } from './practice';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fmt = (p: number) => `${Math.round(p)} psi`;
@@ -27,6 +27,7 @@ const MARKUP = (embedded: boolean) => `
 <div class="anx-main">
   <div class="ax-stage tek-screen" data-r="stage">
     <svg data-r="labels" class="ax-labels" aria-label="Part labels"></svg>
+    <div class="ax-ptags" data-r="ptags"></div>
     <div class="ax-tip" data-r="tip" hidden></div>
     <div class="ax-banner" data-r="banner" hidden></div>
     <div class="ax-tools">
@@ -192,6 +193,10 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
         pCol[o] = f.col.r * b; pCol[o + 1] = f.col.g * b; pCol[o + 2] = f.col.b * b;
       }
       if (f.l.core && f.l.base) f.l.core.color.copy(DARK).lerp(f.l.base, 0.12 + Math.min(1, p / 120) * 0.88);
+      if (practice.joined?.line === f.l.id && f.l.core) {
+        const left = practice.joined.until - performance.now();
+        if (left > 0) f.l.core.color.set('#3dff8a'); else practice.joined = null;
+      }
     }
     pGeo.attributes.position.needsUpdate = true;
     pGeo.attributes.color.needsUpdate = true;
@@ -248,10 +253,24 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
     mouse.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(mouse, camera);
   }
-  function pickPort(): number | null {
+  /** The port nearest the pointer on screen, within a finger's reach. Screen space, not ray hits, so
+   *  ports that sit close together (the foot valve has four) pick the one you aimed at. */
+  const pv = new THREE.Vector3();
+  function pickPort(touch = false): number | null {
     if (!practice.active) return null;
-    const hit = ray.intersectObjects(practice.group.children, true).find((h) => h.object.visible && (h.object.parent?.visible ?? true));
-    return hit ? (hit.object.userData.port as number) : null;
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const mx = (mouse.x * 0.5 + 0.5) * W, my = (-mouse.y * 0.5 + 0.5) * H;
+    const glow = practice.glowing();
+    let best: number | null = null, bd = touch ? 26 : 16;
+    for (const p of practice.ports) {
+      if (!p.mesh.visible) continue;
+      pv.copy(p.pos).project(camera);
+      if (pv.z > 1) continue;
+      // guided targets and the held port get a little extra reach
+      const d = Math.hypot((pv.x * 0.5 + 0.5) * W - mx, (-pv.y * 0.5 + 0.5) * H - my) - (glow.has(p.id) ? 4 : 0);
+      if (d < bd) { bd = d; best = p.id; }
+    }
+    return best;
   }
   function pickPart(): string | null {
     const hit = ray.intersectObjects(pickables, false).find((h) => h.object.visible);
@@ -275,7 +294,7 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
   renderer.domElement.addEventListener('pointerup', (e) => {
     if (Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 5) return;
     setMouse(e);
-    const port = pickPort();
+    const port = pickPort(e.pointerType !== 'mouse');
     if (port !== null) { portClick(port); return; }
     select(pickPart());
   });
@@ -287,17 +306,64 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
     setMouse(e);
     const port = pickPort();
     if (port !== hoverPort) { hoverPort = port; }
-    if (port !== null) {
-      const r = stage.getBoundingClientRect();
-      tip.hidden = false;
-      tip.textContent = practice.ports[port].name;
-      tip.style.left = `${e.clientX - r.left + 14}px`; tip.style.top = `${e.clientY - r.top + 10}px`;
-    } else tip.hidden = true;
+    tip.hidden = true;
     const id = port === null ? pickPart() : null;
     renderer.domElement.style.cursor = port !== null || id ? 'pointer' : 'grab';
     if (id !== hover) { hover = id; paint(); }
   });
-  renderer.domElement.addEventListener('pointerleave', () => { tip.hidden = true; });
+  renderer.domElement.addEventListener('pointerleave', () => { tip.hidden = true; band.visible = false; hoverPort = null; });
+  renderer.domElement.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { setMouse(e); bandMouse = true; } });
+
+  // the "hose in hand": a dashed line from the selected port to the pointer (or to the port under it)
+  const bandGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+  const band = new THREE.Line(bandGeo, new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: 0.05, gapSize: 0.035, depthTest: false, transparent: true, opacity: 0.9, toneMapped: false }));
+  band.renderOrder = 21; band.visible = false; band.frustumCulled = false;
+  scene.add(band);
+  let bandMouse = false;
+  function stepBand() {
+    const sel = practice.active ? practice.sel : null;
+    if (!sel || !bandMouse) { band.visible = false; return; }
+    const end = hoverPort !== null && practice.ports[hoverPort] !== sel ? practice.ports[hoverPort].pos : ray.ray.at(camera.position.distanceTo(sel.pos), new THREE.Vector3());
+    const pos = bandGeo.attributes.position as THREE.BufferAttribute;
+    pos.setXYZ(0, sel.pos.x, sel.pos.y, sel.pos.z); pos.setXYZ(1, end.x, end.y, end.z); pos.needsUpdate = true;
+    const ok = hoverPort !== null && practice.targets(sel).some((q) => q.id === hoverPort);
+    (band.material as THREE.LineDashedMaterial).color.set(hoverPort === null || hoverPort === sel.id ? '#ffffff' : ok || practice.mode === 'solo' ? '#3dff8a' : '#ff6b5e');
+    if (practice.mode === 'solo' && hoverPort !== null) (band.material as THREE.LineDashedMaterial).color.set('#ffd27a');
+    band.computeLineDistances();
+    band.visible = true;
+  }
+
+  // name tags on the ports that matter right now: selected, hovered, and where it can go
+  const ptags = q('ptags');
+  function renderPortTags() {
+    if (!practice.active) { if (ptags.innerHTML) ptags.innerHTML = ''; return; }
+    const W = stage.clientWidth, H = stage.clientHeight;
+    const show = new Map<number, string>();
+    for (const id of practice.glowing()) show.set(id, 'tgt');
+    if (practice.sel) show.set(practice.sel.id, 'sel');
+    if (hoverPort !== null && !show.has(hoverPort)) show.set(hoverPort, 'hov');
+    const items: { p: (typeof practice.ports)[number]; kind: string; x: number; y: number; ty: number }[] = [];
+    for (const [id, kind] of show) {
+      const p = practice.ports[id];
+      if (!p || !p.mesh.visible) continue;
+      tmp.copy(p.pos).project(camera);
+      if (tmp.z > 1 || tmp.z < -1) continue;
+      const x = (tmp.x * 0.5 + 0.5) * W, y = (-tmp.y * 0.5 + 0.5) * H;
+      items.push({ p, kind, x, y, ty: y });
+    }
+    // ports at one valve sit close together: stack their tags so none hides another
+    items.sort((a, b) => a.y - b.y);
+    items.forEach((it, i) => {
+      for (let j = 0; j < i; j++) { const o = items[j]; if (Math.abs(o.x - it.x) < 260 && it.ty - o.ty < 24) it.ty = o.ty + 24; }
+    });
+    let out = '';
+    for (const it of items) {
+      const c = practice.circsOf(it.p)[0] as keyof typeof CIRC;
+      const lead = it.kind === 'sel' ? 'From' : it.kind === 'tgt' ? 'To' : '';
+      out += `<div class="ax-ptag k-${it.kind}${it.x > W * 0.55 ? ' flip' : ''}" style="left:${it.x.toFixed(0)}px;top:${it.ty.toFixed(0)}px;--c:${CIRC[c]?.lt ?? '#fff'}">${lead ? `<i>${lead}</i>` : ''}${esc(it.p.name)}</div>`;
+    }
+    if (out !== ptags.innerHTML) ptags.innerHTML = out;
+  }
 
   // camera tween
   let tween: null | { t: number; p0: THREE.Vector3; p1: THREE.Vector3; c0: THREE.Vector3; c1: THREE.Vector3 } = null;
@@ -500,44 +566,104 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
   const banner = q('banner');
   let lastResult = '';
   let passAt = 0;
+  const fmtT = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+  const chip = (c: string) => `<span class="ax-cchip" style="--c:${CIRC[c as keyof typeof CIRC]?.lt ?? '#fff'}"></span>`;
+  const HOWTO = `<ol class="ax-howto">
+      <li><b>Pick a line</b> from the work order, or click a colored port on the model. Port color is the circuit the line belongs to.</li>
+      <li><b>Click where it goes.</b> The line follows your pointer like a hose in your hand${''}. In Guided, the right port pulses green.</li>
+      <li><b>Test it.</b> Start the engine. Any open fitting blows air until every line is on.</li>
+    </ol>`;
+  function legend(): string {
+    const used = [...new Set(practice.job.lines.map((id) => B.lines.find((l) => l.id === id)?.circ ?? 'sup'))];
+    return `<p class="ax-legend">${used.map((c) => `${chip(c)}${esc(CIRC_NAME[c])}`).join(' ')}</p>`;
+  }
+  function workOrder(): string {
+    const solo = practice.mode === 'solo';
+    const selLines = practice.sel ? practice.openLinesAt(practice.sel) : [];
+    return `<ol class="ax-wo">${practice.job.lines.map((id) => {
+      const l = B.lines.find((x) => x.id === id);
+      const done = !practice.isOpen(id);
+      const on = selLines.includes(id);
+      const to = done || !solo ? esc(practice.endName(id, 1)) : '<em>?</em>';
+      return `<li class="${done ? 'done' : ''}${on ? ' on' : ''}"><button data-line="${id}" ${done ? 'disabled' : ''}>${chip(l?.circ ?? 'sup')}<span>${esc(practice.endName(id, 0))}<span class="ax-arrow"> to </span>${to}</span>${done ? '<b>✓</b>' : ''}</button></li>`;
+    }).join('')}</ol>`;
+  }
   function renderPractice() {
     if (!practice.active) {
       prac.innerHTML = `<h3>Plumbing practice</h3>
-        <p class="ax-sm">The lines come off. Click a port, then the port it connects to. Wrong pairs count as mistakes. When you're done, build air and look for leaks.</p>
+        <p class="ax-sm">The lines come off the truck and you put them back, port to port. How it works:</p>
+        ${HOWTO}
+        <div class="ax-lab">Help level</div>
+        <span class="ax-seg ax-mode" role="group" aria-label="Help level"><button data-mode="guided" aria-pressed="${practice.mode === 'guided'}">Guided</button><button data-mode="solo" aria-pressed="${practice.mode === 'solo'}">On my own</button></span>
+        <p class="ax-sm ax-modeTxt">${practice.mode === 'guided' ? 'The work order names both ends of every line and the right port glows when you pick one up. Best for a first run.' : 'The work order only says where each line starts. You find the other end yourself. Hints still work and are counted.'}</p>
         <div class="ax-jobs">${JOBS.map((j) => `<button data-job="${j.id}"><b>${esc(j.name)}</b><small>${j.lines.length} lines · ${esc(j.what)}</small></button>`).join('')}</div>
         ${lastResult ? `<p class="ax-result">${esc(lastResult)}</p>` : ''}`;
       return;
     }
-    const sec = Math.round((performance.now() - practice.started) / 1000);
     const allIn = practice.left === 0;
     prac.innerHTML = `<h3>Plumbing practice · ${esc(practice.job.name)}</h3>
       <div class="ax-pbar"><i style="width:${(100 * practice.done) / practice.total}%"></i></div>
-      <p class="ax-pstat"><b>${practice.done} of ${practice.total}</b> lines · ${practice.mistakes} mistake${practice.mistakes === 1 ? '' : 's'} · ${practice.hints} hint${practice.hints === 1 ? '' : 's'} · ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}</p>
-      <p class="ax-pmsg" data-r="pmsg">${esc(pmsg)}</p>
+      <p class="ax-pstat"><b>${practice.done} of ${practice.total}</b> lines · ${practice.mistakes} mistake${practice.mistakes === 1 ? '' : 's'} · ${practice.hints} hint${practice.hints === 1 ? '' : 's'} · <span data-r="ptime">${fmtT(Math.round((performance.now() - practice.started) / 1000))}</span> · ${practice.mode === 'guided' ? 'Guided' : 'On my own'}</p>
+      <p class="ax-pmsg ${pmsgKind}" data-r="pmsg" aria-live="polite">${pmsg}</p>
       <div class="ax-row">
-        <button data-act="hint" ${allIn ? 'disabled' : ''}>Hint</button>
+        <button data-act="hint" ${allIn ? 'disabled' : ''}>${practice.sel ? 'Where does it go?' : 'Hint'}</button>
         <button data-act="test" class="ax-go">${sandbox.engine ? 'Engine running' : 'Start engine and test'}</button>
         <button data-act="exit">${allIn ? 'Finish' : 'Quit'}</button>
-      </div>`;
+      </div>
+      ${practice.done === 0 && !practice.sel ? HOWTO : ''}
+      ${legend()}
+      <div class="ax-lab">Work order${practice.mode === 'solo' ? ' · find the other end' : ''}</div>
+      ${workOrder()}`;
+    // keep the picked line in view inside the list (scrollIntoView would scroll the whole page)
+    const list = prac.querySelector<HTMLElement>('.ax-wo'), on = prac.querySelector<HTMLElement>('.ax-wo li.on');
+    if (list) list.scrollTop = woScroll;
+    if (list && on && (on.offsetTop < list.scrollTop || on.offsetTop + on.offsetHeight > list.scrollTop + list.clientHeight)) list.scrollTop = on.offsetTop - list.clientHeight / 2;
+    list?.addEventListener('scroll', () => { woScroll = list.scrollTop; });
   }
   let pmsg = '';
-  let pmsgT = 0;
-  function say(s: string) { pmsg = s; pmsgT = performance.now(); renderPractice(); }
+  let pmsgKind = '';
+  let woScroll = 0;
+  /** Message line in the panel. Text is HTML-escaped here; kind is ok / bad / '' for color. */
+  function say(s: string, kind = '') { pmsg = esc(s); pmsgKind = kind; renderPractice(); }
+  function tickPractice() {
+    const t = prac.querySelector('[data-r="ptime"]');
+    if (t) t.textContent = fmtT(Math.round((performance.now() - practice.started) / 1000));
+  }
   prac.addEventListener('click', (e) => {
     const t = e.target as Element;
     const job = t.closest<HTMLElement>('[data-job]');
     if (job) { startPractice(job.dataset.job!); return; }
+    const mode = t.closest<HTMLElement>('[data-mode]');
+    if (mode) { practice.mode = mode.dataset.mode as Mode; renderPractice(); return; }
+    const line = t.closest<HTMLElement>('[data-line]');
+    if (line) {
+      const p = practice.pick(line.dataset.line!);
+      if (p) {
+        lookAt(p.pos);
+        say(practice.mode === 'guided' ? `Picked up the line at ${p.name}. Now click the green port: ${practice.targets(p).map((q) => q.name).join(' or ')}.` : `Picked up the line at ${p.name}. Find where it goes and click that port.`);
+      }
+      return;
+    }
     const act = t.closest<HTMLElement>('[data-act]')?.dataset.act;
     if (act === 'hint') {
       const h = practice.hint();
-      if (h) { say(`Start at ${h.from.name} (blue). It goes to ${h.to}.`); flyTo(camera.position.clone(), h.from.pos.clone()); }
+      if (h) {
+        lookAt(h.from.pos.clone().lerp(h.to.pos, 0.5));
+        say(`${h.from.name} goes to ${h.toName}. It is glowing green now.`);
+      }
     } else if (act === 'test') {
       sandbox.engine = 1; press('engine', '1');
       say(practice.left ? 'Engine running. Watch the open fittings blow: every puff is a line still off.' : 'Engine running. Build air to cut-out, then work the pedal and knobs.');
     } else if (act === 'exit') stopPractice();
   });
+  /** Turn the camera to look at a point without moving closer. */
+  function lookAt(p: THREE.Vector3) {
+    const off = camera.position.clone().sub(controls.target);
+    flyTo(p.clone().add(off), p.clone());
+  }
   function startPractice(id: string) {
     practice.start(id);
+    woScroll = 0;
     sandbox.empty();
     sandbox.engine = 0; sandbox.speed = local.speed;
     sandbox.faults = new Set(local.faults);
@@ -545,17 +671,17 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
     cur = sandbox;
     root.classList.add('practicing');
     press('engine', '0');
-    labelMode = 'pins'; press('labelMode', 'pins');
+    labelMode = 'off'; press('labelMode', 'off');
     passAt = 0;
     banner.hidden = true;
-    say(`${practice.total} lines are off. Hover a white port to see its name, click it, then click where it goes.`);
+    say(`${practice.total} lines are off. Pick the first line in the work order, or click any colored port on the model.`);
     stopTurntable();
     goView(id === 'trailer' ? 'trailer' : id === 'all' ? 'all' : 'tractor');
     select(null);
   }
   function stopPractice() {
     const sec = Math.round((performance.now() - practice.started) / 1000);
-    if (practice.left === 0) lastResult = `Last run: ${practice.job.name}, ${practice.total} lines in ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}, ${practice.mistakes} mistakes, ${practice.hints} hints.`;
+    if (practice.left === 0) lastResult = `Last run: ${practice.job.name} (${practice.mode === 'guided' ? 'Guided' : 'On my own'}), ${practice.total} lines in ${fmtT(sec)}, ${practice.mistakes} mistakes, ${practice.hints} hints.`;
     practice.stop();
     sandbox.cut = new Set();
     cur = opts.source ?? local;
@@ -566,14 +692,19 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
   }
   function portClick(id: number) {
     const r = practice.click(id);
-    if (r.kind === 'select') say(`${r.a!.name} selected. Now click the port it connects to.`);
-    else if (r.kind === 'deselect') say('Cleared. Pick a port.');
+    if (r.kind === 'select') {
+      const c = practice.circsOf(r.a!).map((x) => CIRC_NAME[x]).join(' / ');
+      const n = practice.openLinesAt(r.a!).length;
+      say(practice.mode === 'guided'
+        ? `Holding the ${c} line from ${r.a!.name}${n > 1 ? ` (${n} lines start here)` : ''}. Click the green port.`
+        : `Holding the ${c} line from ${r.a!.name}. Click the port it goes to.`);
+    } else if (r.kind === 'deselect') say('Put it down. Pick a port or a line in the work order.');
     else if (r.kind === 'connect') {
-      say(practice.left ? `Connected: ${r.a!.name} to ${r.b!.name}.` : 'All lines are on. Start the engine and test for leaks.');
+      say(practice.left ? `Connected: ${r.a!.name} to ${r.b!.name}. ${practice.left} to go.` : 'All lines are on. Start the engine and test for leaks.', 'ok');
     } else if (r.kind === 'wrong') {
       const goes = practice.goesTo(r.a!);
-      const where = practice.mistakes >= 2 && goes.length ? `It goes to ${goes.join(' or ')}.` : 'Think about where its air has to go next.';
-      say(`Not that one: ${r.a!.name} doesn't connect to ${r.b!.name}. ${where}`);
+      const where = practice.mistakes >= 2 && goes.length && practice.mode === 'solo' ? ` It goes to ${goes.join(' or ')}.` : '';
+      say(`Not that one. ${practice.whyWrong(r.a!, r.b!)}${where}`, 'bad');
     }
   }
   function checkPass() {
@@ -611,7 +742,7 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
       R.tr.querySelector('b')!.textContent = own.trailerIn ? 'In · charged' : 'Out · exhausted';
       if (own.msg !== lastMsg) { R.msg.textContent = own.msg; lastMsg = own.msg; }
     }
-    if (practice.active) { checkPass(); if (performance.now() - pmsgT > 900) renderPractice(); }
+    if (practice.active) { checkPass(); tickPractice(); }
   }
 
   // ---------------- loop ----------------
@@ -657,6 +788,7 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
     stepFlows(dt);
     stepVents(dt);
     if (practice.active) practice.paint(hoverPort, camera);
+    stepBand();
     if (tween) {
       tween.t = Math.min(1, tween.t + dt / 0.9);
       const e = 1 - Math.pow(1 - tween.t, 3);
@@ -667,6 +799,7 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
     controls.update();
     renderer.render(scene, camera);
     renderLabels();
+    renderPortTags();
     acc += dt;
     if (acc > 0.12) { acc = 0; updateReadouts(); updateLive(); }
   }
