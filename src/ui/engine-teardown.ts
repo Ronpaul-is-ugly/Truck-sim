@@ -6,10 +6,12 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { ENGINE_SPEC, cylinderAngle, valveLift } from '../engine';
+import { ENGINE_SPEC, cylinderAngle, valveLift, cycleForCylinder, type SimEngine } from '../engine';
 import { TEARDOWN, type TeardownPart } from './teardown-data';
 import { detailHTML, detailFor } from './engine-detail';
 import { loadTier4Engine, HARNESS } from './tier4-model';
+import { CombustionFx, ghostPart, XRAY_SOLID, type CylOut, type Phase } from './engine-xray';
+import { STROKE_COL } from './engine-cycle';
 
 type V = [number, number, number];
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -107,7 +109,7 @@ export function mountTeardown(root: HTMLElement) {
   <h2>Engine teardown · take it apart</h2>
   <div class="v3wrap tdWrap">
     <div>
-      <div class="v3box" id="td3d"><div class="tdTip" id="tdTip"></div><div class="tdInspect" id="tdInspect" hidden>
+      <div class="v3box" id="td3d"><div class="tdTip" id="tdTip"></div><div class="tdCyls" id="tdCyls" hidden></div><div class="tdInspect" id="tdInspect" hidden>
         <b id="tdInsName"></b><span class="tdStepTxt" id="tdStepTxt"></span>
         <span class="tdBenchBtns"><button id="tdBPrev">◂ Put back</button><button id="tdBNext" class="dark">Take off next ▸</button><button id="tdBAll">All apart</button><button id="tdBNone">Reassemble</button></span>
         <button id="tdBack">Back to the engine</button></div></div>
@@ -115,6 +117,17 @@ export function mountTeardown(root: HTMLElement) {
         <button id="tdNext" class="dark">Remove next part</button><button id="tdPrev">Install last part</button>
         <button id="tdStrip">Strip to the block</button><button id="tdBuild">Rebuild it</button>
         <button id="tdTurn">Turn the crank</button><button id="tdView">Look at the bench</button>
+        <button id="tdXray" aria-pressed="false">See through · X-ray</button>
+      </div>
+      <div class="tdXray" id="tdXrayBar" hidden>
+        <div class="bar">
+          <button id="tdRun" class="dark">Start the engine</button>
+          <span class="lab" style="margin:0">Slow motion</span>
+          <span class="seg" id="tdSlow"><button data-s="10">1/10</button><button data-s="50">1/50</button><button data-s="250" class="on">1/250</button><button data-s="1000">1/1000</button></span>
+          <button id="tdPause">Pause</button><button id="tdFire">Next firing ▸</button>
+        </div>
+        <p class="tdXrMsg" id="tdXrMsg"></p>
+        <div class="tdKey"><span style="--kc:#4ea4ff">Fresh air</span><span style="--kc:#ffb020">Hot compressed air</span><span style="--kc:#fff2c8">Fuel spray</span><span style="--kc:#ff5a14">Flame</span><span style="--kc:#a89880">Burned gas</span></div>
       </div>
       <p class="note" style="margin:6px 0 0">Inline six, 130 mm bore, 162 mm stroke, firing order 1-5-3-6-2-4. Click a part to select it; drag to orbit, scroll to zoom. Parts come off in a real shop order: a part can only come off once everything covering it is off, and goes back on in reverse.</p>
     </div>
@@ -172,6 +185,7 @@ export function mountTeardown(root: HTMLElement) {
       adoptModel(m, comps);
       layoutBench();
       ready = true;
+      if (X.on) applyGhost();
       loadMsg.remove();
       pose(S.phi);
       renderSteps();
@@ -212,6 +226,7 @@ export function mountTeardown(root: HTMLElement) {
   const grid = new THREE.GridHelper(6, 30, 0x1d1d25, 0x121217);
   grid.position.y = FLOOR;
   scene.add(grid);
+  let stand: THREE.Group | null = null;
   // engine stand: pedestal at the rear bolted to the block, so the engine stays up while everything comes off
   {
     const st = new THREE.Group();
@@ -228,6 +243,7 @@ export function mountTeardown(root: HTMLElement) {
     for (const s of [1, -1]) box([0.06, 0.06, 0.32], [-0.74, 0.0, s * 0.12]);
     for (const s of [1, -1]) box([0.06, 0.04, 0.04], [-0.71, 0.0, s * 0.27]);
     scene.add(st);
+    stand = st;
   }
   const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 100);
   let controls: OrbitControls | null = null;
@@ -249,6 +265,21 @@ export function mountTeardown(root: HTMLElement) {
     anim: null as null | { c: Comp; t0: number; from: THREE.Vector3; to: THREE.Vector3; lift: number },
     tween: null as null | { t0: number; fp: THREE.Vector3; tp: THREE.Vector3; ft: THREE.Vector3; tt: THREE.Vector3 },
     subLabs: [] as { el: HTMLElement; obj: THREE.Object3D }[],
+  };
+  // ----- X-ray: glass block and head, the cylinders firing inside, timed by the live truck -----
+  const X = { on: false, slow: 250, paused: false, hudT: 0 };
+  const fx = new CombustionFx();
+  scene.add(fx.group); // not in world, so picking never hits the gas or the flames
+  const sim = () => (window as unknown as { simEngine?: SimEngine }).simEngine;
+  const CORE = ['crankshaft', 'pistons', 'liners', 'head', 'injectors'];
+  function applyGhost() {
+    for (const c of comps) if (!XRAY_SOLID.has(c.part.id)) ghostPart(c.g, X.on);
+    if (stand) ghostPart(stand, X.on);
+  }
+  const ghosted = (o: THREE.Object3D | null) => {
+    if (!X.on) return false;
+    while (o && !o.userData.comp) o = o.parent;
+    return !!o && !XRAY_SOLID.has(o.userData.comp as string);
   };
   const canRemove = (c: Comp) => !c.removed && c.part.id !== 'block' && c.part.needs.every((n) => byId.get(n)!.removed);
   const blockersOff = (c: Comp) => c.part.needs.filter((n) => !byId.get(n)!.removed).map((n) => byId.get(n)!.part.name);
@@ -616,6 +647,7 @@ export function mountTeardown(root: HTMLElement) {
     renderBench();
   }
   function enterInspect(id: string) {
+    if (X.on) setXray(false); // the bench shows a part solid
     if (!ready) return;
     const c = byId.get(id)!;
     S.inspect = id;
@@ -805,6 +837,106 @@ export function mountTeardown(root: HTMLElement) {
     }
   });
 
+  // ----- X-ray controls and the per-cylinder strip -----
+  const PHASE_TXT: Record<Phase, string> = { intake: 'Intake', compression: 'Compress', pilot: 'Pilot shot', inject: 'Injecting', burn: 'Firing', power: 'Power', exhaust: 'Exhaust' };
+  const PHASE_COL: Record<Phase, string> = { ...STROKE_COL, pilot: '#fff2c8', inject: '#fff2c8', burn: '#ff5a14' };
+  const cylsEl = $('tdCyls');
+  let lastFuel: number[] = [];
+  /** Pose the cylinders' gas, sprays and flames. Returns true while the running truck is what turns the crank. */
+  function stepXray(dt: number, now: number): boolean {
+    const s = sim()?.state;
+    const whole = CORE.every(live);
+    const running = !!s?.running && whole;
+    if (running && !X.paused) S.phi += (s!.rpm * 6 * dt) / X.slow;
+    fx.group.visible = whole;
+    let out: CylOut[] = [];
+    if (whole) {
+      const cyl = [1, 2, 3, 4, 5, 6].map((n) => (s && running ? cycleForCylinder(s, n) : { fuel: 0, sealing: s?.engineMech.cyl[n - 1]?.sealing ?? 1 }));
+      lastFuel = cyl.map((c) => c.fuel);
+      out = fx.update(S.phi, cyl, s?.intakeTempC ?? 38, now);
+    }
+    if (now - X.hudT > 120) {
+      X.hudT = now;
+      renderXray(out, running, whole);
+    }
+    return running;
+  }
+  function renderXray(out: CylOut[], running: boolean, whole: boolean) {
+    const s = sim()?.state;
+    ($('tdRun') as HTMLElement).textContent = s?.running ? 'Shut the engine off' : 'Start the engine';
+    ($('tdPause') as HTMLElement).textContent = X.paused ? 'Play' : 'Pause';
+    cylsEl.innerHTML = out
+      .map((c) => `<div style="--pc:${PHASE_COL[c.phase]}" class="${c.phase === 'inject' || c.phase === 'burn' || c.phase === 'pilot' ? 'hot' : ''}"><b>${c.n}</b><span>${PHASE_TXT[c.phase]}</span><em>${Math.round(c.theta)}° · ${Math.round(c.tempC).toLocaleString()} °C</em></div>`)
+      .join('');
+    cylsEl.hidden = !whole;
+    const msg = $('tdXrMsg');
+    if (!whole) {
+      const miss = CORE.filter((id) => !live(id)).map((id) => byId.get(id)!.part.name.toLowerCase());
+      msg.innerHTML = `Put these back on to watch the cylinders fire: <b>${esc(miss.join(', '))}</b>.`;
+      return;
+    }
+    if (!running) {
+      msg.innerHTML = s?.key === 'run' && !s.running
+        ? 'The key is on Run but the engine is not running (it stalled or will not start). Look at the Engine shop and the scan tool. <b>Turn the crank</b> still shows the air being squeezed, with no fuel.'
+        : 'Engine off. <b>Start the engine</b> to watch injection and combustion, or <b>Turn the crank</b> by hand: the air still gets squeezed and hot, but no fuel is injected.';
+      return;
+    }
+    const rpm = Math.round(s!.rpm);
+    const gap = ((120 / (s!.rpm * 6)) * X.slow).toFixed(1);
+    const firing = out.find((c) => c.phase === 'inject' || c.phase === 'burn' || c.phase === 'pilot');
+    const dead = lastFuel.map((f, i) => (f <= 0.001 ? i + 1 : 0)).filter(Boolean);
+    const weak = (s!.engineMech.cyl ?? []).map((c, i) => (c.sealing < 0.9 ? i + 1 : 0)).filter(Boolean);
+    msg.innerHTML = `Running at <b>${rpm} rpm</b>, ${Math.round(s!.load * 100)}% load, shown ${X.slow.toLocaleString()} times slower: a cylinder fires every ${gap} s, in the order 1-5-3-6-2-4. `
+      + (firing ? `Cylinder <b>${firing.n}</b> is ${firing.phase === 'pilot' ? 'getting its small pilot shot, which starts the burn gently and keeps it quiet' : firing.phase === 'inject' ? `injecting: fuel at about 1,800 bar through ${8} holes, ${ENGINE_SPEC.injectionBtdc}° before TDC` : 'firing: the fuel lit in the hot air and the pressure is driving the piston down'}. ` : '')
+      + (dead.length ? `<b>No fuel in cylinder ${dead.join(', ')}</b>: no spray and no flame, so it only gets squeezed and let go (a dead cylinder). ` : '')
+      + (weak.length ? `Cylinder ${weak.join(', ')} leaks compression: its air never gets as hot. ` : '');
+  }
+  function setXray(on: boolean) {
+    X.on = on;
+    const b = $('tdXray');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+    $('tdXrayBar').hidden = !on;
+    if (!on) {
+      fx.group.visible = false;
+      cylsEl.hidden = true;
+    }
+    if (ready) applyGhost();
+    if (on) {
+      if (S.inspect) exitInspect();
+      benchView = false;
+      $('tdView').textContent = 'Look at the bench';
+      // from the exhaust side (the fuel rail is on the other), far enough back that all six fit a narrow phone view
+      const tgt = new THREE.Vector3(0.05, 0.36, 0);
+      fly(new THREE.Vector3(0.65, 0.36, -1.2).multiplyScalar(Math.max(1, 1.1 / camera.aspect)).add(tgt), tgt);
+    }
+  }
+  $('tdXray').addEventListener('click', () => setXray(!X.on));
+  if (import.meta.env.DEV) (window as unknown as { __tdPhi: (v: number) => void }).__tdPhi = (v: number) => (S.phi = v); // screenshot hook
+  $('tdRun').addEventListener('click', () => {
+    const e = sim();
+    if (!e) return;
+    e.dispatch({ type: 'setKey', key: e.state.running ? 'off' : 'run' });
+    X.paused = false;
+  });
+  $('tdSlow').addEventListener('click', (ev) => {
+    const b = (ev.target as HTMLElement).closest('button[data-s]') as HTMLElement | null;
+    if (!b) return;
+    X.slow = Number(b.dataset.s);
+    $('tdSlow').querySelectorAll('button').forEach((x) => x.classList.toggle('on', x === b));
+  });
+  $('tdPause').addEventListener('click', () => (X.paused = !X.paused));
+  $('tdFire').addEventListener('click', () => {
+    // jump to just before the next cylinder's pilot shot, then let it play
+    const target = 360 - ENGINE_SPEC.injectionBtdc - 18;
+    let best = 720;
+    for (let n = 1; n <= 6; n++) {
+      const d = (((target - cylinderAngle(S.phi, n)) % 720) + 720) % 720;
+      if (d > 1 && d < best) best = d;
+    }
+    S.phi += best;
+  });
+
   // ----- init 3D lazily (when the page is shown) -----
   function init() {
     if (renderer) return;
@@ -845,7 +977,7 @@ export function mountTeardown(root: HTMLElement) {
     const pickAt = (ev: PointerEvent) => {
       const rc = r.domElement.getBoundingClientRect();
       ray.setFromCamera(new THREE.Vector2(((ev.clientX - rc.left) / rc.width) * 2 - 1, -((ev.clientY - rc.top) / rc.height) * 2 + 1), camera);
-      const hit = ray.intersectObjects(world.children, true).find((h) => visibleUp(h.object));
+      const hit = ray.intersectObjects(world.children, true).find((h) => visibleUp(h.object) && !ghosted(h.object));
       lastHit = hit ?? null;
       return hit ? hit.object : null;
     };
@@ -913,7 +1045,8 @@ export function mountTeardown(root: HTMLElement) {
       if (!box3d.offsetParent) return;
       stepAnim(now);
       stepBench(dt);
-      if (S.turning && !S.inspect) {
+      const xrLive = X.on && !S.inspect && ready && stepXray(dt, now);
+      if (S.turning && !S.inspect && !xrLive) {
         if (!crankOn()) {
           S.turning = false;
           $('tdTurn').textContent = 'Turn the crank';
