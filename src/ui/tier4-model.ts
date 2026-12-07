@@ -20,11 +20,13 @@ let model: Promise<THREE.Group> | null = null;
 
 function fetchModel(): Promise<ArrayBuffer> {
   const get = (u: string) => fetch(new URL(u, document.baseURI)).then((r) => {
-    if (!r.ok) throw new Error(String(r.status));
+    // dev servers answer a missing file with the HTML page: treat that as missing too
+    if (!r.ok || (r.headers.get('content-type') ?? '').includes('html')) throw new Error(String(r.status));
     return r;
   });
   // hosts that won't serve .glb (the Claude artifact preview) get the same bytes as base64 text
   return get(TIER4_MODEL)
+    .catch(() => get('../' + TIER4_MODEL)) // pages one folder down (the stand-alone anatomy previews)
     .then((r) => r.arrayBuffer())
     .catch(() => get(TIER4_MODEL + '.b64.txt').then((r) => r.text()).then((t) => Uint8Array.from(atob(t.trim()), (c) => c.charCodeAt(0)).buffer));
 }
