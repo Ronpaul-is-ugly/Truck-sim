@@ -14,6 +14,23 @@ import { loadTier4Engine } from '../ui/tier4-model';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const f0 = (n: number) => Math.round(n).toLocaleString('en-US');
+/** Temperature unit: Fahrenheit by default, Celsius on the toggle; remembered in this browser. */
+const UNIT_KEY = 'tek.tempUnit';
+let unitF = (() => { try { return localStorage.getItem(UNIT_KEY) !== 'C'; } catch { return true; } })();
+const deg = () => (unitF ? '°F' : '°C');
+/** a temperature (°C in the model) in the chosen unit, as a whole number */
+const tU = (c: number) => Math.round(unitF ? c * 1.8 + 32 : c);
+/** a temperature difference */
+const dU = (c: number) => Math.round(unitF ? c * 1.8 : c);
+/** Rewrites "250 °C", "400 to 700 °C" and differences ("100 to 200 °C cooler") in written text. */
+function unitText(s: string): string {
+  if (!unitF) return s;
+  const r5 = (n: number) => (Math.abs(n) >= 100 ? Math.round(n / 5) * 5 : Math.round(n));
+  return s.replace(/(-?\d+)(?: to (-?\d+))? °C( cooler| hotter| of rise)?/g, (_m, a: string, b: string | undefined, d: string | undefined) => {
+    const cv = (x: string) => (d ? r5(+x * 1.8) : +x === 0 ? 32 : r5(+x * 1.8 + 32));
+    return `${cv(a)}${b ? ` to ${cv(b)}` : ''} °F${d ?? ''}`;
+  });
+}
 const ppm = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : n >= 10 ? f0(n) : n.toFixed(1));
 
 export interface AtOpts {
@@ -32,6 +49,7 @@ const MARKUP = (truck: boolean) => `
     <div class="at-lamps" data-r="lamps"></div>
     <div class="ax-tools">
       <label class="ax-xr">X-ray <input data-r="xray" type="range" min="0" max="90" value="12" aria-label="Housing opacity"> Solid</label>
+      <span class="ax-seg" data-r="unit" role="group" aria-label="Temperature unit"><button data-v="F">°F</button><button data-v="C">°C</button></span>
       <span class="ax-seg" data-r="colorBy" role="group" aria-label="Colour the flow by"><button data-v="chem">Chemistry</button><button data-v="temp">Temperature</button></span>
       <span class="ax-seg" data-r="labelMode" role="group" aria-label="Labels"><button data-v="plate">Plate</button><button data-v="pins">Pins</button><button data-v="off">Off</button></span>
       <span class="ax-seg" data-r="views" role="group" aria-label="Views"><button data-v="all">Whole system</button><button data-v="doc">DOC · DPF</button><button data-v="def">DEF · mixer</button><button data-v="scr">SCR · ASC</button></span>
@@ -542,7 +560,7 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
       if (x < 0 || x > W || y < 0 || y > H) return;
       const T = model.st[k].T;
       tempColor(T, tmpC);
-      out += `<div class="at-tag${below ? ' below' : ''}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;--c:#${tmpC.getHexString()}"><b>${f0(T)}°C</b><span>${esc(STATIONS[k].short)}</span></div>`;
+      out += `<div class="at-tag${below ? ' below' : ''}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;--c:#${tmpC.getHexString()}"><b>${tU(T)}${deg()}</b><span>${esc(STATIONS[k].short)}</span></div>`;
     });
     if (out !== lastTags) { tagsEl.innerHTML = out; lastTags = out; }
   }
@@ -561,26 +579,26 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
     const sys = SYS[p.sys];
     card.innerHTML = `
       <div class="ax-cardHead"><span class="ax-num">${p.n}</span><div><h2>${esc(p.name)}</h2><span class="ax-chip c-${sys.col}">${esc(sys.name)}</span></div></div>
-      <p class="ax-what">${esc(p.what)}</p>
+      <p class="ax-what">${esc(unitText(p.what))}</p>
       <div class="ax-live" data-r="live"></div>
       ${p.rx ? '<h3>Reactions here · live</h3><ul class="at-rx" data-r="rx"></ul>' : ''}
       <h3>How it works</h3>
-      <ol>${p.how.map((h) => `<li>${esc(h)}</li>`).join('')}</ol>
+      <ol>${p.how.map((h) => `<li>${esc(unitText(h))}</li>`).join('')}</ol>
       <h3>Check it</h3>
-      <p>${esc(p.check)}</p>
+      <p>${esc(unitText(p.check))}</p>
       <div class="ax-row"><button data-r="focusBtn">Zoom to part</button></div>`;
     q('focusBtn').onclick = () => { controls.autoRotate = false; focusPart(id); };
     updateLive();
   }
   function liveText(id: string): string {
     const m = model, s = m.sensors, S = m.st;
-    const t = (n: number) => `${f0(n)} °C`;
+    const t = (n: number) => `${tU(n)} ${deg()}`;
     switch (id) {
       case 'engine': return m.eng.running ? `${f0(m.eng.rpm)} rpm · load ${f0(m.eng.load * 100)}% · exhaust ${(m.eng.mdot * 3600).toFixed(0)} kg/h · turbo out ${t(S[0].T)}` : 'Engine off';
       case 'hcDoser': return m.hcDosePpm > 50 ? `Dosing fuel: ${ppm(m.hcDosePpm)} ppm C1 into the exhaust${m.faults.has('hcDoser') ? ' (commanded, none arriving)' : ''}` : m.regen !== 'none' ? (m.faults.has('hcDoser') ? 'Commanded on, but no fuel is coming out' : 'Waiting for DOC inlet above 250 °C') : 'Off: only used during a regen';
       case 'noxIn': return `Reads ${f0(s.noxIn)} ppm · actual ${f0(S[0].nox)} ppm`;
       case 'tDocIn': return `Reads ${t(s.tDocIn)}`;
-      case 'tDocOut': return `Reads ${t(s.tDocOut)} · exotherm ${f0(S[1].T - S[0].T)} °C`;
+      case 'tDocOut': return `Reads ${t(s.tDocOut)} · exotherm ${dU(S[1].T - S[0].T)} ${deg()}`;
       case 'doc': return `Brick ${t(m.Tdoc)} · CO ${f0(m.eff.co * 100)}% · HC ${f0(m.eff.hc * 100)}% converted · NO2 out ${f0(S[1].no2f * 100)}% of NOx`;
       case 'dpf': return `Brick ${t(m.Tdpf)} · soot ${m.soot.toFixed(1)} g/L · ash ${m.ash.toFixed(2)} g/L · filtering ${(m.eff.filt * 100).toFixed(1)}%${m.regen !== 'none' ? ' · REGEN' : ''}`;
       case 'dpSensor': return `Reads ${s.dp.toFixed(1)} kPa · soot estimate ${s.sootEst.toFixed(1)} g/L (${f0(s.sootPct)}% of the regen trigger)`;
@@ -601,7 +619,7 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
   function updateLive() {
     if (!selected) return;
     const el = root.querySelector('[data-r="live"]');
-    if (el) el.textContent = liveText(selected);
+    if (el) el.textContent = unitText(liveText(selected));
     const rx = root.querySelector('[data-r="rx"]');
     const p = PARTS[selected];
     if (rx && p.rx) {
@@ -619,8 +637,9 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
     const b = (e.target as Element).closest<HTMLElement>('[data-id]');
     if (b) { select(b.dataset.id!); controls.autoRotate = false; focusPart(b.dataset.id!); }
   });
-  q('legend').innerHTML = SP.map((k) => `<li><i style="--c:${SPECIES[k].col}"></i>${esc(SPECIES[k].name)}</li>`).join('') +
-    '<li class="at-lg2"><i class="at-sw"></i>Temperature mode: blue 100 °C, amber 350 °C, red 600 °C</li>';
+  const renderLegend = () => { q('legend').innerHTML = SP.map((k) => `<li><i style="--c:${SPECIES[k].col}"></i>${esc(SPECIES[k].name)}</li>`).join('') +
+    `<li class="at-lg2"><i class="at-sw"></i>Temperature mode: blue ${tU(100)} ${deg()}, amber ${tU(350)} ${deg()}, red ${tU(600)} ${deg()}</li>`; };
+  renderLegend();
   q('faults').innerHTML = FAULTS.map((f) => `<label class="ax-fault"><input type="checkbox" value="${f.id}"><span><b>${esc(f.name)}</b><small>${esc(f.does)}</small></span></label>`).join('');
   q('faults').addEventListener('change', (e) => {
     const i = e.target as HTMLInputElement;
@@ -638,6 +657,12 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
   };
   segs('duty', (v) => { duty = v as typeof duty; });
   segs('speed', (v) => { speed = Number(v); });
+  segs('unit', (v) => {
+    unitF = v === 'F';
+    try { localStorage.setItem(UNIT_KEY, v); } catch { /* private mode */ }
+    renderLegend(); lastTags = ''; updateReadouts();
+    if (selected) select(selected);
+  });
   segs('colorBy', (v) => { colorBy = v as typeof colorBy; });
   segs('labelMode', (v) => { labelMode = v as typeof labelMode; renderLabels(); });
   segs('views', (v) => { controls.autoRotate = false; goView(v); });
@@ -663,7 +688,7 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
     ambient = 5;
     model.Tpipe = model.Tdoc = model.Tdpf = model.Tmix = model.Tscr = model.Tasc = ambient;
     if (duty !== 'truck') { duty = 'idle'; press('duty', 'idle'); }
-    say('Cold start at 5 °C: watch how long the SCR takes to reach dosing temperature, and NOx going straight through until it does.');
+    say(unitText('Cold start at 5 °C: watch how long the SCR takes to reach dosing temperature, and NOx going straight through until it does.'));
   };
 
   // ---------------- readouts ----------------
@@ -676,8 +701,8 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
       : '<b>Engine off</b>';
     const row = (k: string, v: string, warn = false) => `<dt>${k}</dt><dd class="${warn ? 'warn' : ''}">${v}</dd>`;
     pidEl.innerHTML = [
-      row('DOC inlet temp', `${f0(s.tDocIn)} °C`), row('DOC outlet temp', `${f0(s.tDocOut)} °C`), row('DPF outlet temp', `${f0(s.tDpfOut)} °C`),
-      row('SCR inlet temp', `${f0(s.tScrIn)} °C`), row('SCR outlet temp', `${f0(s.tScrOut)} °C`),
+      row('DOC inlet temp', `${tU(s.tDocIn)} ${deg()}`), row('DOC outlet temp', `${tU(s.tDocOut)} ${deg()}`), row('DPF outlet temp', `${tU(s.tDpfOut)} ${deg()}`),
+      row('SCR inlet temp', `${tU(s.tScrIn)} ${deg()}`), row('SCR outlet temp', `${tU(s.tScrOut)} ${deg()}`),
       row('DPF delta-P', `${s.dp.toFixed(1)} kPa`), row('Soot load (est.)', `${s.sootEst.toFixed(1)} g/L · ${f0(s.sootPct)}%`, s.sootPct > 100),
       row('Regen', m.regen === 'none' ? 'Not active' : m.regen === 'active' ? 'Active (driving)' : 'Parked', m.regen !== 'none'),
       row('7th injector', m.hcDosePpm > 50 ? `${ppm(m.hcDosePpm)} ppm` : 'Off'),
@@ -716,7 +741,7 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
       tempColor(g.T, tmpC);
       const rx = model.reactions.filter((r) => r.where === WHERE[k] && r.rate > 0.05);
       h += `<div class="at-col"><div class="at-colHead"><span>${k + 1}</span>${esc(STATIONS[k].name)}</div>
-        <div class="at-T" style="--c:#${tmpC.getHexString()}">${f0(g.T)}<small>°C</small></div>
+        <div class="at-T" style="--c:#${tmpC.getHexString()}">${tU(g.T)}<small>${deg()}</small></div>
         <dl>${ROWS.map((r) => `<dt>${r.k}</dt><dd>${r.v(g)}${r.bar ? `<i style="--w:${Math.min(100, Math.max(0, r.bar(g) * 100)).toFixed(0)}%;--c:${r.c}"></i>` : ''}</dd>`).join('')}</dl>
         <div class="at-here">${k === 0 ? '<b>Made in the engine</b>' : rx.length ? rx.map((r) => `<span>${esc(r.eq)}</span>`).join('') : '<em>Nothing reacting here now</em>'}</div></div>`;
     });
@@ -743,7 +768,7 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
   }).observe(stage);
 
   labelMode = innerWidth < 720 ? 'pins' : 'plate';
-  press('labelMode', labelMode); press('views', 'all'); press('duty', duty); press('speed', String(speed)); press('colorBy', 'chem'); press('engMode', 'ghost');
+  press('labelMode', labelMode); press('views', 'all'); press('duty', duty); press('speed', String(speed)); press('colorBy', 'chem'); press('engMode', 'ghost'); press('unit', unitF ? 'F' : 'C');
 
   let last = performance.now();
   let acc = 0;
