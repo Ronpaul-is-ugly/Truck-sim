@@ -1,9 +1,11 @@
 // Runtime upgrades to the Tier 4 engine GLB, applied once when it loads (every view that clones it gets them):
 //  * the turbo's compressor and turbine wheels, rebuilt as real blade surfaces (the baked ones were flat boxes), on
 //    nodes marked `turboSpin` so the teardown can spin them;
+//  * the compressor and turbine housings (src/ui/turbo-housings.ts): full scrolls built to fit those wheels;
 //  * the injector nozzles, pulled up so their tips stand about 5 mm proud of the fire deck. The model source
 //    (tools/engine-model/parts_top.py) has the same fix; this keeps the shipped GLB right until it is rebuilt.
 import * as THREE from 'three';
+import { compressorHousing, turbineHousing } from './turbo-housings';
 
 const AXIS_Y = 0.68, AXIS_Z = -0.27; // turbo shaft centerline (model coordinates), along x
 
@@ -175,10 +177,32 @@ export function upgradeTier4(root: THREE.Object3D) {
   root.traverse((o) => {
     if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh);
   });
+  const flagged = (o: THREE.Object3D | null, key: string) => {
+    while (o) {
+      if (o.userData[key] !== undefined) return true;
+      o = o.parent;
+    }
+    return false;
+  };
   const subOf = (o: THREE.Object3D | null) => {
     while (o && o.userData.sub === undefined) o = o.parent;
     return o ? (o.userData.sub as string) : undefined;
   };
+  // housings: the baked castings stopped short of a full scroll; the biggest mesh of each sub-part is the casting
+  const aluCast = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x9c9fa2).convertSRGBToLinear(), metalness: 0.5, roughness: 0.7, side: THREE.DoubleSide });
+  const ironCast = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x5a4136).convertSRGBToLinear(), metalness: 0.45, roughness: 0.82, side: THREE.DoubleSide });
+  for (const [sub, geo, mat] of [['tCompHsg', compressorHousing, aluCast], ['tTurbHsg', turbineHousing, ironCast]] as const) {
+    const own = meshes.filter((m) => subOf(m) === sub && !flagged(m, 'sensor'));
+    const vol = (m: THREE.Mesh) => new THREE.Box3().setFromObject(m).getSize(new THREE.Vector3()).toArray().reduce((a, b) => a * b, 1);
+    const main = own.sort((a, b) => vol(b) - vol(a))[0];
+    if (!main) continue;
+    main.updateWorldMatrix(true, false);
+    const g = geo();
+    g.applyMatrix4(main.matrixWorld.clone().invert());
+    main.geometry.dispose();
+    main.geometry = g;
+    main.material = mat;
+  }
   let comp = false, turb = false;
   for (const m of meshes) {
     const sub = subOf(m);
