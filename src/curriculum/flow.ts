@@ -42,6 +42,7 @@ export interface Lab {
 /** Labs in the order a student should work through them. Whole truck is always last. */
 export const LABS: Lab[] = [
   { tab: 'engine', title: 'Engine lab', areas: ['engine'], read: ['eng-principles', 'eng-head', 'eng-block', 'eng-diagnosis'] },
+  { tab: 'after', title: 'Aftertreatment lab', areas: ['engine'], read: ['eng-emissions'] },
   { tab: 'circuits', title: 'Circuits lab', areas: ['electrical'], read: ['elec-ohm', 'elec-circuits', 'elec-vdrop', 'elec-relays'] },
   { tab: 'bus', title: 'CAN network lab', areas: ['electrical'], read: ['elec-network', 'eng-spn'] },
   { tab: 'air', title: 'Air brakes lab', areas: ['brakes'], read: ['brk-air-supply', 'brk-valves', 'brk-parking', 'brk-troubleshoot'] },

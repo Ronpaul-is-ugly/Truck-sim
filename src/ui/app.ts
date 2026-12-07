@@ -391,16 +391,17 @@ $('loadSel').addEventListener('change',e=>{eng.dispatch({type:'setLoad',load:e.t
 $('roadSel').addEventListener('change',e=>{eng.dispatch({type:'setRoad',road:e.target.value});});
 $('btnBrake').addEventListener('click',()=>{if(S.ctrl.key==='run'&&S.mphAct>1){eng.dispatch({type:'brake'});updateCtrlUI();}});
 // ===================== tab navigation =====================
-const TABNAMES=['learn','circuits','faults','truck','compress','engine','air','drive','scan','meter','bus','codes','reference'];
+const TABNAMES=['learn','circuits','faults','truck','compress','engine','air','drive','after','scan','meter','bus','codes','reference'];
 // Each system is its own page; the shop tools (scan tool, compression tester, fault injection, codes) are tabs of
 // the Whole truck page, so they are used on the same whole-truck jobs. One SimEngine behind all of them.
-const PAGEOF={learn:'learn',circuits:'circuits',truck:'truck',engine:'engine',air:'air',drive:'drive',meter:'truck',bus:'can',scan:'truck',compress:'truck',faults:'truck',codes:'truck',reference:'truck'};
+const PAGEOF={learn:'learn',circuits:'circuits',truck:'truck',engine:'engine',air:'air',drive:'drive',after:'after',meter:'truck',bus:'can',scan:'truck',compress:'truck',faults:'truck',codes:'truck',reference:'truck'};
 const PAGES={learn:['Technician course','Diesel engine and truck systems, organized on the ASE medium/heavy truck test areas'],
   circuits:['Circuits lab','Build, measure and break 12 V and 24 V truck circuits with the multimeter, test every component, and practise the maths'],
   truck:['Whole truck diagnosis','One truck model, every system: set faults anywhere on it, then find them with the scan tool, multimeter and compression tester'],
   engine:['Engine lab','Teardown, X-ray, live engine systems and hands-on mechanical checks on a Tier 4 inline six'],
   air:['Air brakes lab','Compressor, governor, dryer, tanks, foot valve, relay valve and chambers on the same truck'],
   drive:['Powertrain lab','Clutch, 10-speed transmission, driveshaft, inter-axle and wheel differentials on the same truck'],
+  after:['Aftertreatment lab','DOC, DPF, DEF dosing, SCR and ammonia slip catalyst in 3D: exhaust flow, temperatures and the chemistry at each step'],
   meter:['Electrical · multimeter','Circuits, sensors and harness diagnosis on the 3D engine and chassis'],
   can:['CAN network lab','The truck network, the instrument cluster and every frame on the bus']};
 function showTab(t){
