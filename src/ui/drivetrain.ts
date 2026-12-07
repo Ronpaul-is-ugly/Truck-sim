@@ -91,7 +91,7 @@ sec.innerHTML = `
   <div class="status" id="dtStatus"></div>
 </section>
 <div class="row r2">
-  <section class="panel" style="--c:var(--amber)">
+  <section class="panel" style="--c:var(--amber)" id="dtFlowPanel">
     <h2>Follow the power · gears and torque</h2>
     <div id="dtFlow"></div>
     <h3 style="margin-top:14px">The 10 gears (5-speed main box × 2-speed range)</h3>

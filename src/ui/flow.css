@@ -1,0 +1,16 @@
+/* Learning path: lab strips, next-lab links and concept models shown inside lessons */
+.flowStrip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:12px 16px}
+.flowStep{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.flowRead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:13.5px}
+.flowRead .lab{margin:0}
+.flowRead a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line2)}
+.flowRead a:hover{border-bottom-color:var(--ink)}
+.flowNext{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 4px;padding:14px 16px;border:1px solid var(--line2)}
+.flowGo{color:var(--ink);text-decoration:none;font-weight:500}
+.flowGo:hover{text-decoration:underline}
+.row.r2>:only-child,.row.top2>:only-child{grid-column:1/-1}
+.lnModels{display:flex;flex-direction:column;gap:14px;margin:16px 0 6px}
+.lnModel>.lnModelTag{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.lnModel .lnModelPanel{margin-bottom:0}
+.lnLab{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px;padding:9px 12px;border:1px solid var(--line2);font-size:13px}
+.lnLab a{color:var(--ink);font-weight:500}

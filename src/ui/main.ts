@@ -13,3 +13,4 @@ import './truck-meter';
 import '../design/tek-sim.css';
 import { initTheme } from '../design/theme';
 initTheme();
+import './flow';
