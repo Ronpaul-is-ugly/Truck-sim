@@ -12,6 +12,7 @@ import { buildModel, type LineDef } from './model';
 import { ALL_GLASS, CIRC, updateGases } from './kit';
 import { PARTS, ORDER, SYS } from './info';
 import { Practice, JOBS, CIRC_NAME, type Mode } from './practice';
+import { VALVES, VALVE_OF, liveState } from './valves';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const fmt = (p: number) => `${Math.round(p)} psi`;
@@ -63,6 +64,7 @@ const MARKUP = (embedded: boolean) => `
     </section>
     <section class="ax-prac" data-r="prac"></section>
     <section class="ax-card" data-r="card"></section>
+    <section class="ax-sec ax-valves" data-r="valves"></section>
     <details class="ax-sec" data-r="faultsWrap">
       <summary>Faults to try</summary>
       <div data-r="faults"></div>
@@ -336,20 +338,32 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
   // name tags on the ports that matter right now: selected, hovered, and where it can go
   const ptags = q('ptags');
   function renderPortTags() {
-    if (!practice.active) { if (ptags.innerHTML) ptags.innerHTML = ''; return; }
     const W = stage.clientWidth, H = stage.clientHeight;
-    const show = new Map<number, string>();
-    for (const id of practice.glowing()) show.set(id, 'tgt');
-    if (practice.sel) show.set(practice.sel.id, 'sel');
-    if (hoverPort !== null && !show.has(hoverPort)) show.set(hoverPort, 'hov');
-    const items: { p: (typeof practice.ports)[number]; kind: string; x: number; y: number; ty: number }[] = [];
-    for (const [id, kind] of show) {
-      const p = practice.ports[id];
-      if (!p || !p.mesh.visible) continue;
-      tmp.copy(p.pos).project(camera);
-      if (tmp.z > 1 || tmp.z < -1) continue;
+    const items: { kind: string; html: string; c: string; x: number; y: number; ty: number }[] = [];
+    const put = (pos: THREE.Vector3, kind: string, html: string, c: string) => {
+      tmp.copy(pos).project(camera);
+      if (tmp.z > 1 || tmp.z < -1) return;
       const x = (tmp.x * 0.5 + 0.5) * W, y = (-tmp.y * 0.5 + 0.5) * H;
-      items.push({ p, kind, x, y, ty: y });
+      items.push({ kind, html, c, x, y, ty: y });
+    };
+    if (practice.active) {
+      const show = new Map<number, string>();
+      for (const id of practice.glowing()) show.set(id, 'tgt');
+      if (practice.sel) show.set(practice.sel.id, 'sel');
+      if (hoverPort !== null && !show.has(hoverPort)) show.set(hoverPort, 'hov');
+      for (const [id, kind] of show) {
+        const p = practice.ports[id];
+        if (!p || !p.mesh.visible) continue;
+        const c = practice.circsOf(p)[0] as keyof typeof CIRC;
+        const lead = kind === 'sel' ? 'From' : kind === 'tgt' ? 'To' : '';
+        put(p.pos, kind, `${lead ? `<i>${lead}</i>` : ''}${esc(p.name)}`, CIRC[c]?.lt ?? '#fff');
+      }
+    } else if (valveId && selected === valveId) {
+      // the valve guide: every port of the chosen valve, numbered like the casting
+      VALVE_OF[valveId].ports.forEach((vp, i) => {
+        const at = portAt(vp.at);
+        if (at) put(at.pos, vPortSel === i ? 'sel' : 'vp', `${vp.num ? `<i>${esc(vp.num)}</i>` : ''}${esc(vp.name)}`, at.c);
+      });
     }
     // ports at one valve sit close together: stack their tags so none hides another
     items.sort((a, b) => a.y - b.y);
@@ -358,12 +372,63 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
     });
     let out = '';
     for (const it of items) {
-      const c = practice.circsOf(it.p)[0] as keyof typeof CIRC;
-      const lead = it.kind === 'sel' ? 'From' : it.kind === 'tgt' ? 'To' : '';
-      out += `<div class="ax-ptag k-${it.kind}${it.x > W * 0.55 ? ' flip' : ''}" style="left:${it.x.toFixed(0)}px;top:${it.ty.toFixed(0)}px;--c:${CIRC[c]?.lt ?? '#fff'}">${lead ? `<i>${lead}</i>` : ''}${esc(it.p.name)}</div>`;
+      out += `<div class="ax-ptag k-${it.kind}${it.x > W * 0.55 ? ' flip' : ''}" style="left:${it.x.toFixed(0)}px;top:${it.ty.toFixed(0)}px;--c:${it.c}">${it.html}</div>`;
     }
-    if (out !== ptags.innerHTML) ptags.innerHTML = out;
+    if (out !== lastTags) { ptags.innerHTML = out; lastTags = out; }
   }
+  let lastTags = '';
+  /** Where a valve guide port is on the model, and its circuit color. */
+  function portAt(at?: string): { pos: THREE.Vector3; c: string } | null {
+    if (!at) return null;
+    const [kind, id, end] = at.split(':');
+    if (kind === 'vent') { const vv = B.vents[id]; return vv ? { pos: vv.p, c: '#d9d9d9' } : null; }
+    const l = B.lines.find((x) => x.id === id);
+    return l ? { pos: l.curve.getPointAt(end === '1' ? 1 : 0), c: CIRC[l.circ].lt } : null;
+  }
+
+  // ---------------- valves and ports ----------------
+  let valveId: string | null = null;
+  let vPortSel: number | null = null;
+  const valvesEl = q('valves');
+  function renderValves() {
+    const g = valveId ? VALVE_OF[valveId] : null;
+    const name = (id: string) => PARTS[id].short ?? PARTS[id].name;
+    valvesEl.innerHTML = `<h3>Valves and ports</h3>
+      <p class="ax-sm">Pick a valve to see each port, what its line goes to, and what the parts inside do. Port numbers are the usual casting stamps: 1 supply, 2 delivery, 3 exhaust, 4 control. Makers vary, so read the casting.</p>
+      <div class="ax-vchips">${VALVES.map((v) => `<button data-valve="${v.part}" aria-pressed="${v.part === valveId}">${esc(name(v.part))}</button>`).join('')}</div>
+      ${g ? `<h4 class="ax-vname"><span>${PARTS[g.part].n}</span>${esc(PARTS[g.part].name)}</h4>
+      <div class="ax-lab">Ports${selected === g.part ? ' · tagged on the model' : ''}</div>
+      <ul class="ax-vports">${g.ports.map((vp, i) => `<li><button data-vport="${i}" class="${vPortSel === i ? 'on' : ''}" ${vp.at ? '' : 'data-noloc="1"'}><span class="ax-pn">${esc(vp.num ?? '·')}</span><span><b>${esc(vp.name)}</b><small>${esc(vp.to)}</small></span></button></li>`).join('')}</ul>
+      <div class="ax-lab">Inside the valve</div>
+      <ol class="ax-vstates">${g.states.map((st, i) => `<li data-vstate="${i}"><b>${esc(st.name)}</b><em>Now</em><p>${esc(st.inside)}</p><p class="ax-vpath"><span>Air path</span> ${esc(st.path)}</p></li>`).join('')}</ol>
+      <p class="ax-sm ax-vtry">Work the pedal, key and knobs to watch the Now marker move between states.</p>` : ''}`;
+    updateValveLive();
+  }
+  function updateValveLive() {
+    if (!valveId) return;
+    const n = liveState(VALVE_OF[valveId], view);
+    valvesEl.querySelectorAll<HTMLElement>('[data-vstate]').forEach((li) => li.classList.toggle('now', Number(li.dataset.vstate) === n));
+  }
+  valvesEl.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    const vb = t.closest<HTMLElement>('[data-valve]');
+    if (vb) {
+      const id = vb.dataset.valve!;
+      stopTurntable();
+      valveId = id; vPortSel = null;
+      select(id); focusPart(id);
+      return;
+    }
+    const pb = t.closest<HTMLElement>('[data-vport]');
+    if (pb && valveId) {
+      const i = Number(pb.dataset.vport);
+      vPortSel = vPortSel === i ? null : i;
+      if (selected !== valveId) select(valveId);
+      const at = portAt(VALVE_OF[valveId].ports[i].at);
+      if (at && vPortSel !== null) lookAt(at.pos);
+      renderValves();
+    }
+  });
 
   // camera tween
   let tween: null | { t: number; p0: THREE.Vector3; p1: THREE.Vector3; c0: THREE.Vector3; c1: THREE.Vector3 } = null;
@@ -453,6 +518,8 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
     selected = id;
     paint();
     for (const li of root.querySelectorAll<HTMLElement>('[data-r="key"] [data-id]')) li.classList.toggle('on', li.dataset.id === id);
+    if (id && VALVE_OF[id] && id !== valveId) { valveId = id; vPortSel = null; }
+    renderValves();
     if (!id) {
       card.innerHTML = `<p class="ax-hint">Click any part on the model, a label, or a number in the key to see what it does and how it works.</p>`;
       return;
@@ -801,7 +868,7 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
     renderLabels();
     renderPortTags();
     acc += dt;
-    if (acc > 0.12) { acc = 0; updateReadouts(); updateLive(); }
+    if (acc > 0.12) { acc = 0; updateReadouts(); updateLive(); updateValveLive(); }
   }
   select(null);
   renderPractice();
