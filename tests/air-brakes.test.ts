@@ -230,6 +230,10 @@ describe('same truck: the air system is tied to the engine, the cluster and the 
     expect(e.state.speedMph).toBeLessThan(0.5);
     e.dispatch({ type: 'setParkBrake', applied: false });
     e.run(5000);
+    // the trailer's spring brakes still hold it until the red trailer supply knob is pushed in too
+    expect(e.state.speedMph).toBeLessThan(0.5);
+    e.dispatch({ type: 'setTrailerSupply', charged: true });
+    e.run(5000);
     expect(e.state.speedMph).toBeGreaterThan(5);
   });
 });

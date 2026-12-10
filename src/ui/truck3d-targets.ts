@@ -59,6 +59,14 @@ export function targetOf(part: string): Tgt | null {
       case 'pinionBearing': return T(['ringpinion'], 'Pinion bearing');
       case 'iadLock': return T(['iad'], 'Inter-axle differential lock');
       case 'axleFluid': return T(['diff', 'ringpinion'], 'Axle oil');
+      // aftertreatment: the exhaust leaves the engine at the turbo outlet (the whole-truck model has no exhaust can yet)
+      case 'doc': return T(['eng:turbo'], 'Diesel oxidation catalyst');
+      case 'hcDoser': return T(['eng:turbo'], '7th injector (HC doser)');
+      case 'dpf': return T(['eng:turbo'], 'Diesel particulate filter');
+      case 'dpfHose': return T(['eng:turbo'], 'DPF delta-P sensor hose');
+      case 'defDoser': return T(['eng:turbo'], 'DEF doser');
+      case 'defFluid': return T(['eng:turbo'], 'DEF tank fluid');
+      case 'scr': return T(['eng:turbo'], 'SCR catalyst');
       default: return T(['eng:block'], p);
     }
   }

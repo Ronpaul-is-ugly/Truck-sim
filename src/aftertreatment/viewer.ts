@@ -37,6 +37,9 @@ export interface AtOpts {
   /** The truck's engine (simulator page). Without it the page runs its own engine duties. */
   truck?: () => EngineIn | null;
   embedded?: boolean;
+  /** The truck's own aftertreatment (it runs inside the shared engine). With it, "This truck" shows that
+   *  model instead of a private copy, and faults go onto the truck's parts. */
+  shared?: { model: AftertreatmentModel; setFault(id: AtFault, on: boolean): void; hasFault(id: AtFault): boolean };
 }
 
 const SPEEDS = [1, 10, 60, 300];
@@ -104,12 +107,17 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // ---------------- model ----------------
-  const model = new AftertreatmentModel();
+  // "This truck" shows the engine's own aftertreatment (stepped by the engine); the what-if duties run a
+  // private copy so they never disturb the truck
+  const local = new AftertreatmentModel();
+  let model = local;
   let duty: 'truck' | DutyId = opts.truck ? 'truck' : 'highway';
+  const useShared = () => duty === 'truck' && !!opts.shared;
+  const pickModel = () => { model = useShared() ? opts.shared!.model : local; syncFaultBoxes(); };
   let speed = 10;
   let ambient = 20;
   // start warm on the highway so there is something to see
-  model.Tpipe = 370; model.Tdoc = 368; model.Tdpf = 362; model.Tmix = 355; model.Tscr = 350; model.Tasc = 345; model.nh3Store = 1.2;
+  local.Tpipe = 370; local.Tdoc = 368; local.Tdpf = 362; local.Tmix = 355; local.Tscr = 350; local.Tasc = 345; local.nh3Store = 1.2;
   const engineIn = (): EngineIn => {
     if (duty === 'truck') {
       const e = opts.truck?.();
@@ -118,7 +126,7 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
     }
     return dutyEngine(duty, ambient);
   };
-  for (let i = 0; i < 20; i++) model.step(0.5, engineIn());
+  for (let i = 0; i < 20; i++) local.step(0.5, engineIn());
 
   // ---------------- renderer ----------------
   const stage = q('stage');
@@ -643,8 +651,15 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
   q('faults').innerHTML = FAULTS.map((f) => `<label class="ax-fault"><input type="checkbox" value="${f.id}"><span><b>${esc(f.name)}</b><small>${esc(f.does)}</small></span></label>`).join('');
   q('faults').addEventListener('change', (e) => {
     const i = e.target as HTMLInputElement;
-    if (i.checked) model.faults.add(i.value as AtFault); else { model.faults.delete(i.value as AtFault); if (i.value === 'docFace' || i.value === 'hcDoser') model.codesLatched.delete('doc'); }
+    const id = i.value as AtFault;
+    if (useShared()) { opts.shared!.setFault(id, i.checked); return; }
+    if (i.checked) model.faults.add(id); else { model.faults.delete(id); if (id === 'docFace' || id === 'hcDoser') model.codesLatched.delete('doc'); }
   });
+  /** Tick the boxes for the faults the shown model has (the truck's can be set from other pages too). */
+  function syncFaultBoxes() {
+    for (const b of q('faults').querySelectorAll<HTMLInputElement>('input')) b.checked = useShared() ? opts.shared!.hasFault(b.value as AtFault) : model.faults.has(b.value as AtFault);
+  }
+  pickModel();
 
   // ---------------- controls ----------------
   const press = (r: string, v: string) => { for (const x of q(r).querySelectorAll<HTMLElement>('button')) x.setAttribute('aria-pressed', String(x.dataset.v === v)); };
@@ -655,7 +670,7 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
       cb(b.dataset.v!);
     });
   };
-  segs('duty', (v) => { duty = v as typeof duty; });
+  segs('duty', (v) => { duty = v as typeof duty; pickModel(); });
   segs('speed', (v) => { speed = Number(v); });
   segs('unit', (v) => {
     unitF = v === 'F';
@@ -679,7 +694,7 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
   const say = (s: string) => { msg = s; msgEl.textContent = s; };
   q('parked').onclick = () => {
     if (model.regen === 'parked') { model.stopRegen('Parked regen stopped by the technician.'); say(model.regenMsg); return; }
-    if (duty !== 'truck' && duty !== 'idle') { duty = 'idle'; press('duty', 'idle'); model.eng = dutyEngine('idle', ambient); }
+    if (duty !== 'truck' && duty !== 'idle') { duty = 'idle'; press('duty', 'idle'); pickModel(); model.eng = dutyEngine('idle', ambient); }
     say(model.requestParked());
   };
   q('soot').onclick = () => { model.setSoot(Math.min(14, model.soot + 2)); say(`Skipped ahead: soot load now ${model.soot.toFixed(1)} g/L (about ${f0(2 / 0.25)} hours of city driving).`); };
@@ -687,7 +702,7 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
   q('cold').onclick = () => {
     ambient = 5;
     model.Tpipe = model.Tdoc = model.Tdpf = model.Tmix = model.Tscr = model.Tasc = ambient;
-    if (duty !== 'truck') { duty = 'idle'; press('duty', 'idle'); }
+    if (duty !== 'truck') { duty = 'idle'; press('duty', 'idle'); pickModel(); }
     say(unitText('Cold start at 5 °C: watch how long the SCR takes to reach dosing temperature, and NOx going straight through until it does.'));
   };
 
@@ -771,15 +786,19 @@ export function createAftertreatment(root: HTMLElement, opts: AtOpts = {}) {
   press('labelMode', labelMode); press('views', 'all'); press('duty', duty); press('speed', String(speed)); press('colorBy', 'chem'); press('engMode', 'ghost'); press('unit', unitF ? 'F' : 'C');
 
   let last = performance.now();
+  let lastSync = 0;
   let acc = 0;
   function frame(now: number) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (!visible || !stage.offsetParent) return;
     // the chemistry runs at the chosen time rate; the drawn flow stays in real (slow-motion) time
-    let left = dt * speed;
-    const e = engineIn();
-    while (left > 1e-6) { const d = Math.min(0.5, left); model.step(d, e); left -= d; }
+    // (the truck's own aftertreatment is stepped by the truck, at the truck's pace)
+    if (!useShared()) {
+      let left = dt * speed;
+      const e = engineIn();
+      while (left > 1e-6) { const d = Math.min(0.5, left); model.step(d, e); left -= d; }
+    } else if (now - lastSync > 1000) { lastSync = now; syncFaultBoxes(); }
     B.update(model, dt, now);
     stepParticles(dt);
     stepHc(dt);

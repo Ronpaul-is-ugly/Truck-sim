@@ -352,6 +352,7 @@ $('egMode').addEventListener('click', (ev) => {
   if (e.state.key !== 'run') e.dispatch({ type: 'setKey', key: 'run' });
   const r = e.dispatch({ type: 'setParkBrake', applied: false });
   if (r.text) logCheck('Park brake', r.text);
+  else if (!e.state.driver.trailerSupply) e.dispatch({ type: 'setTrailerSupply', charged: true });
   e.dispatch({ type: 'setLoad', load: m === 'grade' ? 'grade' : 'loaded' });
   e.dispatch({ type: 'setTargetSpeed', mph: m === 'grade' ? 50 : 62 });
 });

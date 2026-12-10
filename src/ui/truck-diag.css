@@ -19,6 +19,10 @@
 .tdRv{fill:var(--k-15);font:500 12px var(--f-mono)}
 .tdCodeBox{fill:var(--red-tint);stroke:var(--red)}
 .tdCodeT{fill:var(--red-lt);font:600 10px var(--f-mono)}
+.tdLoads{width:100%;border-collapse:collapse;font-size:13px}
+.tdLoads td{padding:3px 0;border-bottom:1px solid var(--line)}
+.tdLoads td:first-child{color:var(--muted);padding-right:10px;white-space:nowrap}
+.tdLoads td:last-child{font-family:var(--f-mono);text-align:right}
 .tdLinks{margin:0;padding-left:22px;font-size:13.5px}
 .tdLinks li{padding:5px 0;border-bottom:1px solid var(--line)}
 .tdLinks li::marker{color:var(--amber);font-family:var(--f-mono);font-weight:600}

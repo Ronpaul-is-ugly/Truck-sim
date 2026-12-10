@@ -18,6 +18,9 @@ import { AIR_FAULTS } from './data/airbrakes';
 import { DRIVETRAIN_FAULTS } from './data/drivetrain';
 import { AIR_SPEC } from './physics/airbrakes';
 import { POWER_SPEC } from './physics/charging';
+import { BACKPRESSURE } from './physics/powertrain';
+import { AT_PARTS } from './physics/aftertreatment';
+import { FAULTS as AT_FAULT_LIST } from './physics/aftertreatment-chem';
 
 export type SystemId = 'engine' | 'electrical' | 'brakes' | 'powertrain' | 'aftertreatment' | 'network';
 
@@ -132,6 +135,8 @@ export function truckStatus(e: SimEngine): SystemStatus[] {
     const level: Level = keyOff ? 'off' : (s.key === 'run' && !s.running) || o.protect || o.limp ? 'fault' : sym.length || n('engine') ? 'warn' : 'ok';
     out.push({ id: 'engine', name: SYSTEM_NAME.engine, level, codes: n('engine'), symptoms: sym, readings: [
       ['Engine', s.running ? `${Math.round(s.rpm)} rpm` : 'stopped'], ['Coolant', `${F(s.coolantC)} °F`], ['Oil', s.running ? `${Math.round(s.oilKpa * 0.145)} psi` : '0 psi'],
+      ['Load', s.running ? `${Math.round(s.load * 100)} %` : '0 %'], ['Fuel', `${(s.fuelRateLph / 3.785).toFixed(1)} gal/h`],
+      ['Accessories', s.running ? `${Math.round(s.accessories.totalNm)} N·m${s.accessories.fanEngaged ? ' · fan on' : ''}` : '0 N·m'],
     ] });
   }
   // ---- brakes ----
@@ -147,6 +152,8 @@ export function truckStatus(e: SimEngine): SystemStatus[] {
     const level: Level = keyOff ? 'off' : lo < AIR_SPEC.lowAirWarningPsi || s.air.parkPopped ? 'fault' : sym.length || n('brakes') ? 'warn' : 'ok';
     out.push({ id: 'brakes', name: SYSTEM_NAME.brakes, level, codes: n('brakes'), symptoms: sym, readings: [
       ['Primary', `${Math.round(s.airPrimaryPsi)} psi`], ['Secondary', `${Math.round(s.airSecondaryPsi)} psi`], ['ABS', e.outputs.abs.absEnabled ? 'ready' : 'OFF'],
+      ['Compressor', s.air.compressorLoaded && s.running ? `pumping · ${Math.round(s.accessories.compressorNm)} N·m` : 'unloaded'],
+      ...(s.air.trailer.connected ? [['Trailer tank', `${Math.round(s.air.trailer.tankPsi)} psi`] as [string, string]] : []),
     ] });
   }
   // ---- powertrain ----
@@ -170,9 +177,13 @@ export function truckStatus(e: SimEngine): SystemStatus[] {
     if (s.conditions.dpf !== 'normal') sym.push(s.conditions.dpf === 'plugged' ? 'DPF plugged: derate' : 'DPF loaded with soot: regen needed');
     if (s.defLevelPct < 10) sym.push('DEF low');
     if (e.outputs.acm.inducementCapMph < 100) sym.push(`Inducement: speed limited to ${e.outputs.acm.inducementCapMph} mph`);
+    const x = s.exhaust;
+    if (x.regen !== 'none') sym.push(x.regen === 'parked' ? 'Parked regen running' : 'Active regen running');
+    if (s.running && x.scrInC > 260 && s.noxInPpm > 100 && s.noxOutPpm > s.noxInPpm * 0.5) sym.push('NOx going through the SCR');
     const level: Level = keyOff ? 'off' : s.conditions.dpf === 'plugged' || e.outputs.acm.inducementCapMph < 100 ? 'fault' : sym.length || n('aftertreatment') ? 'warn' : 'ok';
     out.push({ id: 'aftertreatment', name: SYSTEM_NAME.aftertreatment, level, codes: n('aftertreatment'), symptoms: sym, readings: [
-      ['DPF ΔP', `${s.dpfDeltaPKpa.toFixed(1)} kPa`], ['DEF', `${Math.round(s.defLevelPct)} %`], ['NOx out', `${Math.round(s.noxOutPpm)} ppm`],
+      ['DPF ΔP', `${s.dpfDeltaPKpa.toFixed(1)} kPa`], ['DEF', `${Math.round(s.defLevelPct)} %`], ['NOx in / out', `${Math.round(s.noxInPpm)} / ${Math.round(s.noxOutPpm)} ppm`],
+      ['DOC out', `${Math.round(x.docOutC)} °C`], ['Soot', `${x.sootGL.toFixed(1)} g/L`],
     ] });
   }
   // ---- network ----
@@ -242,6 +253,17 @@ export function truckLinks(e: SimEngine): Link[] {
 
   // aftertreatment → engine
   if (s.running && (s.conditions.dpf === 'plugged' || e.outputs.acm.inducementCapMph < 100)) L.push({ from: 'aftertreatment', to: 'engine', text: e.outputs.acm.inducementCapMph < 100 ? `Inducement: speed limited to ${e.outputs.acm.inducementCapMph} mph` : 'DPF plugged: the ECM derates the engine' });
+
+  else if (s.running && s.exhaust.dpKpa > BACKPRESSURE.freeKpa + 2) L.push({ from: 'aftertreatment', to: 'engine', text: `Exhaust back pressure ${s.exhaust.dpKpa.toFixed(1)} kPa across the DPF: the engine works harder and burns more fuel` });
+  if (s.exhaust.regen === 'parked') L.push({ from: 'aftertreatment', to: 'engine', text: 'Parked regen: the ACM holds the engine at high idle and doses fuel to heat the DOC' });
+
+  // brakes → engine: a loaded compressor or other accessories pulling on the crankshaft
+  if (s.running && s.accessories.extraNm > 15) {
+    const a = s.accessories, big = [['air compressor', a.compressorNm - 3], ['alternator', a.altNm - 25], ['fan clutch', a.fanEngaged ? a.fanNm : 0], ['A/C', a.acNm], ['PTO', a.ptoNm]] as [string, number][];
+    const top = big.sort((x, y) => y[1] - x[1])[0];
+    if (top[0] === 'alternator') L.push({ from: 'electrical', to: 'engine', text: `The alternator is putting out ${Math.round(s.power.altA)} A and dragging the engine (${Math.round(a.altNm)} N·m)` });
+    else if (top[0] === 'air compressor' && top[1] > 15 && s.air.supplyPsi < AIR_SPEC.governorCutOut - 25) L.push({ from: 'brakes', to: 'engine', text: `The air compressor is loaded at ${Math.round(s.air.supplyPsi)} psi and can't catch up: a steady extra load on the engine` });
+  }
 
   // network → a module that has power but can't be heard
   if (!lowV) for (const m of silent) if (!browned(m.ecu)) L.push({ from: 'network', to: MODULE_SYSTEM[m.ecu] ?? 'electrical', text: `${m.name} not heard on the bus although the supply voltage is fine` });
@@ -316,12 +338,33 @@ const CROSS: TruckFault[] = [
     found: 'High DPF differential pressure: the ACM reports the filter plugged and the ECM derates the engine. The engine itself is fine; clean or regenerate the DPF.' },
 ];
 
+/** Aftertreatment jobs: the parts of the exhaust system the aftertreatment model knows (AT_PARTS). */
+const AT_JOBS: Record<string, { complaint: string; victims: SystemId[] }> = {
+  docFace: { complaint: 'Regen lamp keeps coming back and the truck smells of raw fuel at the stack.', victims: ['engine'] },
+  hcDoser: { complaint: 'DPF lamp on. A parked regen runs for a while, then quits on its own.', victims: [] },
+  dpfCrack: { complaint: 'Black soot around the tailpipe, and a DPF pressure code. It drives normally.', victims: [] },
+  dpHose: { complaint: 'DPF pressure code. The truck never seems to regen any more.', victims: [] },
+  doserStuck: { complaint: 'Check engine lamp, SCR code. The DEF level hardly goes down.', victims: [] },
+  defQuality: { complaint: 'SCR efficiency code a week after the driver topped up the DEF at a farm stand.', victims: [] },
+  scrAged: { complaint: 'SCR efficiency code. The DPF had an uncontrolled regen last month.', victims: [] },
+  noxInDrift: { complaint: 'Ammonia smell at the stack and an inlet NOx code.', victims: [] },
+};
+const AT_FAULTS: TruckFault[] = AT_FAULT_LIST.map((f) => {
+  const p = AT_PARTS.find((x) => x.at === f.id)!;
+  return {
+    id: 'at.' + f.id, system: 'aftertreatment' as SystemId, cross: AT_JOBS[f.id].victims.length > 0, label: f.name,
+    complaint: AT_JOBS[f.id].complaint, faults: [{ part: p.part, kind: p.kind, value: p.kind === 'drift' ? 1.45 : undefined }],
+    victims: AT_JOBS[f.id].victims, found: f.does,
+  };
+});
+
 /** All the truck's faults as whole-truck jobs: the cross-system ones above plus every system's own list. */
 export const TRUCK_FAULTS: TruckFault[] = [
   ...CROSS,
   ...ENGINE_FAULTS.map((f) => ({ id: 'eng.' + f.id, system: 'engine' as SystemId, cross: false, label: f.label, complaint: f.complaint, faults: f.faults, victims: [] as SystemId[], found: f.found })),
   ...AIR_FAULTS.map((f) => ({ id: 'air.' + f.id, system: 'brakes' as SystemId, cross: false, label: f.label, complaint: f.complaint, faults: f.faults, victims: [] as SystemId[], found: f.found })),
   ...DRIVETRAIN_FAULTS.map((f) => ({ id: 'dt.' + f.id, system: 'powertrain' as SystemId, cross: false, label: f.label, complaint: f.complaint, faults: f.faults, victims: [] as SystemId[], found: f.found })),
+  ...AT_FAULTS,
 ];
 
 /** Put a whole-truck fault on the engine. Returns the fault ids (for the instructor view). */

@@ -153,7 +153,7 @@ export class ScanTool {
     this.host.log('scan.cylinderCutout', {}, drops);
     return drops;
   }
-  /** Parked regen request to the ACM. Returns the ACM's answer code: 0 started, 1 not needed, 2 refused, null no answer. */
+  /** Parked regen request to the ACM. Returns the ACM's answer code: 0 started, 1 not needed, 2 refused (too much soot), 3 refused (truck moving), null no answer. */
   parkedRegen(): number | null {
     this.inbox = [];
     this.send({ id: 0x18ef3df9, pgn: 61184, acr: 'PropA', name: 'Parked regen request', period: 0, bytes: [0x02, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff], decode: 'Proprietary request: parked DPF regeneration' });

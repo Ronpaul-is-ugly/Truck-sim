@@ -230,6 +230,8 @@ function setCtrl(opts: { key?: 'off' | 'on' | 'run'; mph?: number; load?: string
   const e = eng();
   if (opts.key && e.state.key !== opts.key) (vc(`#keySeg button[data-k="${opts.key}"]`) as HTMLButtonElement | null)?.click();
   if (e.state.driver.parkBrake) e.dispatch({ type: 'setParkBrake', applied: false });
+  // the trailer's spring brakes release with the red knob
+  if (!e.state.driver.trailerSupply) e.dispatch({ type: 'setTrailerSupply', charged: true });
   if (opts.load) {
     const s = vc('#loadSel') as HTMLSelectElement | null;
     if (s) {

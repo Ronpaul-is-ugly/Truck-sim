@@ -14,6 +14,7 @@ import { DrivetrainSystem, drivetrainInspect } from './physics/drivetrain';
 import { ChargingSystem, electricalInspect, initialPower } from './physics/charging';
 import { NoxSensors } from './devices/nox';
 import { AccessorySystem } from './physics/accessories';
+import { AftertreatmentSystem } from './physics/aftertreatment';
 import { defaultOutputs, type ModuleOutputs } from './modules/outputs';
 import { Ecm } from './modules/ecm';
 import { Tcm } from './modules/tcm';
@@ -58,6 +59,8 @@ export class SimEngine {
   readonly log = new ActionLog();
   readonly clock: FixedStepClock;
   readonly scenario?: Scenario;
+  /** The DOC / DPF / DEF / SCR model running inside this truck (also drives the Aftertreatment page). */
+  readonly after = new AftertreatmentSystem();
   private systems: System[];
   private t = 0;
   private wiggles: Wiggle[] = [];
@@ -90,6 +93,7 @@ export class SimEngine {
       new DrivetrainSystem(),
       new EngineMechSystem(),
       new AirBrakeSystem(),
+      this.after,
       { id: 'electrical', order: 300, step: () => this.electricalStep() },
       new NoxSensors(this.subnet),
       { id: 'network', order: 400, step: (c) => this.networkStep(c) },

@@ -59,6 +59,9 @@ export const AIR_SPEC = {
   ppvClosePsi: 55,
   /** Tractor protection valve closes the trailer lines below this trailer supply pressure. */
   tpvClosePsi: 45,
+  /** The trailer (whenever the truck isn't bobtail): its reservoir, how fast it charges through the hoses
+   *  and the spring brake valve (free-air in³/s per psi), and its share of the braking when it's hooked up. */
+  trailer: { tankVol: 3000, chargeG: 30, chamberArea: 30, share: 0.4 },
   /** Default leak rate for a tank leak with no size given: psi/min at 100 psi (a big leak: ~55 psi at cruise rpm). */
   defaultLeakPsiPerMin: 360,
   chambers: {
@@ -245,11 +248,42 @@ export class AirBrakeSystem implements System {
 
     // ---- tractor protection valve: trailer supply from the red knob, trailer service from the higher
     // of the two foot valve deliveries; it seals both tractor lines if the trailer supply drops.
-    // (The trailer's own tanks are not modelled: the gladhands are treated as dead-ended.)
     const ts = s.driver.trailerSupply ? parkSupply : 0;
     a.trailerSupplyPsi += (ts - a.trailerSupplyPsi) * (1 - Math.exp(-dt / 0.25));
     const svc = a.trailerSupplyPsi >= AIR_SPEC.tpvClosePsi ? Math.max(a.appPrimaryPsi, a.appSecondaryPsi) : 0;
     a.trailerServicePsi += (svc - a.trailerServicePsi) * k;
+
+    // ---- the trailer: its reservoir charges from the tractor's tanks through the red line (so filling an
+    // empty trailer pulls the tractor's pressure down and loads the compressor), its spring brakes hold off
+    // only while the red line is charged, and its relay valve sends reservoir air to its service chambers
+    // when the blue line signals.
+    const T = AIR_SPEC.trailer, tr = a.trailer;
+    tr.connected = s.driver.load !== 'bobtail';
+    let effortAll = a.brakeEffort;
+    if (tr.connected) {
+      const sup = a.trailerSupplyPsi;
+      if (sup > tr.tankPsi + 0.05) {
+        const flow = Math.min((sup - tr.tankPsi) * T.chargeG * dt, Math.max(0, amount(sup, T.tankVol) - amount(tr.tankPsi, T.tankVol)) * 0.5);
+        takeFromHigher(flow);
+        tr.tankPsi = pressure(amount(tr.tankPsi, T.tankVol) + flow, T.tankVol);
+      }
+      const hTgt = sup >= AIR_SPEC.springReleasePsi - 5 ? Math.min(sup, tr.tankPsi + 20) : 0;
+      tr.holdoffPsi += (hTgt - tr.holdoffPsi) * (1 - Math.exp(-dt / 0.2));
+      tr.springApply = clamp((AIR_SPEC.springReleasePsi - tr.holdoffPsi) / (AIR_SPEC.springReleasePsi - AIR_SPEC.springApplyPsi), 0, 1);
+      const sTgt = Math.min(a.trailerServicePsi, tr.tankPsi);
+      const s0 = tr.servicePsi;
+      tr.servicePsi += (sTgt - s0) * (1 - Math.exp(-dt / 0.15));
+      if (tr.servicePsi > s0) {
+        const used = amount(tr.servicePsi, 2 * (8 + T.chamberArea * 1.5)) - amount(s0, 2 * (8 + T.chamberArea * 1.5));
+        tr.tankPsi = pressure(Math.max(0, amount(tr.tankPsi, T.tankVol) - used), T.tankVol);
+      }
+      const tForce = clamp(Math.max(tr.servicePsi, tr.springApply * 90) / 100, 0, 1);
+      effortAll = clamp(a.brakeEffort * (1 - T.share) + tForce * T.share, 0, 1);
+    } else {
+      tr.tankPsi = tr.holdoffPsi = tr.servicePsi = 0;
+      tr.springApply = 0;
+    }
+    a.brakeEffort = effortAll;
 
     // ---- applied leaks: air lost on the service side while the brakes are applied ----
     const lp = leakRate(F, 'mech.brakeLine.primary');

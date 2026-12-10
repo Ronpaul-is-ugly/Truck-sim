@@ -19,7 +19,7 @@ const fmt = (p: number) => `${Math.round(p)} psi`;
 
 export interface AnatomyOpts {
   /** The air the model shows outside practice. Without one it runs its own model with its own controls. */
-  source?: AirView & { step(dt: number): void };
+  source?: AirView & { step(dt: number): void; setFault?(id: FaultId, on: boolean): void };
   /** Extra word for the hint line. */
   embedded?: boolean;
 }
@@ -593,7 +593,15 @@ export function createAirAnatomy(root: HTMLElement, opts: AnatomyOpts = {}) {
   q('faults').addEventListener('change', (e) => {
     const i = e.target as HTMLInputElement;
     for (const mdl of [local, sandbox]) { if (i.checked) mdl.faults.add(i.value as FaultId); else mdl.faults.delete(i.value as FaultId); }
+    // on the simulator the fault goes on the truck itself, so the gauges, codes and every other page see it
+    opts.source?.setFault?.(i.value as FaultId, i.checked);
   });
+  if (opts.source) {
+    // faults set elsewhere (Whole truck page, an instructor) show here too
+    const tick = () => { for (const b of q('faults').querySelectorAll<HTMLInputElement>('input')) b.checked = opts.source!.hasFault(b.value as FaultId); };
+    tick();
+    setInterval(tick, 1500);
+  }
 
   // local controls
   const segs = (r: string, cb: (v: string) => void) => {

@@ -69,6 +69,46 @@ export interface AirBrakeState {
   trailerServicePsi: number;
   /** The red trailer supply knob popped out on its own because air fell. */
   trailerPopped: boolean;
+  /** The trailer's own air: reservoir, spring brake hold-off, relay valve output to its service chambers. */
+  trailer: TrailerAir;
+}
+
+export interface TrailerAir {
+  /** A trailer is hooked up (any load but bobtail). */
+  connected: boolean;
+  tankPsi: number;
+  holdoffPsi: number;
+  servicePsi: number;
+  /** Trailer spring brakes applying, 0–1. */
+  springApply: number;
+}
+
+/** The exhaust stream: what the engine sends down the pipe and what the aftertreatment does with it
+ *  (physics/aftertreatment.ts). The powertrain writes the flow; the aftertreatment writes the rest. */
+export interface ExhaustState {
+  /** Exhaust mass flow, kg/s (intake air + fuel). */
+  mdotKgS: number;
+  /** Gas temperatures, °C: turbo outlet (DOC inlet), DOC outlet, DPF outlet, SCR inlet, tailpipe. */
+  turboOutC: number;
+  docOutC: number;
+  dpfOutC: number;
+  scrInC: number;
+  tailpipeC: number;
+  /** Soot and ash on the filter, g per litre. */
+  sootGL: number;
+  ashGL: number;
+  /** Filter pressure drop, kPa: the back pressure the engine pushes against. */
+  dpKpa: number;
+  regen: 'none' | 'active' | 'parked';
+  regenMsg: string;
+  /** DEF being dosed, mL/min, and the SCR's NOx conversion, 0–1. */
+  defMlMin: number;
+  scrEff: number;
+}
+
+export function initialExhaust(ambientC = 18): ExhaustState {
+  return { mdotKgS: 0, turboOutC: ambientC, docOutC: ambientC, dpfOutC: ambientC, scrInC: ambientC, tailpipeC: ambientC,
+    sootGL: 2.2, ashGL: 0.4, dpKpa: 0, regen: 'none', regenMsg: '', defMlMin: 0, scrEff: 0 };
 }
 
 /** Real-world conditions that are not faults (a nearly empty DEF tank is not a broken part). */
@@ -139,6 +179,8 @@ export interface TruckState {
   power: PowerState;
   /** The crankshaft load ledger: torque each accessory takes from the engine (physics/accessories.ts). */
   accessories: AccessoryState;
+  /** Exhaust flow, temperatures, soot and back pressure, shared by the engine and the aftertreatment. */
+  exhaust: ExhaustState;
 }
 
 export interface InitialState {
@@ -221,10 +263,15 @@ export function createTruckState(init: InitialState = {}): TruckState {
       trailerSupplyPsi: driver.trailerSupply ? 118 : 0,
       trailerServicePsi: 0,
       trailerPopped: false,
+      trailer: (() => {
+        const on = driver.load !== 'bobtail', psi = on && driver.trailerSupply ? 118 : 0;
+        return { connected: on, tankPsi: on ? 118 : 0, holdoffPsi: psi, servicePsi: 0, springApply: on && !psi ? 1 : 0 };
+      })(),
     },
     engineMech: initialEngineMech(),
     drivetrain: initialDrivetrain(),
     power: initialPower(init.key ?? 'run'),
     accessories: initialAccessories(),
+    exhaust: initialExhaust(conditions.ambientC),
   };
 }
