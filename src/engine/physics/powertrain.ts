@@ -5,6 +5,7 @@ import type { System, SimContext } from '../system';
 import type { FaultSet } from '../faults';
 import type { TruckState } from '../state';
 import type { ModuleOutputs } from '../modules/outputs';
+import { ACC_SPEC } from './accessories';
 
 export const GEARS = [12.8, 9.25, 6.76, 4.9, 3.58, 2.61, 1.89, 1.38, 1.0, 0.73];
 export const AXLE = 3.36;
@@ -56,7 +57,11 @@ export function computeVehicle(s: TruckState, F: FaultSet | null, out: ModuleOut
   s.gearRatio = gear ? GEARS[gear - 1] : 0;
   s.ossRpm = Math.round(oss);
 
-  let rpm = !s.running ? 0 : !gear ? 650 : Math.min(2100, Math.max(700, oss * s.gearRatio));
+  // out of gear the ECM governs idle: it holds the target (raised for a PTO), sagging briefly when an
+  // accessory loads the crankshaft (physics/accessories.ts) and a little under a steady load
+  const acc = s.accessories;
+  const idle = (c.ptoOn ? ACC_SPEC.ptoIdleRpm : 650) - acc.idleDipRpm - ACC_SPEC.droopPerNm * acc.extraNm;
+  let rpm = !s.running ? 0 : !gear ? idle : Math.min(2100, Math.max(700, oss * s.gearRatio));
   if (s.running) {
     rpm += rnd(injBad ? 90 : 10);
     if (has('mech.crankTarget', 'damaged')) rpm += rnd(250);
@@ -66,6 +71,8 @@ export function computeVehicle(s: TruckState, F: FaultSet | null, out: ModuleOut
   const braking = c.brake || s.air.brakeEffort > 0.05;
   let load = !s.running ? 0 : braking ? 0.04 : mph < 2 ? 0.08 : LOADF[c.load] * (0.6 + 0.4 * Math.min(1, mph / 65));
   if (s.accelerating && !braking && s.running) load = Math.min(1, load + 0.25);
+  // whatever the accessories take beyond the usual baseline is load on the engine too
+  if (s.running) load = Math.min(1, load + acc.extraNm / ACC_SPEC.peakNm);
   s.load = load;
   const loadPct = load * 100;
   s.pedalPct = s.running && !braking && !out.ecm.limp ? Math.min(100, loadPct * 0.95 + (mph < 2 ? 0 : 3)) : 0;

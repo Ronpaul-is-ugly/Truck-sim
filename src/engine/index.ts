@@ -29,6 +29,7 @@ export * as catalog from './data/catalog';
 export * as mechanical from './data/mechanical';
 export * as j1939 from './j1939/frames';
 export { buildBits } from './j1939/bits';
+export { ACC_SPEC, baselineNm, type AccessoryState } from './physics/accessories';
 export { POWER_SPEC, ELECTRICAL_CHECKS, crankVolts, type ElectricalCheck, type PowerState } from './physics/charging';
 export {
   SYSTEMS, SYSTEM_NAME, TRUCK_FAULTS, truckCodes, truckStatus, truckLinks, silentModules, systemOfCode, applyTruckFault, scoreTruckJob,

@@ -13,6 +13,7 @@ import { EngineMechSystem, engineInspect } from './physics/enginemech';
 import { DrivetrainSystem, drivetrainInspect } from './physics/drivetrain';
 import { ChargingSystem, electricalInspect, initialPower } from './physics/charging';
 import { NoxSensors } from './devices/nox';
+import { AccessorySystem } from './physics/accessories';
 import { defaultOutputs, type ModuleOutputs } from './modules/outputs';
 import { Ecm } from './modules/ecm';
 import { Tcm } from './modules/tcm';
@@ -84,6 +85,7 @@ export class SimEngine {
 
     const builtIn: System[] = [
       new ChargingSystem(),
+      new AccessorySystem(),
       new PowertrainSystem(),
       new DrivetrainSystem(),
       new EngineMechSystem(),
@@ -206,6 +208,14 @@ export class SimEngine {
         s.driver.trailerSupply = a.charged;
         if (a.charged) s.air.trailerPopped = false;
         return { ok: true };
+      case 'setAccessories': {
+        if (a.ac !== undefined) s.driver.acOn = a.ac;
+        if (a.pto !== undefined) {
+          if (a.pto && (s.speedMph > 1 || !s.running)) return { ok: true, text: s.running ? 'The PTO only engages with the truck stopped.' : 'Start the engine first: the PTO is driven by the engine.' };
+          s.driver.ptoOn = a.pto;
+        }
+        return { ok: true };
+      }
       case 'airCheck':
         return { ok: true, text: airInspect(s, this.faults, a.check) };
       case 'setLocks':

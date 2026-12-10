@@ -2,6 +2,7 @@
 import { initialEngineMech, type EngineMechState } from './physics/enginemech';
 import { initialDrivetrain, type DrivetrainState } from './physics/drivetrain';
 import { initialPower, type PowerState } from './physics/charging';
+import { initialAccessories, type AccessoryState } from './physics/accessories';
 
 export type KeyPos = 'off' | 'on' | 'run';
 export type LoadCase = 'bobtail' | 'loaded' | 'grade';
@@ -23,6 +24,10 @@ export interface DriverInputs {
   iadLock: boolean;
   /** Wheel differential (cross) lock switch. */
   diffLock: boolean;
+  /** A/C switch: the A/C compressor clutch and blower are on. */
+  acOn: boolean;
+  /** PTO engaged (parked only): a hydraulic pump loads the engine and the ECM raises idle. */
+  ptoOn: boolean;
 }
 
 export type Wheel = 'lf' | 'rf' | 'lr' | 'rr';
@@ -132,6 +137,8 @@ export interface TruckState {
   drivetrain: DrivetrainState;
   /** Batteries, alternator, belt, starter and cables (physics/charging.ts). */
   power: PowerState;
+  /** The crankshaft load ledger: torque each accessory takes from the engine (physics/accessories.ts). */
+  accessories: AccessoryState;
 }
 
 export interface InitialState {
@@ -145,7 +152,7 @@ export const DEFAULT_CONDITIONS: Conditions = { defLevelPct: 65, dpf: 'normal', 
 
 /** Simulator 5.5 start-up: key RUN, 62 mph, loaded, dry road. */
 export function createTruckState(init: InitialState = {}): TruckState {
-  const driver: DriverInputs = { setMph: 62, load: 'loaded', road: 'dry', brake: false, brakePedalPct: 0, parkBrake: false, iadLock: false, diffLock: false, ...init.driver } as DriverInputs;
+  const driver: DriverInputs = { setMph: 62, load: 'loaded', road: 'dry', brake: false, brakePedalPct: 0, parkBrake: false, iadLock: false, diffLock: false, acOn: false, ptoOn: false, ...init.driver } as DriverInputs;
   if (init.driver?.trailerSupply === undefined) driver.trailerSupply = !driver.parkBrake && driver.load !== 'bobtail';
   const conditions: Conditions = { ...DEFAULT_CONDITIONS, ...init.conditions };
   return {
@@ -218,5 +225,6 @@ export function createTruckState(init: InitialState = {}): TruckState {
     engineMech: initialEngineMech(),
     drivetrain: initialDrivetrain(),
     power: initialPower(init.key ?? 'run'),
+    accessories: initialAccessories(),
   };
 }

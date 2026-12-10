@@ -20,6 +20,7 @@ export type Action =
   | { type: 'airCheck'; check: AirCheck }
   | { type: 'engineCheck'; check: EngineCheck }
   | { type: 'setLocks'; iad?: boolean; wheel?: boolean }
+  | { type: 'setAccessories'; ac?: boolean; pto?: boolean }
   | { type: 'drivetrainCheck'; check: DrivetrainCheck }
   | { type: 'electricalCheck'; check: ElectricalCheck }
   | { type: 'unplug'; circuit: string; connector: number }

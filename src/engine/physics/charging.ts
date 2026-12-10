@@ -26,6 +26,7 @@
 import type { System, SimContext } from '../system';
 import type { FaultSet } from '../faults';
 import type { TruckState } from '../state';
+import { ACC_SPEC } from './accessories';
 
 export const POWER_SPEC = {
   /** Open-circuit voltage of a fully charged 12 V bank, and at 0 % state of charge. */
@@ -153,7 +154,7 @@ export class ChargingSystem implements System {
       if (alt?.kind === 'damaged') capA *= alt.value ?? 0.5;
     }
     const setV = alt?.kind === 'stuck' ? alt.value ?? 16.3 : P.regulatedV;
-    p.loadA = s.key === 'off' ? 0 : s.running ? P.runLoadA : P.keyOnLoadA;
+    p.loadA = s.key === 'off' ? 0 : (s.running ? P.runLoadA : P.keyOnLoadA) + (s.driver.acOn ? ACC_SPEC.acElecA : 0);
 
     const faulted = powerFaulted(F);
     if (!faulted && p.socPct >= 100) {
