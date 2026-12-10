@@ -4,6 +4,7 @@
 import { SimEngine, catalog, mechanical, j1939, buildBits, SUPPLY_GROUP, ROUTE_3D, TYPE_OF as ENGINE_TYPE_OF } from '../engine';
 import { loadTier4Engine, HARNESS, ENGINE_FRAME_OFFSET, flagUp } from './tier4-model';
 import { buildTruckElectrical } from './truck-elec3d';
+import { buildTruckChassis } from './truck-chassis3d';
 
 // ===================== helpers =====================
 const $=id=>document.getElementById(id);
@@ -395,10 +396,10 @@ $('accSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-a
   $('accMsg').textContent=r.text||'';updateCtrlUI();});
 $('btnBrake').addEventListener('click',()=>{if(S.ctrl.key==='run'&&S.mphAct>1){eng.dispatch({type:'brake'});updateCtrlUI();}});
 // ===================== tab navigation =====================
-const TABNAMES=['learn','circuits','faults','truck','compress','engine','air','drive','after','scan','meter','bus','codes','reference'];
+const TABNAMES=['learn','circuits','faults','truck','compress','engine','air','drive','after','chassis','scan','meter','bus','codes','reference'];
 // Each system is its own page; the shop tools (scan tool, compression tester, fault injection, codes) are tabs of
 // the Whole truck page, so they are used on the same whole-truck jobs. One SimEngine behind all of them.
-const PAGEOF={learn:'learn',circuits:'circuits',truck:'truck',engine:'engine',air:'air',drive:'drive',after:'after',meter:'truck',bus:'can',scan:'truck',compress:'truck',faults:'truck',codes:'truck',reference:'truck'};
+const PAGEOF={learn:'learn',circuits:'circuits',truck:'truck',engine:'engine',air:'air',drive:'drive',after:'after',chassis:'chassis',meter:'truck',bus:'can',scan:'truck',compress:'truck',faults:'truck',codes:'truck',reference:'truck'};
 const PAGES={learn:['Technician course','Diesel engine and truck systems, organized on the ASE medium/heavy truck test areas'],
   circuits:['Circuits lab','Build, measure and break 12 V and 24 V truck circuits with the multimeter, test every component, and practise the maths'],
   truck:['Whole truck diagnosis','One truck model, every system: set faults anywhere on it, then find them with the scan tool, multimeter and compression tester'],
@@ -406,6 +407,7 @@ const PAGES={learn:['Technician course','Diesel engine and truck systems, organi
   air:['Air brakes lab','Compressor, governor, dryer, tanks, foot valve, relay valve and chambers on the same truck'],
   drive:['Powertrain lab','Clutch, 10-speed transmission, driveshaft, inter-axle and wheel differentials on the same truck'],
   after:['Aftertreatment lab','DOC, DPF, DEF dosing, SCR and ammonia slip catalyst in 3D: exhaust flow, temperatures and the chemistry at each step'],
+  chassis:['Suspension & steering lab','Steering gear and linkage, alignment, leaf springs, air ride and its leveling valve, axle mounting, frame and fifth wheel on the same truck'],
   meter:['Electrical · multimeter','Circuits, sensors and harness diagnosis on the 3D engine and chassis'],
   can:['CAN network lab','The truck network, the instrument cluster and every frame on the bus']};
 function showTab(t){
@@ -1683,8 +1685,8 @@ function h3EnvChassis(g){
   // front end: bumper, set-forward axle, taper-leaf springs, steering gear, tie rod, radiator + CAC
   h3box(g,[.14,.32,2.45],[3.18,.86,0],M.stl);
   h3box(g,[.14,.13,1.85],[2.2,.5,0],M.dark);
-  [1,-1].forEach(s=>{for(let k=0;k<4;k++)h3box(g,[1.3-k*0.22,.022,.08],[2.2,.6+k*.024,s*.445],M.dark);h3cyl(g,.04,.2,[2.2,.52,s*.9],'y',M.dark,12);h3cyl(sd,.08,.06,[2.2,.52,s*.84],'z',M.blk,16);});
-  h3rbox(g,[.2,.2,.18],[2.85,.95,.56],M.blk,.03);h3cyl(g,.02,1.6,[2.45,.5,0],'z',M.stl,10);
+  // springs, kingpins, steering gear and linkage: src/ui/truck-chassis3d.ts (end of this function)
+  [1,-1].forEach(s=>{h3cyl(sd,.08,.06,[2.2,.52,s*.84],'z',M.blk,16);});
   h3box(g,[.06,1.0,1.0],[2.66,1.6,0],M.blk);h3box(g,[.05,.95,1.0],[2.74,1.6,0],M.dark);
   // wheels
   // simple driveline, drive axles, wheels and brake chambers; hidden where the detailed model (truck-model.ts) is loaded
@@ -1693,8 +1695,7 @@ function h3EnvChassis(g){
   [1,-1].forEach(s=>wheel(2.2,s*1.02));
   [-4.0,-5.3].forEach(x=>{
     h3cyl(sd,.08,2.0,[x,.52,0],'z',M.dark,16);const d=new THREE.Mesh(new THREE.SphereGeometry(.24,24,16),M.dark);d.position.set(x,.52,0);sd.add(d);h3cyl(sd,.14,.3,[x+.2,.52,0],'x',M.dark,20);
-    [1,-1].forEach(s=>{wheel(x,s*.98);wheel(x,s*1.3);h3cyl(sd,.09,.1,[x+.25,.64,s*.65],'x',M.blk,16);
-      h3cyl(g,.13,.2,[x-.38,.72,s*.45],'y',M.bag,24);h3box(g,[1.05,.08,.1],[x+.1,.62,s*.45],M.dark);h3box(g,[.12,.3,.1],[x+.6,.74,s*.45],M.dark);});
+    [1,-1].forEach(s=>{wheel(x,s*.98);wheel(x,s*1.3);h3cyl(sd,.09,.1,[x+.25,.64,s*.65],'x',M.blk,16);});
   });
   // driveline
   h3rbox(sd,[.75,.42,.42],[0.40,1.18,0],M.alu,.08);
@@ -1714,7 +1715,7 @@ function h3EnvChassis(g){
   [[0.86,'P'],[0.56,'S']].forEach(([y])=>{h3cyl(g,.14,.85,[-2.55,y,.72],'x',M.tank,32);[-2.2,-2.9].forEach(x=>h3torus(g,.142,.012,[x,y,.72],'x',M.dark));h3cyl(g,.015,.05,[-2.55,y-.15,.72],'y',M.stl,8);});
   [-2.25,-2.85].forEach(x=>h3box(g,[.06,.50,.14],[x,.65,.52],M.dark));
   // 5th wheel, mud flaps
-  h3box(g,[.95,.07,.95],[-4.55,1.27,0],M.blk);[1,-1].forEach(s=>{h3box(g,[.6,.12,.1],[-4.55,1.16,s*.42],M.dark);h3box(g,[.01,.55,.6],[-5.78,.5,s*1.13],M.blk);});
+  [1,-1].forEach(s=>{h3box(g,[.01,.55,.6],[-5.78,.5,s*1.13],M.blk);});
   // air lines and other harness looms inside the rails
   [1,-1].forEach(s=>{h3tube(g,[[2.6,.98,s*.425],[-5.7,.98,s*.425]],.008,s>0?h3mat(0x2f6fd0):h3mat(0xc23030),false,8);
     h3tube(g,[[2.6,.9,s*.425],[-5.7,.9,s*.425]],.018,M.blk,false,8);
@@ -1733,6 +1734,8 @@ function h3EnvChassis(g){
   const eg=new THREE.Group();h3EnvEngine(eg,true);eg.position.set(1.65,0.80,0);g.add(eg);
   // batteries, main cables, ground strap, PDC, ECM / ABS feeds, CAN backbone and the 9-pin (src/ui/truck-elec3d.ts)
   buildTruckElectrical(g);
+  // steering, front springs, air ride, leveling valve, torque rods, U-bolts, fifth wheel (src/ui/truck-chassis3d.ts)
+  buildTruckChassis(g);
   const grid=new THREE.GridHelper(20,40,0x1a1a22,0x111116);g.add(grid);
   h3envlab('FRONT ▸',[3.5,1.0,0]);h3envlab('TANDEM DRIVE AXLES',[-4.65,0.25,1.6]);h3envlab('LH FUEL TANK',[-1.0,0.25,1.2]);
   h3envlab('BATTERY BOX / STEP',[0.4,0.25,1.15]);h3envlab('DPF / SCR',[0.35,0.3,-1.25]);h3envlab('DEF TANK',[-0.67,0.35,-1.15]);h3envlab('5TH WHEEL',[-4.55,1.45,0]);h3envlab('AIR TANKS',[-2.55,0.25,1.0]);h3envlab('TRANSMISSION',[0.40,1.5,0.0]);

@@ -7,6 +7,7 @@ import type { AirCheck } from './physics/airbrakes';
 import type { EngineCheck } from './physics/enginemech';
 import type { DrivetrainCheck } from './physics/drivetrain';
 import type { ElectricalCheck } from './physics/charging';
+import type { ChassisCheck } from './physics/chassis';
 
 export type Action =
   | { type: 'setKey'; key: KeyPos }
@@ -23,6 +24,9 @@ export type Action =
   | { type: 'setAccessories'; ac?: boolean; pto?: boolean }
   | { type: 'drivetrainCheck'; check: DrivetrainCheck }
   | { type: 'electricalCheck'; check: ElectricalCheck }
+  | { type: 'chassisCheck'; check: ChassisCheck }
+  | { type: 'setSteer'; deg: number }
+  | { type: 'setDump'; on: boolean }
   | { type: 'unplug'; circuit: string; connector: number }
   | { type: 'plug'; circuit: string; connector: number }
   | { type: 'wiggle'; circuit: string; seg?: number; connector?: number; ms?: number }

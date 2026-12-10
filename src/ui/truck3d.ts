@@ -114,8 +114,13 @@ const NAME: Record<string, string> = {
   clutch: 'Clutch', mainbox: 'Transmission (TCM on top)', range: 'Range cylinder', input: 'Input shaft', output: 'Output shaft', driveshaft: 'Driveshaft',
   ujoint: 'U-joint', carrier: 'Carrier bearing', iad: 'Inter-axle differential', ringpinion: 'Forward-rear ring and pinion', diff: 'Rear-rear differential',
   axleshaft: 'Axle shaft',
+  'ch:steeringGear': 'Steering gear', 'ch:pitman': 'Pitman arm', 'ch:dragLink': 'Drag link', 'ch:steerArm': 'Steering arm', 'ch:tieRod': 'Tie rod (cross tube)',
+  'ch:knuckle': 'Knuckles and kingpins', 'ch:psPump': 'Power steering pump', 'ch:column': 'Steering column', 'ch:steerWheel': 'Steering wheel',
+  'ch:leafSpring': 'Front leaf springs', 'ch:shock': 'Shock absorbers', 'ch:trailingArm': 'Trailing arms', 'ch:uBolt': 'U-bolts', 'ch:torqueRod': 'Torque rods',
+  'ch:airSpring': 'Air springs', 'ch:hcv': 'Leveling valve', 'ch:ppv': 'Suspension pressure protection valve', 'ch:airLines': 'Suspension air lines',
+  'ch:crossmember': 'Crossmember', 'ch:frameCrack': 'Left frame rail', 'ch:fifthWheel': 'Fifth wheel',
 };
-const SYS_OF = (id: string) => (id.startsWith('eng:') ? 'Engine' : id.startsWith('el:') ? 'Electrical' : ['clutch', 'mainbox', 'range', 'input', 'output', 'driveshaft', 'ujoint', 'carrier', 'iad', 'ringpinion', 'diff', 'axleshaft'].includes(id) ? 'Powertrain' : 'Brakes');
+const SYS_OF = (id: string) => (id.startsWith('eng:') ? 'Engine' : id.startsWith('el:') ? 'Electrical' : id.startsWith('ch:') ? 'Suspension & steering' : ['clutch', 'mainbox', 'range', 'input', 'output', 'driveshaft', 'ujoint', 'carrier', 'iad', 'ringpinion', 'diff', 'axleshaft'].includes(id) ? 'Powertrain' : 'Brakes');
 const BRAKE_WHEEL: Record<'lf' | 'rf' | 'lr' | 'rr', WheelKey> = { lf: 'sL', rf: 'sR', lr: 'fL', rr: 'fR' };
 
 // ---------------- building ----------------

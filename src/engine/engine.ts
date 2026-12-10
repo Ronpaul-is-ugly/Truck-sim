@@ -12,6 +12,7 @@ import { AirBrakeSystem, airInspect, canReleasePark } from './physics/airbrakes'
 import { EngineMechSystem, engineInspect } from './physics/enginemech';
 import { DrivetrainSystem, drivetrainInspect } from './physics/drivetrain';
 import { ChargingSystem, electricalInspect, initialPower } from './physics/charging';
+import { ChassisSystem, chassisInspect, CHASSIS_SPEC } from './physics/chassis';
 import { NoxSensors } from './devices/nox';
 import { AccessorySystem } from './physics/accessories';
 import { AftertreatmentSystem } from './physics/aftertreatment';
@@ -90,6 +91,7 @@ export class SimEngine {
       new ChargingSystem(),
       new AccessorySystem(),
       new PowertrainSystem(),
+      new ChassisSystem(),
       new DrivetrainSystem(),
       new EngineMechSystem(),
       new AirBrakeSystem(),
@@ -228,6 +230,16 @@ export class SimEngine {
         return { ok: true, text: a.wheel && s.speedMph > 25 ? 'Wheel differential lock engaged above 25 mph: the truck will push straight in turns. Only use it at low speed on slippery ground.' : undefined };
       case 'drivetrainCheck':
         return { ok: true, text: drivetrainInspect(s, this.faults, a.check) };
+      case 'chassisCheck':
+        return { ok: true, text: chassisInspect(s, this.faults, a.check) };
+      case 'setSteer': {
+        const max = CHASSIS_SPEC.maxWheelDeg * 0.85 * CHASSIS_SPEC.steerRatio;
+        s.chassis.steerWheelDeg = Math.max(-max, Math.min(max, a.deg));
+        return { ok: true };
+      }
+      case 'setDump':
+        s.chassis.dumped = a.on;
+        return { ok: true, text: a.on && s.speedMph > 5 ? 'Never dump the air springs while moving: the truck rides on the bump stops and the driveline angles go wild. (Most dump valves are locked out above a few mph.)' : undefined };
       case 'engineCheck':
         return { ok: true, text: engineInspect(s, this.faults, a.check) };
       case 'electricalCheck':

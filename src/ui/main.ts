@@ -4,6 +4,7 @@ import './app';
 import './airbrakes';
 import './drivetrain';
 import './aftertreatment';
+import './chassis';
 import './engine';
 import './learn';
 import './circuits';

@@ -6,7 +6,7 @@
 // page: a job started here stays open across them, with one labor clock (see `shop` below).
 import './truck-diag.css';
 import {
-  SYSTEMS, SYSTEM_NAME, TRUCK_FAULTS, DEFAULT_CONDITIONS, ENGINE_CHECKS, AIR_CHECKS, DRIVETRAIN_CHECKS, ELECTRICAL_CHECKS,
+  SYSTEMS, SYSTEM_NAME, TRUCK_FAULTS, DEFAULT_CONDITIONS, ENGINE_CHECKS, AIR_CHECKS, DRIVETRAIN_CHECKS, ELECTRICAL_CHECKS, CHASSIS_CHECKS,
   truckCodes, truckStatus, truckLinks, silentModules, applyTruckFault, scoreTruckJob,
   type SimEngine, type SystemId, type Link, type TruckFault,
 } from '../engine';
@@ -22,15 +22,16 @@ const eng = () => window.simEngine;
 const NS = 'http://www.w3.org/2000/svg';
 const BUDGET = 90;
 
-type CheckGroup = 'electrical' | 'engine' | 'brakes' | 'powertrain';
+type CheckGroup = 'electrical' | 'engine' | 'brakes' | 'powertrain' | 'chassis';
 const CHECKS: Record<CheckGroup, { id: string; label: string; minutes: number }[]> = {
   electrical: ELECTRICAL_CHECKS,
   // compression is done with the compression tester tab (per cylinder, dry and wet)
   engine: ENGINE_CHECKS.filter((c) => c.id !== 'compression' && c.id !== 'wetCompression'),
   brakes: AIR_CHECKS,
   powertrain: DRIVETRAIN_CHECKS,
+  chassis: CHASSIS_CHECKS,
 };
-const CHECK_ACTION: Record<CheckGroup, string> = { electrical: 'electricalCheck', engine: 'engineCheck', brakes: 'airCheck', powertrain: 'drivetrainCheck' };
+const CHECK_ACTION: Record<CheckGroup, string> = { electrical: 'electricalCheck', engine: 'engineCheck', brakes: 'airCheck', powertrain: 'drivetrainCheck', chassis: 'chassisCheck' };
 
 const U = {
   group: 'electrical' as CheckGroup,
@@ -75,8 +76,8 @@ sec.innerHTML = `
   <h2>The whole truck · one diagnosis</h2>
   <div class="tdTop">
     <div>
-      <svg id="tdMap" viewBox="0 0 840 340" role="img" aria-label="Map of the truck's systems and the effects passing between them"></svg>
-      <p class="note">Six systems, one truck. Thin lines are the physical ties between them: the belt, the power feeds, the compressor drive, the flywheel, the range air, the exhaust and the CAN bus. When one system pulls another down, an <b style="color:var(--amber)">arrow</b> lights up from the cause side to the system that suffers. Follow the arrows upstream to find where it starts.</p>
+      <svg id="tdMap" viewBox="0 0 1110 340" role="img" aria-label="Map of the truck's systems and the effects passing between them"></svg>
+      <p class="note">Seven systems, one truck. Thin lines are the physical ties between them: the belt, the power feeds, the compressor drive, the flywheel, the range air, the suspension air, the axle mounting, the exhaust and the CAN bus. When one system pulls another down, an <b style="color:var(--amber)">arrow</b> lights up from the cause side to the system that suffers. Follow the arrows upstream to find where it starts.</p>
     </div>
     <div>
       <div class="lab">Effects passing between systems right now</div>
@@ -112,7 +113,7 @@ sec.innerHTML = `
 <div class="row r2">
   <section class="panel" style="--c:var(--green)">
     <h2>Hands-on checks, every system</h2>
-    <div class="seg" id="tdGroup">${(['electrical', 'engine', 'brakes', 'powertrain'] as CheckGroup[]).map((g) => `<button data-g="${g}">${SYSTEM_NAME[g]}</button>`).join('')}</div>
+    <div class="seg" id="tdGroup">${(['electrical', 'engine', 'brakes', 'powertrain', 'chassis'] as CheckGroup[]).map((g) => `<button data-g="${g}">${SYSTEM_NAME[g]}</button>`).join('')}</div>
     <div class="bar" id="tdChecks" style="margin-top:10px"></div>
     <div class="small muted" id="tdToolHint" style="margin-top:8px"></div>
     <div class="tdLabor" id="tdLabor"></div>
@@ -138,13 +139,14 @@ sec.innerHTML = `
 
 // ---------------- system map ----------------
 const POS: Record<SystemId, [number, number]> = {
-  electrical: [120, 80], engine: [420, 80], aftertreatment: [720, 80],
-  network: [120, 260], brakes: [420, 260], powertrain: [720, 260],
+  electrical: [120, 80], engine: [410, 80], aftertreatment: [700, 80], chassis: [990, 80],
+  network: [120, 260], brakes: [410, 260], powertrain: [700, 260],
 };
 const TIES: [SystemId, SystemId, string][] = [
   ['electrical', 'engine', 'belt · power'], ['engine', 'aftertreatment', 'exhaust'], ['electrical', 'network', 'module power'],
   ['engine', 'brakes', 'compressor'], ['engine', 'powertrain', 'flywheel'], ['brakes', 'powertrain', 'range air'],
   ['network', 'brakes', 'CAN'], ['electrical', 'brakes', 'ABS feed'],
+  ['brakes', 'chassis', 'suspension air'], ['powertrain', 'chassis', 'axles · ride height'],
 ];
 const NW = 210;
 const NH = 104;
@@ -315,7 +317,7 @@ function answerOptions(): string {
 function renderJob(): void {
   const j = U.job;
   if (!j) {
-    $('tdJob').innerHTML = `<p class="small">The truck comes in with a complaint. The fault could be anywhere: engine, charging, air brakes, powertrain, aftertreatment or the network. Find the <b>root cause</b>. Naming a system that was only a victim of another one scores nothing.</p>
+    $('tdJob').innerHTML = `<p class="small">The truck comes in with a complaint. The fault could be anywhere: engine, charging, air brakes, powertrain, suspension and steering, aftertreatment or the network. Find the <b>root cause</b>. Naming a system that was only a victim of another one scores nothing.</p>
       <label class="small"><input type="checkbox" id="tdCross" ${U.crossOnly ? 'checked' : ''}> Only faults that cross systems (the hard ones)</label>
       <div class="bar" style="margin-top:10px"><button class="dark" id="tdStart">Start a job</button></div>`;
     return;
