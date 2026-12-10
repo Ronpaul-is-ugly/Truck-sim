@@ -27,6 +27,9 @@ export const LESSON_MODELS: LessonModel[] = [
   { el: 'ck-ohm', lesson: 'elec-ohm', title: 'Ohm\'s law workbench · E, I, R and P' },
   { el: 'canCard', lesson: 'elec-network', title: 'Understanding CAN' },
   { el: 'dtFlowPanel', lesson: 'pt-gearing', title: 'Follow the power · gears and torque' },
+  { el: 'chSteerPanel', lesson: 'ss-steering', title: 'Steering linkage · Ackermann and lash' },
+  { el: 'chHcvPanel', lesson: 'ss-suspension', title: 'Leveling valve · holding ride height' },
+  { el: 'chAlignPanel', lesson: 'ss-alignment', title: 'Caster, camber and toe' },
 ];
 
 export interface Lab {
@@ -47,8 +50,9 @@ export const LABS: Lab[] = [
   { tab: 'bus', title: 'CAN network lab', areas: ['electrical'], read: ['elec-network', 'eng-spn'] },
   { tab: 'air', title: 'Air brakes lab', areas: ['brakes'], read: ['brk-air-supply', 'brk-valves', 'brk-parking', 'brk-troubleshoot'] },
   { tab: 'drive', title: 'Powertrain lab', areas: ['drivetrain'], read: ['pt-gearing', 'dt-clutch', 'dt-manual', 'dt-axles'] },
+  { tab: 'chassis', title: 'Suspension & steering lab', areas: ['suspension'], read: ['ss-steering', 'ss-suspension', 'ss-alignment', 'ss-frame-coupling'] },
   { tab: 'truck', title: 'Whole truck diagnosis', areas: [], read: ['service-info', 'eng-electronics', 'elec-diagrams'] },
 ];
 
 /** The lab that goes with a course area, for the "practice this" link at the top of a unit. */
-export const LAB_FOR_AREA: Partial<Record<AreaId, string>> = { engine: 'engine', electrical: 'circuits', brakes: 'air', drivetrain: 'drive' };
+export const LAB_FOR_AREA: Partial<Record<AreaId, string>> = { engine: 'engine', electrical: 'circuits', brakes: 'air', drivetrain: 'drive', suspension: 'chassis' };
