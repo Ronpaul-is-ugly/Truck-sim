@@ -233,7 +233,9 @@ export class DrivetrainSystem implements System {
     const wh = d.wheelRpm / 60;
     add(ds, 0.03 * sp + (has(F, 'mech.ujoint', 'damaged') ? 0.32 * sp * sp : 0) + (has(F, 'mech.carrierBearing', 'damaged') ? 0.22 * sp : 0));
     const phase = has(F, 'mech.driveshaftPhase', 'drift');
-    add(ds * 2, 0.02 * sp + (phase ? (Math.abs(phase.value ?? 90) / 90) * 0.4 * (0.3 + s.load) * sp * sp : 0));
+    // wrong ride height tips the drive axle pinions, so the joint angles stop cancelling (physics/chassis.ts)
+    const rideErr = Math.max(0, Math.abs(s.chassis?.rideErrIn ?? 0) - 0.3);
+    add(ds * 2, 0.02 * sp + (phase ? (Math.abs(phase.value ?? 90) / 90) * 0.4 * (0.3 + s.load) * sp * sp : 0) + Math.min(0.45, rideErr * 0.32) * (0.3 + s.load) * sp * sp);
     const mesh = (d.pinionRpm * DRIVETRAIN_SPEC.pinionTeeth) / 60;
     add(mesh, 0.015 * sp + (has(F, 'mech.pinionBearing', 'damaged') && s.load > 0.1 ? 0.25 * sp : 0) + (has(F, 'mech.axleFluid', 'leak') ? 0.12 * sp : 0));
     add(wh, 0.04 * sp + (d.endplayIn.lr > 0.01 || d.endplayIn.rr > 0.01 ? 0.26 * sp : 0) + (windup ? 0.15 : 0));
@@ -290,6 +292,11 @@ export function drivetrainInspect(s: TruckState, F: FaultSet, check: DrivetrainC
     }
     case 'angles': {
       const ph = F.has('mech.driveshaftPhase', 'drift');
+      const re = s.chassis?.rideErrIn ?? 0;
+      if (!ph && Math.abs(re) > 0.4) {
+        const ax = (2.5 + re * 1.4).toFixed(1);
+        return `Operating angles: transmission 2.5°, forward-rear axle ${ax}°: they differ by ${Math.abs(re * 1.4).toFixed(1)}°, more than the 1° allowed, so the joints no longer cancel. Yokes are in phase. The axle pinion angle changes with ride height: the air ride is sitting ${re > 0 ? 'high' : 'low'} (check ride height and the leveling valve).`;
+      }
       return ph
         ? `Operating angles: transmission 2.5°, forward-rear axle 2.5° (they cancel). But the yokes on the main driveshaft are ${Math.abs(ph.value ?? 90)}° out of phase: the slip yoke was put back one spline set off. The two joints now add instead of cancel: a 2nd-order vibration under load.`
         : 'Operating angles: transmission 2.5°, forward-rear axle 2.5°, inside 3° and within 1° of each other. Yokes are in phase.';

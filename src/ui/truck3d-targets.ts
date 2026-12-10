@@ -59,6 +59,27 @@ export function targetOf(part: string): Tgt | null {
       case 'pinionBearing': return T(['ringpinion'], 'Pinion bearing');
       case 'iadLock': return T(['iad'], 'Inter-axle differential lock');
       case 'axleFluid': return T(['diff', 'ringpinion'], 'Axle oil');
+      // suspension, steering and undercarriage (src/chassis/model3d.ts parts, tagged ch:<id> on the truck)
+      case 'airSpring': return T(['ch:airSpring'], 'Air spring');
+      case 'levelingValve': return T(['ch:hcv'], 'Leveling valve');
+      case 'suspPpv': return T(['ch:ppv'], 'Suspension pressure protection valve');
+      case 'shock': return T(['ch:shock'], 'Shock absorber');
+      case 'leafSpring': return T(['ch:leafSpring'], 'Front leaf spring');
+      case 'kingpin': return T(['ch:knuckle'], 'Kingpin');
+      case 'tieRodEnd': return T(['ch:tieRod'], 'Tie rod end');
+      case 'dragLink': return T(['ch:dragLink'], 'Drag link');
+      case 'steeringGear': return T(['ch:steeringGear'], 'Steering gear');
+      case 'gearMount': return T(['ch:steeringGear'], 'Steering gear mounting');
+      case 'psPump': return T(['ch:psPump'], 'Power steering pump');
+      case 'psFluid': return T(['ch:psPump'], 'Power steering fluid');
+      case 'toe': return T(['ch:tieRod'], 'Toe (tie rod)');
+      case 'camber': return T(['ch:knuckle'], 'Camber (knuckle)');
+      case 'caster': return T(['ch:leafSpring'], 'Caster (axle shim)');
+      case 'uBolt': return T(['ch:uBolt'], 'U-bolts');
+      case 'torqueRod': return T(['ch:torqueRod'], 'Torque rod');
+      case 'frameRail': return T(['ch:steeringGear', 'ch:frameCrack'], 'Frame rail crack at the gear mount');
+      case 'crossmember': return T(['ch:crossmember'], 'Crossmember');
+      case 'fifthWheel': return T(['ch:fifthWheel'], 'Fifth wheel lock');
       default: return T(['eng:block'], p);
     }
   }

@@ -1,0 +1,39 @@
+/* Chassis lab viewer: shares the anatomical model look (src/anatomy/anatomy.css, ax- classes) and adds the
+   live readouts, hands-on check log and the stage tags. Concept models (ch-) for the lessons are at the end. */
+.chx .ax-row button { flex: 1 1 auto; }
+.chx .ax-row button[aria-pressed="true"] { background: var(--blue-tint); border-color: var(--blue); color: var(--blue-lt); }
+.chx .ax-seg { flex-wrap: wrap; }
+.ch-hud { position: absolute; top: 34px; right: 12px; display: flex; gap: 6px; z-index: 3; flex-wrap: wrap; justify-content: flex-end; max-width: 60%; }
+.ch-tag { font: 600 11px var(--f-mono); padding: 5px 8px; background: rgba(10,10,10,.85); color: var(--k-11); border: 1px solid var(--k-5); text-transform: uppercase; }
+.ch-tag.fill { color: var(--blue-lt); border-color: var(--blue); }
+.ch-tag.exhaust { color: var(--amber-lt); border-color: var(--amber); }
+.ch-pid { display: grid; grid-template-columns: 1fr auto; gap: 0; margin: 0; font: 12px/1 var(--f-mono); }
+.ch-pid dt, .ch-pid dd { padding: 5px 0; border-bottom: 1px solid var(--k-3); margin: 0; }
+.ch-pid dt { color: var(--k-10); }
+.ch-pid dd { color: var(--k-15); text-align: right; }
+.ch-pid dd.warn { color: var(--amber-lt); }
+.ch-note { font-size: 13px; color: var(--k-9); margin: 0 0 10px; }
+.ch-checks { display: grid; gap: 4px; }
+.ch-checks button { display: flex; justify-content: space-between; gap: 8px; text-align: left; font-size: 13px; }
+.ch-checks button span { font: 11px var(--f-mono); color: var(--k-8); flex: none; }
+.ch-log { margin-top: 10px; display: grid; gap: 6px; max-height: 360px; overflow-y: auto; }
+.ch-log div { border-left: 2px solid var(--k-6); padding: 6px 10px; background: var(--k-2); }
+.ch-log div.new { border-left-color: var(--green); }
+.ch-log b { font: 600 12px var(--f-mono); color: var(--k-13); }
+.ch-log p { margin: 4px 0 0; font-size: 13px; color: var(--k-12); }
+.ch-log p b { color: var(--amber-lt); font: inherit; font-weight: 700; }
+
+/* ---------- concept models (moved into the lessons) ---------- */
+.chc { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(240px, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 860px) { .chc { grid-template-columns: 1fr; } }
+.chc svg { width: 100%; height: auto; background: var(--k-0); border: 1px solid var(--k-4); display: block; }
+.chc .lab { display: block; margin: 12px 0 4px; }
+.chc input[type="range"] { width: 100%; }
+.chc-out { font-size: 14px; color: var(--k-12); margin: 12px 0 0; padding: 10px 12px; border-left: 2px solid var(--blue); background: var(--blue-tint); }
+.chc-out.bad { border-left-color: var(--amber); background: var(--amber-tint); }
+.chc-out b { color: var(--k-15); }
+.chc-k { font: 12px var(--f-mono); color: var(--k-10); }
+.chc-k b { color: var(--k-15); font-weight: 600; }
+.chc .seg button { font-size: 12px; }
+/* keep the view buttons readable on the dark stage while hovered */
+.chx .ax-stage .ax-seg button:hover:not(.on):not([aria-pressed="true"]) { color: #f2f2f2; background: #1d1d1d; }

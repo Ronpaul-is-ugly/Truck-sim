@@ -16,10 +16,12 @@ import { C, ECUS, type EcuKey } from './data/catalog';
 import { ENGINE_FAULTS } from './data/engine';
 import { AIR_FAULTS } from './data/airbrakes';
 import { DRIVETRAIN_FAULTS } from './data/drivetrain';
+import { CHASSIS_FAULTS } from './data/chassis';
+import { CHASSIS_SPEC } from './physics/chassis';
 import { AIR_SPEC } from './physics/airbrakes';
 import { POWER_SPEC } from './physics/charging';
 
-export type SystemId = 'engine' | 'electrical' | 'brakes' | 'powertrain' | 'aftertreatment' | 'network';
+export type SystemId = 'engine' | 'electrical' | 'brakes' | 'powertrain' | 'aftertreatment' | 'network' | 'chassis';
 
 export const SYSTEMS: { id: SystemId; name: string; short: string; what: string }[] = [
   { id: 'electrical', name: 'Charging & electrical', short: 'Electrical', what: 'Batteries, alternator, belt, starter, cables, grounds, module power' },
@@ -28,6 +30,7 @@ export const SYSTEMS: { id: SystemId; name: string; short: string; what: string 
   { id: 'powertrain', name: 'Powertrain', short: 'Powertrain', what: 'Clutch, transmission, TCM, driveshaft, axles' },
   { id: 'aftertreatment', name: 'Aftertreatment', short: 'Aftertreatment', what: 'DPF, SCR, DEF, NOx sensors, ACM' },
   { id: 'network', name: 'J1939 network', short: 'Network', what: 'CAN backbone, stubs, terminators, module communication' },
+  { id: 'chassis', name: 'Suspension & steering', short: 'Chassis', what: 'Steering gear and linkage, alignment, springs, air ride, frame, fifth wheel' },
 ];
 export const SYSTEM_NAME = Object.fromEntries(SYSTEMS.map((s) => [s.id, s.name])) as Record<SystemId, string>;
 
@@ -175,6 +178,30 @@ export function truckStatus(e: SimEngine): SystemStatus[] {
       ['DPF ΔP', `${s.dpfDeltaPKpa.toFixed(1)} kPa`], ['DEF', `${Math.round(s.defLevelPct)} %`], ['NOx out', `${Math.round(s.noxOutPpm)} ppm`],
     ] });
   }
+  // ---- suspension, steering, frame ----
+  {
+    const sym: string[] = [];
+    const c = s.chassis;
+    const moving = s.speedMph > 20;
+    if (moving && Math.abs(c.pullDeg) > 4) sym.push(`Pulls to the ${c.pullDeg > 0 ? 'right' : 'left'}`);
+    if (moving && c.wander > 0.3) sym.push('Wanders: constant steering correction');
+    if (moving && c.shimmy > 0.25) sym.push('Steering wheel shimmy');
+    if (c.lashIn > CHASSIS_SPEC.maxLashIn) sym.push(`Steering wheel free play ${c.lashIn.toFixed(1)} in (over the ${CHASSIS_SPEC.maxLashIn} in limit)`);
+    if (s.running && c.effortLb > 15) sym.push('Hard steering');
+    if (c.psFluidPct < 80 && s.running) sym.push('Power steering pump whine');
+    if (c.springsFlat) sym.push('Rear sitting on the air spring bumpers');
+    else if (c.rideErrIn < -0.5) sym.push('Rear sits low');
+    else if (c.rideErrIn > 0.5) sym.push('Rear sits high');
+    if (Math.abs(c.leanDeg) > 0.4) sym.push(`Leans to the ${c.leanDeg > 0 ? 'left' : 'right'}`);
+    if (moving && Math.min(c.damping.lf, c.damping.rf, c.damping.lr, c.damping.rr) < 0.5) sym.push('Bounces after bumps');
+    if (moving && Math.abs(c.thrustDeg) > CHASSIS_SPEC.thrustMaxDeg) sym.push('Dog-tracking');
+    if (c.fifthSlackIn > CHASSIS_SPEC.fifthSlackMaxIn && s.driver.load !== 'bobtail' && s.speedMph > 0.5) sym.push('Trailer slams the fifth wheel on starts and stops');
+    if (c.airUseScfm > 0.4) sym.push('Air hiss at the rear suspension');
+    const level: Level = keyOff ? 'off' : c.lashIn > CHASSIS_SPEC.maxLashIn || c.springsFlat || (s.running && c.effortLb > 25) ? 'fault' : sym.length ? 'warn' : 'ok';
+    out.push({ id: 'chassis', name: SYSTEM_NAME.chassis, level, codes: 0, symptoms: sym, readings: [
+      ['Ride height', `${c.rideHeightIn.toFixed(1)} in`], ['Air springs', `${Math.round((c.springPsi.l + c.springPsi.r) / 2)} psi`], ['Steering lash', `${c.lashIn.toFixed(1)} in`],
+    ] });
+  }
   // ---- network ----
   {
     const sym: string[] = [];
@@ -234,6 +261,12 @@ export function truckLinks(e: SimEngine): Link[] {
   // brakes → powertrain
   if (s.drivetrain.rangeMissed && s.air.supplyPsi < 70) L.push({ from: 'brakes', to: 'powertrain', text: `Supply tank ${Math.round(s.air.supplyPsi)} psi: not enough air to make the range shift` });
   if (s.air.springApply > 0.5 && s.air.parkPopped) L.push({ from: 'brakes', to: 'powertrain', text: 'Spring brakes applied by low air: the truck is held stopped' });
+
+  // brakes ↔ suspension: the air springs live on the supply tank, behind the pressure protection valve
+  if (!s.chassis.suspFed && s.air.supplyPsi < CHASSIS_SPEC.ppvOpenPsi) L.push({ from: 'brakes', to: 'chassis', text: `Supply tank ${Math.round(s.air.supplyPsi)} psi: the pressure protection valve has shut the air suspension off, the rear is settling` });
+  if (s.running && s.chassis.airUseScfm > 0.4) L.push({ from: 'chassis', to: 'brakes', text: `The leveling valve keeps refilling the air springs (${s.chassis.airUseScfm.toFixed(1)} scfm): the compressor loads far more often` });
+  // suspension → powertrain: ride height sets the drive axle pinion angles
+  if (s.speedMph > 15 && Math.abs(s.chassis.rideErrIn) > 0.4) L.push({ from: 'chassis', to: 'powertrain', text: `Ride height ${s.chassis.rideErrIn > 0 ? 'high' : 'low'} by ${Math.abs(s.chassis.rideErrIn).toFixed(1)} in: the drive axle pinion angles no longer match the transmission, a 2nd-order driveline vibration` });
 
   // powertrain → engine / brakes
   if (s.drivetrain.clutchSlipPct > 2) L.push({ from: 'powertrain', to: 'engine', text: `Clutch slipping: engine rpm flares ${Math.round(s.drivetrain.clutchSlipPct)} % above input shaft speed` });
@@ -310,6 +343,14 @@ const CROSS: TruckFault[] = [
     complaint: 'Every module has codes, the gauges act up and the scan tool connects only now and then. Started after a cab repair.',
     faults: [], presets: [{ cid: 'net', key: 'term' }],
     found: 'Every module logs network codes, none of them for its own sensors. With the key off, the resistance between CAN-H and CAN-L reads about 120 Ω instead of 60 Ω: one terminator is missing or open.' },
+  { id: 'hcvLink', system: 'chassis', cross: true, label: 'Leveling valve linkage misadjusted (ride height low)', victims: ['powertrain'],
+    complaint: 'Driveline vibration under load since the shop replaced the air springs. Another shop already balanced the driveshaft and replaced the U-joints.',
+    faults: [{ part: 'mech.levelingValve', kind: 'drift', value: -1.0 }],
+    found: 'The driveline parts are fine. The ride height is about an inch low because the leveling valve link was put back too long, so the valve thinks the truck is high and lets air out. Low ride height tips the drive axle pinions up, so the U-joint angles no longer cancel: a vibration at twice driveshaft speed under load. Set ride height and the vibration goes away.' },
+  { id: 'bagBlown', system: 'chassis', cross: true, label: 'Drive axle air spring leaking badly', victims: ['brakes'],
+    complaint: 'The compressor seems to run all the time and the air dryer purges every few minutes. A new compressor governor didn\'t help. Rear of the truck is low every morning.',
+    faults: [{ part: 'mech.airSpring.rr', kind: 'leak', value: 160 }],
+    found: 'The brakes are fine: the leveling valve keeps refilling a leaking air spring from the supply tank, so the compressor loads over and over. The pressure protection valve keeps the brakes safe. Soap test finds the cracked right air spring.' },
   { id: 'dpfPlugged', system: 'aftertreatment', cross: true, label: 'DPF plugged', victims: ['engine', 'powertrain'],
     complaint: 'Lost power: truck won\'t go over 45 mph. Check engine lamp.',
     faults: [], conditions: { dpf: 'plugged' },
@@ -322,6 +363,7 @@ export const TRUCK_FAULTS: TruckFault[] = [
   ...ENGINE_FAULTS.map((f) => ({ id: 'eng.' + f.id, system: 'engine' as SystemId, cross: false, label: f.label, complaint: f.complaint, faults: f.faults, victims: [] as SystemId[], found: f.found })),
   ...AIR_FAULTS.map((f) => ({ id: 'air.' + f.id, system: 'brakes' as SystemId, cross: false, label: f.label, complaint: f.complaint, faults: f.faults, victims: [] as SystemId[], found: f.found })),
   ...DRIVETRAIN_FAULTS.map((f) => ({ id: 'dt.' + f.id, system: 'powertrain' as SystemId, cross: false, label: f.label, complaint: f.complaint, faults: f.faults, victims: [] as SystemId[], found: f.found })),
+  ...CHASSIS_FAULTS.map((f) => ({ id: 'ch.' + f.id, system: 'chassis' as SystemId, cross: false, label: f.label, complaint: f.complaint, faults: f.faults, victims: [] as SystemId[], found: f.found })),
 ];
 
 /** Put a whole-truck fault on the engine. Returns the fault ids (for the instructor view). */
