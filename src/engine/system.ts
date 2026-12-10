@@ -24,7 +24,7 @@ export interface SimContext {
 export interface System {
   /** Unique id. Built-ins: 'powertrain', 'drivetrain', 'engineMech', 'air', 'electrical', 'network'. */
   id: string;
-  /** Lower runs first. Built-ins use 100 (powertrain), 120 (drivetrain), 150 (engineMech), 200 (air), 300 (electrical), 400 (network). Default 250. */
+  /** Lower runs first. Built-ins use 90 (charging), 95 (accessories), 100 (powertrain), 120 (drivetrain), 150 (engineMech), 200 (air), 300 (electrical), 400 (network). Default 250. */
   order?: number;
   init?(ctx: SimContext): void;
   step(ctx: SimContext): void;

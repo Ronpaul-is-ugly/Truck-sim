@@ -1,12 +1,21 @@
 // The Air brakes page's own truck (window.simEngine) seen through the AirView shape, so the anatomical
 // model shows the same air the gauges, codes and tests use. Flows are worked out from how fast each
-// volume's pressure changes; the trailer side (not in the engine) runs on stepTrailer.
+// volume's pressure changes; the trailer is part of the engine's air system too.
 import { AIR_SPEC } from '../engine/physics/airbrakes';
-import type { SimEngine } from '../engine';
-import { stepTrailer, springFrom, strokeFrom, type AirView, type FaultId, type WheelId } from './air-model';
+import type { SimEngine, FaultSpec } from '../engine';
+import { springFrom, strokeFrom, type AirView, type FaultId, type WheelId } from './air-model';
 
 const ATM = 14.7;
 const SCFM = 1728 / 60;
+
+/** The preview's fault list, as faults on the truck's own parts (one fault list for every page). */
+export const AIR_FAULT_PARTS: Record<FaultId, FaultSpec> = {
+  govStuck: { part: 'mech.governor', kind: 'stuck', value: 999 },
+  purgeStuck: { part: 'mech.airDryerPurge', kind: 'stuck' },
+  priLeak: { part: 'mech.airPrimary', kind: 'leak' },
+  springLeak: { part: 'mech.springChamber.lr', kind: 'leak' },
+  slackLF: { part: 'mech.slack.lf', kind: 'drift', value: 1.9 },
+};
 
 export class EngineAir implements AirView {
   rpm = 0; crank = 0; loaded = false; purgeT = 0; safetyOpen = false;
@@ -24,7 +33,14 @@ export class EngineAir implements AirView {
   constructor(private eng: () => SimEngine) {}
 
   get lowAir() { return Math.min(this.pri, this.sec) < AIR_SPEC.lowAirWarningPsi; }
-  hasFault(_id: FaultId) { return false; }
+  hasFault(id: FaultId) { const p = AIR_FAULT_PARTS[id]; return !!this.eng()?.faults.has(p.part, p.kind); }
+  /** Put a preview fault on the truck (or take it off). */
+  setFault(id: FaultId, on: boolean) {
+    const e = this.eng(), p = AIR_FAULT_PARTS[id];
+    if (!e) return;
+    if (on) { if (!e.faults.has(p.part, p.kind)) e.dispatch({ type: 'injectFault', fault: { ...p } }); }
+    else for (const f of e.faults.at(p.part)) if (f.kind === p.kind) e.dispatch({ type: 'removeFault', id: f.id });
+  }
   springAt(w: WheelId) { return w[1] === 'f' ? 0 : w[0] === 't' ? springFrom(this.ho[w]) : springFrom(this.ho[w]); }
   stroke(w: WheelId) { return this.strokes[w] ?? strokeFrom(w, this.ch[w], this.springAt(w)); }
 
@@ -55,7 +71,13 @@ export class EngineAir implements AirView {
     this.trailerSvc = a.trailerServicePsi;
     for (const w of ['lf', 'rf', 'lr', 'rr'] as const) { this.ch[w] = a.chamberPsi[w]; this.strokes[w] = a.strokeIn[w]; }
     this.ho.lr = this.ho.rr = this.hold;
-    if (this.first) { this.first = false; this.tTank = this.trailerSup; this.tHold = this.trailerSup > 60 ? this.trailerSup : 0; return; }
+    // the trailer runs inside the engine too (physics/airbrakes.ts)
+    const T = a.trailer;
+    const tPrev = { tank: this.tTank, hold: this.tHold, svc: this.tSvc };
+    this.tTank = T.tankPsi; this.tHold = T.holdoffPsi; this.tSvc = T.servicePsi;
+    this.ch.tl = this.ch.tr = T.servicePsi;
+    this.ho.tl = this.ho.tr = T.holdoffPsi;
+    if (this.first) { this.first = false; return; }
     if (dt <= 0) return;
 
     const f = (k: string, v: number) => { this.flow[k] = (this.flow[k] ?? 0) + v; };
@@ -84,6 +106,13 @@ export class EngineAir implements AirView {
     else if (ts < 0) { vt('trailerSup', -ts * 0.25); f('tSup', ts * 0.3); f('ghSup', ts * 0.3); f('hoseSup', ts * 0.3); }
     const tv = rate(this.trailerSvc, prev.tv, 90);
     if (tv !== 0) { f('tSvc', tv); f('ghSvc', tv); f('hoseSvc', tv); }
-    stepTrailer(this, dt);
+    // trailer flows, from how fast its own volumes change
+    const tt = rate(this.tTank, tPrev.tank, 3000);
+    if (tt > 0) { f('tTank', tt); f('tSupT', tt); }
+    const th = rate(this.tHold, tPrev.hold, 240);
+    if (th > 0) { f('tHoldL', th / 2); f('tHoldR', th / 2); f('tSupT', th); } else if (th < 0) vt('tsbv', -th);
+    const tsv = rate(this.tSvc, tPrev.svc, 160);
+    if (tsv > 0) { f('tRelaySup', tsv); f('tRelayL', tsv / 2); f('tRelayR', tsv / 2); f('tSvcT', tsv / 8); }
+    else if (tsv < 0) { vt('trelay', -tsv); f('tRelayL', tsv / 2); f('tRelayR', tsv / 2); }
   }
 }

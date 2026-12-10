@@ -41,6 +41,7 @@
       <div><div class="lab">Load</div><select id="loadSel" style="width:100%"><option value="bobtail">Bobtail (tractor only)</option><option value="loaded" selected>Loaded 80,000 lb · flat</option><option value="grade">Loaded · 6% grade</option></select></div>
       <div><div class="lab">Road surface</div><select id="roadSel" style="width:100%"><option value="dry">Dry</option><option value="wet">Wet</option><option value="ice">Ice</option></select></div>
       <div><div class="lab">&nbsp;</div><button id="btnBrake" class="alert">Hard brake</button></div>
+      <div><div class="lab">Accessories <span id="accMsg" class="muted"></span></div><span class="seg" id="accSeg"><button data-acc="ac" title="A/C compressor and blower: loads the engine and pulls the fan in at low speed">A/C</button><button data-acc="pto" title="Power take-off (parked only): a hydraulic pump loads the engine and the ECM raises idle">PTO</button></span></div>
       <div><div class="lab">Sim rate</div><span class="bar"><select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="btnPause">Pause</button><button id="btnReset">Reset</button></span></div>
     </div>
     <div class="status" id="truckState"></div>

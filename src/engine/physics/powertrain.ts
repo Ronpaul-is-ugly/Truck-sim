@@ -5,6 +5,11 @@ import type { System, SimContext } from '../system';
 import type { FaultSet } from '../faults';
 import type { TruckState } from '../state';
 import type { ModuleOutputs } from '../modules/outputs';
+import { ACC_SPEC } from './accessories';
+import { exhaustMdot } from './aftertreatment';
+
+/** Exhaust back pressure the engine doesn't notice, and the extra load per kPa above it (pumping work). */
+export const BACKPRESSURE = { freeKpa: 4, loadPerKpa: 0.006 } as const;
 
 export const GEARS = [12.8, 9.25, 6.76, 4.9, 3.58, 2.61, 1.89, 1.38, 1.0, 0.73];
 export const AXLE = 3.36;
@@ -56,7 +61,12 @@ export function computeVehicle(s: TruckState, F: FaultSet | null, out: ModuleOut
   s.gearRatio = gear ? GEARS[gear - 1] : 0;
   s.ossRpm = Math.round(oss);
 
-  let rpm = !s.running ? 0 : !gear ? 650 : Math.min(2100, Math.max(700, oss * s.gearRatio));
+  // out of gear the ECM governs idle: it holds the target (raised for a PTO), sagging briefly when an
+  // accessory loads the crankshaft (physics/accessories.ts) and a little under a steady load
+  const acc = s.accessories;
+  // (and to 1400 while the ACM runs a parked regen)
+  const idle = (s.exhaust.regen === 'parked' ? 1400 : c.ptoOn ? ACC_SPEC.ptoIdleRpm : 650) - acc.idleDipRpm - ACC_SPEC.droopPerNm * acc.extraNm;
+  let rpm = !s.running ? 0 : !gear ? idle : Math.min(2100, Math.max(700, oss * s.gearRatio));
   if (s.running) {
     rpm += rnd(injBad ? 90 : 10);
     if (has('mech.crankTarget', 'damaged')) rpm += rnd(250);
@@ -66,6 +76,10 @@ export function computeVehicle(s: TruckState, F: FaultSet | null, out: ModuleOut
   const braking = c.brake || s.air.brakeEffort > 0.05;
   let load = !s.running ? 0 : braking ? 0.04 : mph < 2 ? 0.08 : LOADF[c.load] * (0.6 + 0.4 * Math.min(1, mph / 65));
   if (s.accelerating && !braking && s.running) load = Math.min(1, load + 0.25);
+  // whatever the accessories take beyond the usual baseline is load on the engine too
+  if (s.running) load = Math.min(1, load + acc.extraNm / ACC_SPEC.peakNm);
+  // and so is pushing the exhaust through a loaded DPF (physics/aftertreatment.ts writes the back pressure)
+  if (s.running) load = Math.min(1, load + Math.max(0, s.exhaust.dpKpa - BACKPRESSURE.freeKpa) * BACKPRESSURE.loadPerKpa);
   s.load = load;
   const loadPct = load * 100;
   s.pedalPct = s.running && !braking && !out.ecm.limp ? Math.min(100, loadPct * 0.95 + (mph < 2 ? 0 : 3)) : 0;
@@ -133,7 +147,7 @@ export function stepSpeed(s: TruckState, out: ModuleOutputs, dtMs: number): void
   const c = s.driver;
   const cap = s.running ? Math.min(out.ecm.speedCapMph, out.acm.inducementCapMph) : 0;
   // dragging spring brakes (parked, or air too low to hold them off) stop the truck
-  const springs = s.air.springApply;
+  const springs = Math.max(s.air.springApply, s.air.trailer.springApply);
   const dl = s.drivetrain;
   const target = s.key === 'run' && !s.stalled ? (c.brake || springs > 0.5 ? 0 : Math.min(c.setMph, cap, dl.speedCapMph)) : 0;
   const dts = dtMs / 1000;
@@ -174,11 +188,7 @@ export class PowertrainSystem implements System {
     computeVehicle(s, ctx.faults, ctx.outputs, (a) => ctx.rng.spread(a));
     s.fuelUsedL += (s.fuelRateLph * ctx.dtMs) / 3600000;
     s.fuelLevelPct = Math.max(0, s.conditions.fuelStartPct - (s.fuelUsedL / s.conditions.fuelTankL) * 100);
-    // parked regeneration burns the soot off after 6 s (5.5 runRegen)
-    const since = ctx.outputs.acm.regenActiveSinceMs;
-    if (since !== null && ctx.timeMs - since >= 6000) {
-      s.conditions.dpf = 'normal';
-      ctx.outputs.acm.regenActiveSinceMs = null;
-    }
+    // the exhaust stream the aftertreatment system works on (physics/aftertreatment.ts)
+    s.exhaust.mdotKgS = exhaustMdot(s);
   }
 }

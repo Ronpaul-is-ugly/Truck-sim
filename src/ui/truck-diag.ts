@@ -82,6 +82,8 @@ sec.innerHTML = `
     <div>
       <div class="lab">Effects passing between systems right now</div>
       <ol class="tdLinks" id="tdLinks"></ol>
+      <div class="lab" style="margin-top:14px">What the systems are doing to each other</div>
+      <table class="tdLoads" id="tdLoads"></table>
       <div class="lab" style="margin-top:14px">Drive it</div>
       <div class="bar tdDrive">
         <button data-run="cruise">Highway cruise</button>
@@ -206,7 +208,8 @@ function drawMap(links: Link[]): void {
       g.appendChild(el('rect', { x: NW - 46, y: 9, width: 38, height: 18, class: 'tdCodeBox' }));
       g.appendChild(el('text', { x: NW - 27, y: 22, class: 'tdCodeT', 'text-anchor': 'middle' }, `${s.codes} DTC`));
     }
-    s.readings.forEach(([k, v], i) => {
+    // the map card has room for three; the rest are in the "what loads what" list beside it
+    s.readings.slice(0, 3).forEach(([k, v], i) => {
       g.appendChild(el('text', { x: 16, y: 46 + i * 18, class: 'tdRk' }, k));
       g.appendChild(el('text', { x: NW - 10, y: 46 + i * 18, class: 'tdRv', 'text-anchor': 'end' }, v));
     });
@@ -221,6 +224,24 @@ function renderCards(): void {
     .map((s) => `<div class="tdCard lv-${s.level}"><div class="tdCardH"><b>${s.name}</b><span>${LV[s.level]}${s.codes ? ` · ${s.codes} code${s.codes > 1 ? 's' : ''}` : ''}</span></div>
       ${s.symptoms.length ? `<ul>${s.symptoms.map((x) => `<li>${x}</li>`).join('')}</ul>` : `<div class="small muted">${s.level === 'off' ? 'Key off.' : 'Nothing out of the ordinary.'}</div>`}</div>`)
     .join('');
+}
+/** Live couplings: the loads on the crankshaft, the exhaust the aftertreatment gets, the trailer's air. */
+function renderLoads(): void {
+  const s = eng().state, a = s.accessories, x = s.exhaust, run = s.running;
+  const nm = (v: number) => `${Math.round(v)} N·m`;
+  const rows: [string, string][] = run ? [
+    ['Engine load', `${Math.round(s.load * 100)} % · ${(s.fuelRateLph / 3.785).toFixed(1)} gal/h`],
+    ['Alternator', `${nm(a.altNm)} (${Math.round(s.power.altA)} A)`],
+    ['Air compressor', `${nm(a.compressorNm)} · ${s.air.compressorLoaded ? 'pumping' : 'unloaded'}`],
+    ['Fan clutch', `${nm(a.fanNm)} · ${a.fanEngaged ? 'engaged' : 'off'}`],
+    ...(s.driver.acOn ? [['A/C', nm(a.acNm)] as [string, string]] : []),
+    ...(s.driver.ptoOn ? [['PTO', nm(a.ptoNm)] as [string, string]] : []),
+    ['Exhaust', `${Math.round(x.mdotKgS * 3600)} kg/h at ${Math.round(x.turboOutC)} °C`],
+    ['DPF', `${x.sootGL.toFixed(1)} g/L soot · ${x.dpKpa.toFixed(1)} kPa back pressure${x.regen !== 'none' ? ` · ${x.regen} regen` : ''}`],
+    ['SCR', `${Math.round(x.scrEff * 100)} % of the NOx converted`],
+  ] : [['Engine', 'stopped: nothing is loading the crankshaft']];
+  if (s.air.trailer.connected) rows.push(['Trailer air', `${Math.round(s.air.trailer.tankPsi)} psi${s.air.trailer.springApply > 0.5 ? ' · spring brakes on' : ''}`]);
+  $('tdLoads').innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
 }
 function renderLinks(links: Link[]): void {
   $('tdLinks').innerHTML = links.length
@@ -341,6 +362,11 @@ function resetAll(): void {
 
 // ---------------- vehicle controls (drive the shared Vehicle control panel) ----------------
 const vc = (sel: string) => document.querySelector(sel) as HTMLElement | null;
+/** Push in the park knob and the red trailer supply knob (the trailer's spring brakes release with the red one). */
+function releaseBrakes(e: SimEngine): void {
+  if (e.state.driver.parkBrake) e.dispatch({ type: 'setParkBrake', applied: false });
+  if (!e.state.driver.trailerSupply) e.dispatch({ type: 'setTrailerSupply', charged: true });
+}
 function setKey(k: 'off' | 'on' | 'run'): void {
   const e = eng();
   if (e.state.key === k) return;
@@ -368,8 +394,8 @@ function setMph(mph: number): void {
 function drive(what: string): void {
   const e = eng();
   switch (what) {
-    case 'cruise': setKey('run'); if (e.state.driver.parkBrake) e.dispatch({ type: 'setParkBrake', applied: false }); setSelect('#loadSel', 'loaded'); setMph(62); break;
-    case 'grade': setKey('run'); if (e.state.driver.parkBrake) e.dispatch({ type: 'setParkBrake', applied: false }); setSelect('#loadSel', 'grade'); setMph(50); break;
+    case 'cruise': setKey('run'); releaseBrakes(e); setSelect('#loadSel', 'loaded'); setMph(62); break;
+    case 'grade': setKey('run'); releaseBrakes(e); setSelect('#loadSel', 'grade'); setMph(50); break;
     case 'idle': setKey('run'); setMph(0); break;
     case 'off': setMph(0); e.state.speedMph = 0; setKey('off'); break;
     case 'start': setKey('off'); setTimeout(() => setKey('run'), 400); break;
@@ -478,6 +504,7 @@ function refresh(): void {
   if (!e) return;
   const links = truckLinks(e);
   drawMap(links);
+  renderLoads();
   const sig = JSON.stringify([links.map((l) => l.text), truckStatus(e).map((s) => [s.level, s.symptoms, s.codes]), truckCodes(e).map((c) => `${c.ecu}${c.spn}/${c.fmi}/${c.oc}`), silentModules(e).length, e.state.key]);
   if (sig !== U.sig) {
     U.sig = sig;

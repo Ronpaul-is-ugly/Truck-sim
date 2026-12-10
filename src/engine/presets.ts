@@ -84,10 +84,12 @@ Object.assign(P, {
   'def/empty': { faults: [], conditions: { defLevelPct: 0 } },
   'dpf/soot': { faults: [], conditions: { dpf: 'soot' } },
   'dpf/plug': { faults: [], conditions: { dpf: 'plugged' } },
+  // no DEF reaching the exhaust: the ACM watches outlet NOx track the inlet for a while before it sets the code
+  'scr/eff': { faults: [f('mech.defDoser', 'stuck')], settleMs: 40000 },
 } satisfies Record<string, Preset>);
 for (const cid of ['noxin', 'noxout']) {
   P[`${cid}/nocom`] = { faults: [f(`${cid}.fuse`, 'open')] };
-  P[`${cid}/drift`] = { faults: [f(`${cid}.sensor`, 'drift', { value: cid === 'noxin' ? 3.5 : 16 })] };
+  P[`${cid}/drift`] = { faults: [f(`${cid}.sensor`, 'drift', { value: cid === 'noxin' ? 3.5 : 40 })] };
   P[`${cid}/internal`] = { faults: [f(`${cid}.sensor`, 'damaged')] };
 }
 // network wiring (NETF)

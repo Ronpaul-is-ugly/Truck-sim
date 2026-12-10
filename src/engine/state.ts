@@ -2,6 +2,7 @@
 import { initialEngineMech, type EngineMechState } from './physics/enginemech';
 import { initialDrivetrain, type DrivetrainState } from './physics/drivetrain';
 import { initialPower, type PowerState } from './physics/charging';
+import { initialAccessories, type AccessoryState } from './physics/accessories';
 import { initialChassis, type ChassisState } from './physics/chassis';
 
 export type KeyPos = 'off' | 'on' | 'run';
@@ -24,6 +25,10 @@ export interface DriverInputs {
   iadLock: boolean;
   /** Wheel differential (cross) lock switch. */
   diffLock: boolean;
+  /** A/C switch: the A/C compressor clutch and blower are on. */
+  acOn: boolean;
+  /** PTO engaged (parked only): a hydraulic pump loads the engine and the ECM raises idle. */
+  ptoOn: boolean;
 }
 
 export type Wheel = 'lf' | 'rf' | 'lr' | 'rr';
@@ -65,6 +70,46 @@ export interface AirBrakeState {
   trailerServicePsi: number;
   /** The red trailer supply knob popped out on its own because air fell. */
   trailerPopped: boolean;
+  /** The trailer's own air: reservoir, spring brake hold-off, relay valve output to its service chambers. */
+  trailer: TrailerAir;
+}
+
+export interface TrailerAir {
+  /** A trailer is hooked up (any load but bobtail). */
+  connected: boolean;
+  tankPsi: number;
+  holdoffPsi: number;
+  servicePsi: number;
+  /** Trailer spring brakes applying, 0–1. */
+  springApply: number;
+}
+
+/** The exhaust stream: what the engine sends down the pipe and what the aftertreatment does with it
+ *  (physics/aftertreatment.ts). The powertrain writes the flow; the aftertreatment writes the rest. */
+export interface ExhaustState {
+  /** Exhaust mass flow, kg/s (intake air + fuel). */
+  mdotKgS: number;
+  /** Gas temperatures, °C: turbo outlet (DOC inlet), DOC outlet, DPF outlet, SCR inlet, tailpipe. */
+  turboOutC: number;
+  docOutC: number;
+  dpfOutC: number;
+  scrInC: number;
+  tailpipeC: number;
+  /** Soot and ash on the filter, g per litre. */
+  sootGL: number;
+  ashGL: number;
+  /** Filter pressure drop, kPa: the back pressure the engine pushes against. */
+  dpKpa: number;
+  regen: 'none' | 'active' | 'parked';
+  regenMsg: string;
+  /** DEF being dosed, mL/min, and the SCR's NOx conversion, 0–1. */
+  defMlMin: number;
+  scrEff: number;
+}
+
+export function initialExhaust(ambientC = 18): ExhaustState {
+  return { mdotKgS: 0, turboOutC: ambientC, docOutC: ambientC, dpfOutC: ambientC, scrInC: ambientC, tailpipeC: ambientC,
+    sootGL: 2.2, ashGL: 0.4, dpKpa: 0, regen: 'none', regenMsg: '', defMlMin: 0, scrEff: 0 };
 }
 
 /** Real-world conditions that are not faults (a nearly empty DEF tank is not a broken part). */
@@ -133,6 +178,10 @@ export interface TruckState {
   drivetrain: DrivetrainState;
   /** Batteries, alternator, belt, starter and cables (physics/charging.ts). */
   power: PowerState;
+  /** The crankshaft load ledger: torque each accessory takes from the engine (physics/accessories.ts). */
+  accessories: AccessoryState;
+  /** Exhaust flow, temperatures, soot and back pressure, shared by the engine and the aftertreatment. */
+  exhaust: ExhaustState;
   /** Suspension, steering and undercarriage (physics/chassis.ts). */
   chassis: ChassisState;
 }
@@ -148,7 +197,7 @@ export const DEFAULT_CONDITIONS: Conditions = { defLevelPct: 65, dpf: 'normal', 
 
 /** Simulator 5.5 start-up: key RUN, 62 mph, loaded, dry road. */
 export function createTruckState(init: InitialState = {}): TruckState {
-  const driver: DriverInputs = { setMph: 62, load: 'loaded', road: 'dry', brake: false, brakePedalPct: 0, parkBrake: false, iadLock: false, diffLock: false, ...init.driver } as DriverInputs;
+  const driver: DriverInputs = { setMph: 62, load: 'loaded', road: 'dry', brake: false, brakePedalPct: 0, parkBrake: false, iadLock: false, diffLock: false, acOn: false, ptoOn: false, ...init.driver } as DriverInputs;
   if (init.driver?.trailerSupply === undefined) driver.trailerSupply = !driver.parkBrake && driver.load !== 'bobtail';
   const conditions: Conditions = { ...DEFAULT_CONDITIONS, ...init.conditions };
   return {
@@ -217,10 +266,16 @@ export function createTruckState(init: InitialState = {}): TruckState {
       trailerSupplyPsi: driver.trailerSupply ? 118 : 0,
       trailerServicePsi: 0,
       trailerPopped: false,
+      trailer: (() => {
+        const on = driver.load !== 'bobtail', psi = on && driver.trailerSupply ? 118 : 0;
+        return { connected: on, tankPsi: on ? 118 : 0, holdoffPsi: psi, servicePsi: 0, springApply: on && !psi ? 1 : 0 };
+      })(),
     },
     engineMech: initialEngineMech(),
     drivetrain: initialDrivetrain(),
     power: initialPower(init.key ?? 'run'),
+    accessories: initialAccessories(),
+    exhaust: initialExhaust(conditions.ambientC),
     chassis: initialChassis(),
   };
 }

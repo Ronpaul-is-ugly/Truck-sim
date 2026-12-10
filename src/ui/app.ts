@@ -380,6 +380,7 @@ function updateCtrlUI(){
   if(document.activeElement!==$('mphSlider')){$('mphSlider').value=S.ctrl.mph;$('mphVal').textContent=S.ctrl.mph+' mph';}
   $('btnBrake').disabled=!(S.ctrl.key==='run'&&S.mphAct>1)||S.ctrl.brake;
   document.querySelectorAll('#dmmBar [data-seg=key] button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.ctrl.key));
+  const dr=eng.state.driver;document.querySelectorAll('#accSeg button').forEach(b=>{const on=b.dataset.acc==='ac'?dr.acOn:dr.ptoOn;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});
 }
 function setKey(k){
   if(k!==eng.state.key)eng.dispatch({type:'setKey',key:k});
@@ -390,6 +391,9 @@ $('mphSlider').addEventListener('input',e=>{$('mphVal').textContent=e.target.val
 $('mphSlider').addEventListener('change',e=>{eng.dispatch({type:'setTargetSpeed',mph:+e.target.value});});
 $('loadSel').addEventListener('change',e=>{eng.dispatch({type:'setLoad',load:e.target.value});});
 $('roadSel').addEventListener('change',e=>{eng.dispatch({type:'setRoad',road:e.target.value});});
+$('accSeg').addEventListener('click',e=>{const b=e.target.closest('button[data-acc]');if(!b)return;const dr=eng.state.driver,k=b.dataset.acc;
+  const r=eng.dispatch(k==='ac'?{type:'setAccessories',ac:!dr.acOn}:{type:'setAccessories',pto:!dr.ptoOn});
+  $('accMsg').textContent=r.text||'';updateCtrlUI();});
 $('btnBrake').addEventListener('click',()=>{if(S.ctrl.key==='run'&&S.mphAct>1){eng.dispatch({type:'brake'});updateCtrlUI();}});
 // ===================== tab navigation =====================
 const TABNAMES=['learn','circuits','faults','truck','compress','engine','air','drive','after','chassis','scan','meter','bus','codes','reference'];
@@ -515,7 +519,7 @@ function updateLive(){
 function scanTests(){
   let h='<div class="testbox"><b>Cylinder cutout test</b> (truck parked, engine at idle). The tool turns off one injector at a time and measures how much engine speed drops. A cylinder that is already weak or dead barely changes the speed.<div class="bar" style="margin:6px 0"><button onclick="runCutout()">Run cylinder cutout test</button></div>';
   if(S.cutout){h+='<div class="bars">'+S.cutout.map((d,i)=>`<div class="cb"><span>Cyl ${i+1}</span><i style="width:${d*4}px;background:${d<15?'var(--red)':'var(--blue)'}"></i><b>${d.toFixed(0)} rpm drop</b>${d<15?' <span class="bad">← weak/dead cylinder</span>':''}</div>`).join('')+'</div><p class="note">Illustrative numbers. Compare cylinders against each other and against the OEM spec.</p>';}
-  h+='</div><div class="testbox"><b>Parked DPF regeneration</b> (truck parked, in neutral, parking brake set). The ACM raises exhaust temperature to burn off soot.<div class="bar" style="margin:6px 0"><button onclick="runRegen()" '+(S.regen==='running'?'disabled':'')+'>Request parked regen</button> <span>'+(S.regen==='running'?'Regen in progress… exhaust temperature rising':'')+'</span></div></div>';
+  h+='</div><div class="testbox"><b>Parked DPF regeneration</b> (truck parked, in neutral, parking brake set). The ACM raises exhaust temperature to burn off soot.<div class="bar" style="margin:6px 0"><button onclick="runRegen()" '+(S.regen==='running'?'disabled':'')+'>Request parked regen</button> <span>'+(S.regen==='running'?(()=>{const x=eng.state.exhaust;return 'Regen in progress: high idle, DOC out '+Math.round(x.docOutC)+' °C, DPF out '+Math.round(x.dpfOutC)+' °C, soot '+x.sootGL.toFixed(1)+' g/L (shown about 60× real time)';})():'')+'</span></div></div>';
   return h;
 }
 function runCutout(){
@@ -916,7 +920,7 @@ function tick(now){
     eng.advance(dt*S.speed);uiAcc+=dt;pktAcc+=dt*S.speed;
     const sig=dtcSignature();
     if(sig!==lastDtcSig){lastDtcSig=sig;refreshAll();renderExplain();}
-    if(S.regen==='running'&&eng.outputs.acm.regenActiveSinceMs===null){S.regen=null;toolLog('Parked regen complete: soot load back to normal, DPF ΔP normal. The 3251 code goes inactive.');}
+    if(S.regen==='running'&&eng.outputs.acm.regenActiveSinceMs===null){S.regen=null;toolLog(eng.state.exhaust.regenMsg||'Parked regen ended.');}
     if(S.clearCheckAt&&eng.timeMs>=S.clearCheckAt){S.clearCheckAt=null;const n=eng.scan.activeCodes().length;if(n)toolLog(`${n} code(s) came straight back: the fault is still present, so the module detects it again after clearing. Repair first, then clear.`);}
     if(uiAcc>250){updateMonitor();renderDiagram();renderCluster();refreshPanelLive();renderToolCodes();if(S.curTab==='meter')renderDmmReading();updateCtrlUI();uiAcc=0;}
     if(pktAcc>220){spawnPacket();pktAcc=0;}
