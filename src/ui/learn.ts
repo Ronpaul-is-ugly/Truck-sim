@@ -4,6 +4,7 @@
 import './learn.css';
 import { AREAS, LESSONS, lessonById, lessonsIn, lessonWords, sourceById, type AreaId, type Lesson } from '../curriculum';
 import { FIGURES } from '../curriculum/figures';
+import { LESSON_MODELS, LAB_FOR_AREA, LABS } from '../curriculum/flow';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const KEY = 'tek.learn.v1';
@@ -69,10 +70,29 @@ function tabsFor(l: Lesson): [Tab, string][] {
   return t;
 }
 
+function modelsHTML(l: Lesson): string {
+  const ms = LESSON_MODELS.filter((m) => m.lesson === l.id);
+  if (!ms.length) return '';
+  return `<div class="lnModels">${ms.map((m) => `<div class="lnModel"><div class="lnModelTag">Interactive model</div><div data-model="${m.el}"></div></div>`).join('')}</div>`;
+}
+
+/** Concept models sit inside the lesson body; put them back on the shelf before the body is rebuilt. */
+function rescueModels() {
+  const shelf = document.getElementById('lnShelf');
+  if (shelf) document.querySelectorAll('#lnBody .lnModelPanel').forEach((el) => shelf.appendChild(el));
+}
+
+function labLink(area: AreaId): string {
+  const tab = LAB_FOR_AREA[area];
+  const lab = LABS.find((x) => x.tab === tab);
+  return lab ? `<div class="lnLab"><span class="muted">After these lessons, practise on the truck:</span><a href="#${lab.tab}">${esc(lab.title)} ▸</a></div>` : '';
+}
+
 function bodyHTML(l: Lesson): string {
   switch (tab) {
     case 'read':
       return `<div class="lnSec"><h4>You will be able to</h4><ul class="lnObj">${l.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
+        ${modelsHTML(l)}
         ${l.sections.map((s) => `<h5>${esc(s.h)}</h5>${s.p.map((p) => `<p>${esc(p)}</p>`).join('')}${s.list ? `<ul>${s.list.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}${s.fig && FIGURES[s.fig] ? `<figure class="lnFig">${FIGURES[s.fig].svg}<figcaption>${esc(FIGURES[s.fig].caption)}</figcaption></figure>` : ''}`).join('')}
         ${l.sim?.length ? `<h4>Practise in the simulator</h4><div class="lnSims">${l.sim.map((s) => `<a href="${esc(s.href)}">${esc(s.label)} ▸</a>`).join('')}</div>` : ''}</div>`;
     case 'specs':
@@ -108,6 +128,7 @@ function bodyHTML(l: Lesson): string {
 }
 
 function renderBody() {
+  rescueModels();
   const body = $('lnBody');
   if (query) { renderSearch(); return; }
   const ls = lessonsIn(st.area);
@@ -121,10 +142,11 @@ function renderBody() {
   if (!tabsFor(l).some(([t]) => t === tab)) tab = 'read';
   if (answers.length !== l.quiz.length) answers = l.quiz.map(() => null);
   const i = ls.indexOf(l);
-  body.innerHTML = `<div class="lnTask">${esc(l.task)}</div><h3>${esc(l.title)}</h3><p class="lnLead">${esc(l.summary)}</p>
+  body.innerHTML = `${labLink(l.area)}<div class="lnTask">${esc(l.task)}</div><h3>${esc(l.title)}</h3><p class="lnLead">${esc(l.summary)}</p>
     <div class="lnTabs">${tabsFor(l).map(([t, n]) => `<button data-t="${t}" class="${t === tab ? 'on' : ''}">${n}</button>`).join('')}</div>
     <div id="lnTabBody">${bodyHTML(l)}</div>
     <div class="bar" style="margin-top:16px">${i > 0 ? '<button data-step="-1">◂ Previous lesson</button>' : ''}${i < ls.length - 1 ? '<button data-step="1" class="dark">Next lesson ▸</button>' : ''}</div>`;
+  window.dispatchEvent(new Event('tek:lesson-rendered'));
 }
 
 function searchText(l: Lesson): string {
@@ -133,6 +155,7 @@ function searchText(l: Lesson): string {
 const INDEX = LESSONS.map((l) => ({ l, t: searchText(l).toLowerCase() }));
 
 function renderSearch() {
+  rescueModels();
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const hits = INDEX.filter((x) => words.every((w) => x.t.includes(w))).map((x) => {
     const pos = x.t.indexOf(words[0]);

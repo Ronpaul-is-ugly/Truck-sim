@@ -396,14 +396,14 @@ const TABNAMES=['learn','circuits','faults','truck','compress','engine','air','d
 // the Whole truck page, so they are used on the same whole-truck jobs. One SimEngine behind all of them.
 const PAGEOF={learn:'learn',circuits:'circuits',truck:'truck',engine:'engine',air:'air',drive:'drive',after:'after',meter:'truck',bus:'can',scan:'truck',compress:'truck',faults:'truck',codes:'truck',reference:'truck'};
 const PAGES={learn:['Technician course','Diesel engine and truck systems, organized on the ASE medium/heavy truck test areas'],
-  circuits:['Electrical fundamentals: Ohm\'s law, circuits & components','Build, measure and break 12 V and 24 V truck circuits with the multimeter, learn every component, and practise the maths'],
+  circuits:['Circuits lab','Build, measure and break 12 V and 24 V truck circuits with the multimeter, test every component, and practise the maths'],
   truck:['Whole truck diagnosis','One truck model, every system: set faults anywhere on it, then find them with the scan tool, multimeter and compression tester'],
-  engine:['Diesel engine fundamentals','Construction, the four-stroke cycle, timing and mechanical diagnosis on a Tier 4 inline six'],
-  air:['Air brake system','Compressor, governor, dryer, tanks, foot valve, relay valve and chambers on the same truck'],
-  drive:['Powertrain: transmission & drive axles','Clutch, 10-speed transmission, driveshaft, inter-axle and wheel differentials on the same truck'],
-  after:['Exhaust aftertreatment','DOC, DPF, DEF dosing, SCR and ammonia slip catalyst in 3D: exhaust flow, temperatures and the chemistry at each step'],
+  engine:['Engine lab','Teardown, X-ray, live engine systems and hands-on mechanical checks on a Tier 4 inline six'],
+  air:['Air brakes lab','Compressor, governor, dryer, tanks, foot valve, relay valve and chambers on the same truck'],
+  drive:['Powertrain lab','Clutch, 10-speed transmission, driveshaft, inter-axle and wheel differentials on the same truck'],
+  after:['Aftertreatment lab','DOC, DPF, DEF dosing, SCR and ammonia slip catalyst in 3D: exhaust flow, temperatures and the chemistry at each step'],
   meter:['Electrical · multimeter','Circuits, sensors and harness diagnosis on the 3D engine and chassis'],
-  can:['CAN / J1939 network','How CAN works, the truck network, the instrument cluster and every frame on the bus']};
+  can:['CAN network lab','The truck network, the instrument cluster and every frame on the bus']};
 function showTab(t){
   if(t==='can')t='bus';if(t==='tools')t='scan';
   if(!TABNAMES.includes(t))t='engine';
