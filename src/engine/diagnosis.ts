@@ -410,11 +410,16 @@ export const TRUCK_FAULTS: TruckFault[] = [
 ];
 
 /** Put a whole-truck fault on the engine. Returns the fault ids (for the instructor view). */
-export function applyTruckFault(e: SimEngine, id: string): string[] {
+export function applyTruckFault(e: SimEngine, id: string, opts: { severity?: number } = {}): string[] {
   const t = TRUCK_FAULTS.find((x) => x.id === id);
   if (!t) return [];
   const ids: string[] = [];
-  for (const f of t.faults) ids.push(e.dispatch({ type: 'injectFault', fault: f }).faultId!);
+  // severity only makes a leak or a high resistance worse (never milder, so the symptoms always show)
+  const sev = Math.max(1, opts.severity ?? 1);
+  for (const f of t.faults) {
+    const worse = sev > 1 && f.value !== undefined && (f.kind === 'leak' || f.kind === 'addedOhms');
+    ids.push(e.dispatch({ type: 'injectFault', fault: worse ? { ...f, value: f.value! * sev } : f }).faultId!);
+  }
   for (const p of t.presets ?? []) ids.push(...(e.dispatch({ type: 'applyPreset', cid: p.cid, key: p.key }).faultIds ?? []));
   if (t.conditions) e.dispatch({ type: 'setCondition', conditions: t.conditions });
   // job setup, not a student action: the truck is waiting at a stop with the driver about to pull away
@@ -436,6 +441,6 @@ export function scoreTruckJob(answerId: string, picked: string, laborMin = 0, bu
   const pen = Math.min(30, Math.round(over / 3));
   if (picked === answerId) return { score: 100 - pen, verdict: 'correct', text: `Correct: ${a.label}.${pen ? ` (${pen} points off for going ${over} min over the flat rate.)` : ''}` };
   if (p && p.system === a.system) return { score: Math.max(0, 40 - pen), verdict: 'right system', text: `Right system (${SYSTEM_NAME[a.system]}), wrong part. It was: ${a.label}.` };
-  if (p && a.victims.includes(p.system)) return { score: 0, verdict: 'victim', text: `${SYSTEM_NAME[p.system]} was a victim, not the cause. Its symptoms came from the ${SYSTEM_NAME[a.system].toLowerCase()}: ${a.label}. Replacing ${p.label.toLowerCase()} would not have fixed the truck.` };
-  return { score: 0, verdict: 'wrong', text: `Not it. The root cause was in the ${SYSTEM_NAME[a.system].toLowerCase()}: ${a.label}.` };
+  if (p && a.victims.includes(p.system)) return { score: 0, verdict: 'victim', text: `${SYSTEM_NAME[p.system]} was a victim, not the cause. Its symptoms came from the ${SYSTEM_NAME[a.system].replace(/^[A-Z][a-z]/, (m) => m.toLowerCase())}: ${a.label}. Replacing ${p.label.toLowerCase()} would not have fixed the truck.` };
+  return { score: 0, verdict: 'wrong', text: `Not it. The root cause was in the ${SYSTEM_NAME[a.system].replace(/^[A-Z][a-z]/, (m) => m.toLowerCase())}: ${a.label}.` };
 }
