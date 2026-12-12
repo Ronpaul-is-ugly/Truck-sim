@@ -228,7 +228,7 @@ export function nextHint(plan: JobPlan, did: StepRef[], used: number): Hint | nu
   }
   if (rung === 2) {
     const victims = f.victims.length ? ` ${f.victims.map((v) => SYSTEM_NAME[v]).join(', ')} only show symptoms: nothing is wrong in them.` : '';
-    return { rung, title: 'Where to look', text: `The root cause is in the ${sysName(f.system)}.${victims}` };
+    return { rung, title: 'Where to look', text: `The root cause is in this system: ${SYSTEM_NAME[f.system]}.${victims}` };
   }
   const proof = (PROOF[plan.faultId] ?? []).map(stepLabel);
   return { rung, title: 'The test that proves it', text: `Run ${proof.length > 1 ? 'one of these' : 'this'}: ${proof.join('; or ')}. Read the result against the spec before you name the part.` };
