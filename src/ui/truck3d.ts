@@ -77,6 +77,7 @@ const W = {
   gauge: null as null | { cv: HTMLCanvasElement; tex: THREE.CanvasTexture; psi: number },
   faultLabs: [] as { el: HTMLElement; pos: THREE.Vector3 }[],
   sel: null as string | null,
+  labSig: '',
 };
 const pickers: ((id: string) => boolean | void)[] = [];
 
@@ -132,6 +133,7 @@ function extra(g: THREE.Group, V: Viewer): Record<string, never> {
   W.glowOn.clear();
   W.faultSig = '';
   W.overlaySig = '';
+  W.labSig = '';
   W.rig = null;
   W.air = ab3Build(g);
   W.injectors = null;
@@ -151,6 +153,7 @@ function extra(g: THREE.Group, V: Viewer): Record<string, never> {
   });
   // the engine harness is drawn by the multimeter's harness levels; here the truck's own hardware is enough
   g.traverse((o) => { if (o.userData.t4harness) o.visible = false; });
+  hideInternals(g);
   indexSpots(g);
   W.overlay = new THREE.Group();
   W.overlay.name = 'wt3Overlay';
@@ -165,6 +168,24 @@ function extra(g: THREE.Group, V: Viewer): Record<string, never> {
   addPointLabels(V);
   applyMode(false);
   return {};
+}
+// Engine parts that sit fully inside a case on the whole truck (pistons in the block, crank in the pan, an
+// alternator's rotor in its housing...; the cam stays, its rear gear shows). They can't be seen from outside, but they cost a quarter of the engine's
+// triangles and a few hundred draw calls, so this viewer leaves them out. Rockers and valve springs are only under
+// the valve cover: they come back whenever the cover is off (compression test, See inside). The Engine lab's own
+// viewers (teardown, X-ray) are separate copies and keep everything.
+const ENCLOSED = new Set(['pistons', 'crankshaft', 'liners', 'oilPump', 'mainCaps', 'mainBearings', 'flywheel']);
+const UNDER_COVER = new Set(['rockers', 'valves']);
+const ENCLOSED_SUB = new Set(['tBearings', 'tShaft', 'tNozzle', 'aStator', 'aRotor', 'aRectifier', 'aRegulator', 'stArmature', 'stBrushes', 'stGears',
+  'stPlunger', 'stLever', 'acPistons', 'acSwash', 'acValve', 'acpCrank', 'acpPiston', 'acpValves', 'wpImpeller', 'wpSeal', 'wpShaft']);
+function hideInternals(g: THREE.Group): void {
+  const eng = g.getObjectByName('tier4Engine');
+  if (!eng) return;
+  eng.traverse((o) => {
+    const u = o.userData;
+    if ((u.comp && ENCLOSED.has(u.comp)) || (u.sub && ENCLOSED_SUB.has(u.sub))) o.visible = false;
+    else if (u.comp && UNDER_COVER.has(u.comp) && !u.sensor) u.inside = true;
+  });
 }
 function indexSpots(g: THREE.Group): void {
   g.traverse((o) => {
@@ -329,6 +350,7 @@ function renderFaults(): void {
     W.V.labs.push(L);
     W.faultLabs.push(L);
   }
+  (W.V as Viewer & { labsDirty?: boolean }).labsDirty = true;
   const n = list.length;
   const hiddenN = shop.hiddenFaultIds().length;
   const legend = document.getElementById('wt3Mode');
@@ -573,19 +595,24 @@ function frame(): void {
   // a cranking engine rocks on its mounts
   if (W.engine) W.engine.rotation.x = W.mode === 'meter' && W.meter?.cranking ? Math.sin(now / 35) * 0.004 : 0;
   if (++W.tick % 20 === 0) renderFaults();
-  document.querySelectorAll<HTMLElement>('#wt3d .wt3Pt').forEach((d) => {
-    d.classList.toggle('r', W.meter?.red === d.dataset.pt);
-    d.classList.toggle('b', W.meter?.black === d.dataset.pt);
-    d.classList.toggle('on', !!d.dataset.cl && W.meter?.clamp === d.dataset.cl);
-  });
-  document.querySelectorAll<HTMLElement>('#wt3d .wt3Cyl').forEach((d) => {
-    const i = +d.dataset.cyl! - 1;
-    const C = W.comp;
-    const v = C?.dry[i];
-    d.textContent = `CYL ${i + 1}${v != null ? ' · ' + v : ''}${C?.wet[i] != null ? ' / wet ' + C.wet[i] : ''}`;
-    d.classList.toggle('on', C?.cyl === i + 1);
-    d.classList.toggle('low', !!C?.low[i]);
-  });
+  // label states change only with the meter / compression setup, so restyle them only then
+  const M = W.meter, C = W.comp;
+  const sig = `${M?.red}|${M?.black}|${M?.clamp}|${C?.cyl}|${C?.dry.join()}|${C?.wet.join()}|${C?.low.join()}`;
+  if (sig !== W.labSig) {
+    W.labSig = sig;
+    box.querySelectorAll<HTMLElement>('.wt3Pt').forEach((d) => {
+      d.classList.toggle('r', M?.red === d.dataset.pt);
+      d.classList.toggle('b', M?.black === d.dataset.pt);
+      d.classList.toggle('on', !!d.dataset.cl && M?.clamp === d.dataset.cl);
+    });
+    box.querySelectorAll<HTMLElement>('.wt3Cyl').forEach((d) => {
+      const i = +d.dataset.cyl! - 1;
+      const v = C?.dry[i];
+      d.textContent = `CYL ${i + 1}${v != null ? ' · ' + v : ''}${C?.wet[i] != null ? ' / wet ' + C.wet[i] : ''}`;
+      d.classList.toggle('on', C?.cyl === i + 1);
+      d.classList.toggle('low', !!C?.low[i]);
+    });
+  }
 }
 
 // ---------------- modes ----------------
