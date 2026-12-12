@@ -7,8 +7,9 @@
 import './truck-diag.css';
 import {
   SYSTEMS, SYSTEM_NAME, TRUCK_FAULTS, DEFAULT_CONDITIONS, ENGINE_CHECKS, AIR_CHECKS, DRIVETRAIN_CHECKS, ELECTRICAL_CHECKS, CHASSIS_CHECKS,
-  truckCodes, truckStatus, truckLinks, silentModules, applyTruckFault, scoreTruckJob,
-  type SimEngine, type SystemId, type Link, type TruckFault,
+  truckCodes, truckStatus, truckLinks, silentModules, applyTruckFault,
+  JOB_LEVELS, HINT_COST, makeJob, jobSteps, nextHint, debrief,
+  type SimEngine, type SystemId, type Link, type TruckFault, type JobPlan, type JobLevel, type StepRef, type Hint,
 } from '../engine';
 
 declare global {
@@ -20,7 +21,8 @@ declare global {
 const $ = (id: string) => document.getElementById(id)!;
 const eng = () => window.simEngine;
 const NS = 'http://www.w3.org/2000/svg';
-const BUDGET = 90;
+/** Flat-rate minutes of the open job (90 when there is none). */
+const budget = () => U.job?.plan.budgetMin ?? 90;
 
 type CheckGroup = 'electrical' | 'engine' | 'brakes' | 'powertrain' | 'chassis';
 const CHECKS: Record<CheckGroup, { id: string; label: string; minutes: number }[]> = {
@@ -37,8 +39,10 @@ const U = {
   group: 'electrical' as CheckGroup,
   log: [] as { sys: string; label: string; text: string; t: number }[],
   minutes: 0,
-  job: null as null | { fault: TruckFault; ids: string[]; done: string | null; startT: number; wo: number; scanned: boolean },
-  crossOnly: true,
+  job: null as null | { fault: TruckFault; plan: JobPlan; ids: string[]; done: string | null; startT: number; wo: number; scanned: boolean; did: StepRef[]; hints: Hint[] },
+  level: 'tech' as JobLevel,
+  /** Recent job faults, so a run of jobs doesn't repeat. */
+  recent: [] as string[],
   sig: '',
 };
 
@@ -51,8 +55,18 @@ export const shop = {
   jobId: () => (U.job ? U.job.wo : 0),
   /** Fault ids of the open job: the 3D truck keeps them hidden (only their physical symptoms show) until it is submitted. */
   hiddenFaultIds: (): string[] => (U.job && !U.job.done ? U.job.ids : []),
+  /** Record a step of the open job for the coach (step tracker, hints, debrief). */
+  mark(ref: StepRef): void {
+    if (!U.job || U.job.done) return;
+    if (!U.job.did.includes(ref)) {
+      U.job.did.push(ref);
+      renderJob();
+    }
+  },
   addLabor(sys: string, label: string, minutes: number, text: string): void {
     const e = eng();
+    if (sys === 'Multimeter') shop.mark('meter');
+    if (sys === 'Compression tester') shop.mark('compress');
     e.dispatch({ type: 'labor', what: `${sys}:${label}`, minutes });
     U.minutes += minutes;
     U.log.unshift({ sys, label: `${label} · ${minutes} min`, text, t: e.timeMs });
@@ -271,7 +285,7 @@ function renderChecks(): void {
   renderLog();
 }
 function renderLog(): void {
-  $('tdLabor').innerHTML = `Labor so far <b style="color:${U.minutes > BUDGET ? 'var(--red)' : 'var(--green)'}">${U.minutes} min</b>${U.job ? ` · flat rate ${BUDGET} min` : ''}`;
+  $('tdLabor').innerHTML = `Labor so far <b style="color:${U.minutes > budget() ? 'var(--red)' : 'var(--green)'}">${U.minutes} min</b>${U.job ? ` · flat rate ${budget()} min` : ''}`;
   $('tdLog').innerHTML = U.log.length
     ? U.log.map((l) => `<div><span class="tdSys">${l.sys}</span> <b>${l.label}</b><br>${l.text}</div>`).join('')
     : '<div class="muted small">Pick a system and run a check. Each one is charged at its book time.</div>';
@@ -280,6 +294,7 @@ function runCheck(id: string): void {
   const e = eng();
   const c = CHECKS[U.group].find((x) => x.id === id)!;
   const r = e.dispatch({ type: CHECK_ACTION[U.group], check: id } as never);
+  shop.mark(`${U.group}.${id}` as StepRef);
   shop.addLabor(SYSTEM_NAME[U.group], c.label, c.minutes, r.text ?? '');
 }
 
@@ -294,13 +309,14 @@ function renderJobBar(): void {
   const tab = document.body.dataset.tab;
   const tools: [string, string][] = [['truck', 'Diagnosis'], ['scan', 'Scan tool'], ['meter', 'Multimeter'], ['compress', 'Compression']];
   bar.innerHTML = `<div class="jbMain"><div class="lab">Work order ${j.wo}${j.done ? ' · closed' : ''}</div><div class="jbC">${j.fault.complaint}</div></div>
-    <div class="jbLabor"><div class="lab">Labor · flat rate ${BUDGET} min</div><b style="color:${U.minutes > BUDGET ? 'var(--red)' : 'var(--green)'}">${U.minutes} min</b></div>
+    <div class="jbLabor"><div class="lab">Labor · flat rate ${budget()} min</div><b style="color:${U.minutes > budget() ? 'var(--red)' : 'var(--green)'}">${U.minutes} min</b></div>
     <div class="jbTools">${tools.map(([t, l]) => `<a href="#${t}" class="${tab === t ? 'on' : ''}">${l}</a>`).join('')}${tab !== 'truck' && !j.done ? '<a href="#truck" class="jbGo">Name the root cause →</a>' : ''}</div>`;
 }
 window.addEventListener('tek:tab', (ev) => {
   const t = (ev as CustomEvent).detail as string;
   if (t === 'scan' && U.job && !U.job.done && !U.job.scanned) {
     U.job.scanned = true;
+    shop.mark('scan');
     shop.addLabor('Scan tool', 'Connect to the 9-pin, read every module', 5, 'Scan tool connected. Codes and live data are on the Scan tool tab; the same codes, tagged by system, are on the Diagnosis tab.');
   }
   renderJobBar();
@@ -318,34 +334,49 @@ function renderJob(): void {
   const j = U.job;
   if (!j) {
     $('tdJob').innerHTML = `<p class="small">The truck comes in with a complaint. The fault could be anywhere: engine, charging, air brakes, powertrain, suspension and steering, aftertreatment or the network. Find the <b>root cause</b>. Naming a system that was only a victim of another one scores nothing.</p>
-      <label class="small"><input type="checkbox" id="tdCross" ${U.crossOnly ? 'checked' : ''}> Only faults that cross systems (the hard ones)</label>
+      <div class="lab">Level</div>
+      <div class="seg" id="tdLevel">${JOB_LEVELS.map((l) => `<button data-lv="${l.id}" class="${U.level === l.id ? 'on' : ''}">${l.name}</button>`).join('')}</div>
+      <div class="small muted" style="margin-top:6px">${JOB_LEVELS.find((l) => l.id === U.level)!.what} Every job is drawn at random: the fault, how bad it is, the truck and its repair history.</div>
       <div class="bar" style="margin-top:10px"><button class="dark" id="tdStart">Start a job</button></div>`;
     return;
   }
   const f = j.fault;
+  const p = j.plan;
+  const head = `<div class="egCard"><div class="lab">Driver complaint · ${JOB_LEVELS.find((l) => l.id === p.level)!.name}</div>${f.complaint}
+    <div class="tdUnit">${p.unit}</div>${p.history ? `<div class="tdHist">${p.history}</div>` : ''}</div>`;
   if (!j.done) {
-    $('tdJob').innerHTML = `<div class="egCard"><div class="lab">Driver complaint</div>${f.complaint}</div>
+    const steps = jobSteps(p, j.did, false).filter((s) => s.id !== 'prove' && s.id !== 'name');
+    const more = nextHint(p, j.did, j.hints.length);
+    $('tdJob').innerHTML = `${head}
+      <div class="lab">Your process</div>
+      <ol class="tdProc">${steps.map((s) => `<li class="${s.done ? 'ok' : ''}">${s.label}</li>`).join('')}<li>Prove the cause with a test, then name it below</li></ol>
+      <div class="tdHints">${j.hints.map((h) => `<div class="tdHint"><div class="lab">Hint ${h.rung} · ${h.title}</div>${h.text}</div>`).join('')}
+        ${more ? `<button id="tdHint">${j.hints.length ? 'Another hint' : 'I\'m stuck: give me a hint'} (−${HINT_COST} points)</button>` : '<span class="small muted">No more hints.</span>'}</div>
       <p class="small muted">Drive it, read every module with the <a href="#scan">scan tool</a>, run checks on any system, put a <a href="#compress">compression tester</a> or the <a href="#meter">multimeter</a> on it, then name the root cause. The job and the labor clock follow you across the tool tabs.</p>
       <div class="lab">Root cause</div>
       <select id="tdAns" style="width:100%"><option value="">Choose the part that failed…</option>${answerOptions()}</select>
       <div class="bar" style="margin-top:10px"><button class="dark" id="tdSubmit">Submit diagnosis</button><button id="tdGiveUp">Show me</button></div>`;
     return;
   }
-  const r = scoreTruckJob(f.id, j.done, U.minutes, BUDGET);
+  const d = debrief(p, j.did, j.done, U.minutes, j.hints.length);
   const victims = f.victims.length ? `<p class="small"><b>Victims</b> (systems that showed symptoms with nothing wrong in them): ${f.victims.map((v) => SYSTEM_NAME[v]).join(', ')}.</p>` : '';
-  $('tdJob').innerHTML = `<div class="egCard tdResult v-${r.verdict.replace(' ', '-')}"><div class="lab">Score ${r.score} / 100</div><b>${r.text}</b></div>
+  $('tdJob').innerHTML = `<div class="egCard tdResult v-${d.verdict.replace(' ', '-')}"><div class="lab">Score ${d.final} / 100</div><b>${j.done === '(none)' ? `Shown: ${f.label}.` : d.text}</b></div>
     <p class="small"><b>Root cause:</b> ${f.label} (${SYSTEM_NAME[f.system]}).</p>
     <p class="small">${f.found}</p>${victims}
-    <div class="bar"><button class="dark" id="tdNext">Fix it and start the next job</button></div>`;
+    <div class="lab">How you worked it</div>
+    <ol class="tdProc">${d.steps.map((s) => `<li class="${s.done ? 'ok' : 'miss'}">${s.label}</li>`).join('')}</ol>
+    <ul class="tdReview">${d.lines.map((l) => `<li>${l}</li>`).join('')}</ul>
+    <div class="bar"><button class="dark" id="tdNext">Fix it and start the next job</button><button id="tdLevels">Change level</button></div>`;
 }
 function startJob(): void {
   const e = eng();
-  const pool = TRUCK_FAULTS.filter((f) => !U.crossOnly || f.cross);
-  const f = pool[Math.floor(Math.random() * pool.length)];
+  const plan = makeJob(U.level, Math.random, U.recent);
+  const f = TRUCK_FAULTS.find((x) => x.id === plan.faultId)!;
+  U.recent = [plan.faultId, ...U.recent].slice(0, 8);
   resetAll();
   drive('cruise');
-  const ids = applyTruckFault(e, f.id);
-  U.job = { fault: f, ids, done: null, startT: e.timeMs, wo: Math.floor(10000 + Math.random() * 89999), scanned: false };
+  const ids = applyTruckFault(e, f.id, { severity: plan.severity });
+  U.job = { fault: f, plan, ids, done: null, startT: e.timeMs, wo: Math.floor(10000 + Math.random() * 89999), scanned: false, did: [], hints: [] };
   renderJob();
   renderLog();
   jobChanged();
@@ -415,7 +446,9 @@ $('tdChecks').addEventListener('click', (ev) => {
 });
 sec.querySelector('.tdDrive')!.addEventListener('click', (ev) => {
   const b = (ev.target as HTMLElement).closest('button[data-run]') as HTMLElement | null;
-  if (b) drive(b.dataset.run!);
+  if (!b) return;
+  drive(b.dataset.run!);
+  shop.mark('drive');
 });
 $('tdClear').addEventListener('click', () => {
   eng().scan.clearCodes();
@@ -425,11 +458,22 @@ $('tdClear').addEventListener('click', () => {
 $('tdJob').addEventListener('click', (ev) => {
   const t = ev.target as HTMLElement;
   if (t.id === 'tdStart') startJob();
-  if (t.id === 'tdNext') {
+  if (t.id === 'tdNext') startJob();
+  if (t.id === 'tdLevels') {
     resetAll();
     drive('cruise');
     renderJob();
     renderLog();
+  }
+  const lv = t.closest('button[data-lv]') as HTMLElement | null;
+  if (lv) {
+    U.level = lv.dataset.lv as JobLevel;
+    renderJob();
+  }
+  if (t.id === 'tdHint' && U.job && !U.job.done) {
+    const h = nextHint(U.job.plan, U.job.did, U.job.hints.length);
+    if (h) U.job.hints.push(h);
+    renderJob();
   }
   if (t.id === 'tdSubmit' && U.job) {
     const v = ($('tdAns') as HTMLSelectElement).value;
@@ -444,10 +488,6 @@ $('tdJob').addEventListener('click', (ev) => {
     renderJob();
     jobChanged();
   }
-});
-$('tdJob').addEventListener('change', (ev) => {
-  const t = ev.target as HTMLInputElement;
-  if (t.id === 'tdCross') U.crossOnly = t.checked;
 });
 // ---------------- fault injection: whole-truck faults, set openly on the one truck model ----------------
 const applied = new Map<string, string[]>();

@@ -38,6 +38,10 @@ export {
   type SystemId, type SystemStatus, type Link, type TruckCode, type TruckFault, type TruckScore, type Level,
 } from './diagnosis';
 export {
+  PROOF, JOB_LEVELS, HINT_COST, CHECK_GROUPS, makeJob, levelPool, jobSteps, nextHint, debrief, stepLabel, stepSystem,
+  type JobPlan, type JobLevel, type JobStep, type Hint, type Debrief, type StepRef,
+} from './coach';
+export {
   COMPRESSION_SPEC, compressionTest, crankingSpeed, crankFactor, judgeCompression, relativeCompression,
   type CompressionReading, type CrankInfo, type CompressionVerdict, type RelativeCompression,
 } from './physics/compression';

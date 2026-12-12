@@ -59,3 +59,17 @@
 .tdHow{margin:0;padding-left:20px;font-size:14px;line-height:1.5}
 .tdHow li{margin-bottom:6px}
 #tdGroup{flex-wrap:wrap}
+/* job coach: unit line, repair history, process steps, hints, review */
+.tdUnit{margin-top:8px;font:500 11px var(--f-mono);letter-spacing:.06em;color:var(--muted)}
+.tdHist{margin-top:6px;font-size:13px;color:var(--amber)}
+.tdProc{margin:4px 0 10px;padding-left:0;list-style:none;font-size:13.5px}
+.tdProc li{padding:4px 0 4px 24px;border-bottom:1px solid var(--line);position:relative}
+.tdProc li::before{content:'○';position:absolute;left:4px;color:var(--k-8);font-family:var(--f-mono)}
+.tdProc li.ok::before{content:'✓';color:var(--green)}
+.tdProc li.ok{color:inherit;font-weight:inherit}
+.tdProc li.miss::before{content:'✕';color:var(--red)}
+.tdProc li.miss{color:var(--muted)}
+.tdHints{margin:6px 0 12px;display:grid;gap:8px;justify-items:start}
+.tdHint{background:var(--k-3);border:1px solid var(--line);border-left:4px solid var(--blue);padding:8px 10px;font-size:13.5px;justify-self:stretch}
+.tdReview{margin:4px 0 12px;padding-left:18px;font-size:13.5px}
+.tdReview li{padding:3px 0}
