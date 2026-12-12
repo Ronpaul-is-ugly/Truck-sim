@@ -1487,7 +1487,7 @@ function h3Init(){
   const box=$('h3d');
   if(typeof THREE==='undefined'||!THREE.OrbitControls){box.innerHTML='<p class="muted" style="padding:20px">3D view could not load. Use the section list.</p>';return false;}
   let renderer;
-  try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){box.innerHTML='<p class="muted" style="padding:20px">WebGL is not available in this browser. Use the section list.</p>';return false;}
+  try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){box.innerHTML='<p class="muted" style="padding:20px">WebGL is not available in this browser. Use the section list.</p>';return false;}
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));box.appendChild(renderer.domElement);
   const scene=new THREE.Scene();scene.background=new THREE.Color(0x050507);scene.fog=new THREE.Fog(0x050507,8,40);
   const camera=new THREE.PerspectiveCamera(42,1,0.01,200);
@@ -2137,7 +2137,7 @@ function v3Viewer(box,o){
     if(V.inited)return true;
     h3LoadEngineModel();
     if(typeof THREE==='undefined'||!THREE.OrbitControls){box.innerHTML='<p class="muted" style="padding:20px">3D view could not load.</p>';return false;}
-    let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true});}catch(e){box.innerHTML='<p class="muted" style="padding:20px">WebGL is not available in this browser.</p>';return false;}
+    let renderer;try{renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});}catch(e){box.innerHTML='<p class="muted" style="padding:20px">WebGL is not available in this browser.</p>';return false;}
     renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));box.appendChild(renderer.domElement);
     const scene=new THREE.Scene();scene.background=new THREE.Color(0x050507);scene.fog=new THREE.Fog(0x050507,10,45);
     const camera=new THREE.PerspectiveCamera(40,1,0.01,200);
@@ -2158,23 +2158,57 @@ function v3Viewer(box,o){
       let ob=hit&&hit.object;while(ob&&!ob.userData.spot)ob=ob.parent;
       if(ob)V.pick(ob.userData.spot);});
     V.build();V.home(true);
-    const loop=()=>{requestAnimationFrame(loop);if(!box.offsetParent)return;
-      if(V.tween){const p=Math.min(1,(performance.now()-V.tween.t0)/700),k=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;controls.target.lerpVectors(V.tween.ft,V.tween.tt,k);camera.position.lerpVectors(V.tween.fp,V.tween.tp,k);if(p>=1)V.tween=null;}
+    // Frame loop. Kept cheap so turning the camera stays smooth on a big model:
+    //  - labels are projected only when the camera or the label set changed, with no per-frame allocations;
+    //  - the "behind a part" check for labels is a ray test against the meshes; it runs only once the camera is
+    //    still, a few labels per frame, against a cached list of visible meshes (bounding spheres first);
+    //  - the pixel ratio steps down if frames stay slow (a laptop GPU at 2x pixels with MSAA is the usual cause).
+    const tmpV=new THREE.Vector3(),tmpS=new THREE.Sphere(),lastCam=new THREE.Matrix4(),rcL=new THREE.Raycaster(),hitsL=[];
+    let pr=renderer.getPixelRatio(),slow=0,lastT=0,still=0,labN=-1,labI=0,meshes=[],meshT=0;
+    const visMeshes=()=>{meshes=[];world.traverseVisible(ob=>{if(ob.isMesh&&!(ob.material.transparent&&ob.material.opacity<0.6))meshes.push(ob);});meshT=performance.now();};
+    const occluded=(L,cp)=>{
+      const dv=tmpV.copy(L.pos).sub(cp),dist=dv.length();if(dist<1e-4)return false;
+      rcL.set(cp,dv.multiplyScalar(1/dist));rcL.far=dist*0.95;const ray=rcL.ray,cand=[];
+      for(const m of meshes){const g=m.geometry;if(!g.boundingSphere)g.computeBoundingSphere();tmpS.copy(g.boundingSphere).applyMatrix4(m.matrixWorld);
+        const dc=tmpS.center.distanceTo(cp);if(dc-tmpS.radius>rcL.far)continue;if(ray.intersectsSphere(tmpS))cand.push([dc-tmpS.radius,m]);}
+      cand.sort((a,b)=>a[0]-b[0]);
+      for(const [,m] of cand){hitsL.length=0;m.raycast(rcL,hitsL);if(hitsL.some(h=>h.distance<rcL.far))return true;}
+      return false;};
+    const loop=()=>{requestAnimationFrame(loop);if(!box.offsetParent){lastT=0;return;}
+      const t=performance.now();
+      if(lastT){const dt=t-lastT;
+        // adaptive resolution: drop the pixel ratio by a step after ~1.5 s of slow frames, never below 1
+        if(dt<1000&&t-(V.builtAt||0)>3000)slow=Math.max(0,slow+(dt>26?dt:-dt)); // not while models load and build
+        if(slow>1500&&pr>1){pr=Math.max(1,pr-0.25);renderer.setPixelRatio(pr);resize();slow=0;}}
+      lastT=t;
+      if(V.tween){const p=Math.min(1,(t-V.tween.t0)/700),k=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;controls.target.lerpVectors(V.tween.ft,V.tween.tt,k);camera.position.lerpVectors(V.tween.fp,V.tween.tp,k);if(p>=1)V.tween=null;}
       if(o.onFrame)o.onFrame(V);
       controls.update();renderer.render(scene,camera);
       const w=box.clientWidth,h=box.clientHeight;
       V.frame=(V.frame||0)+1;
-      if(V.frame%12===0){const rc=new THREE.Raycaster();const cp=camera.position;
-        V.labs.forEach(L=>{const dv=L.pos.clone().sub(cp),dist=dv.length();rc.set(cp,dv.normalize());rc.far=dist;
-          const hit=rc.intersectObjects(world.children,true).find(x=>x.object.isMesh&&h3Vis(x.object)&&!(x.object.material.transparent&&x.object.material.opacity<0.6));
-          L.el.classList.toggle('behind',!!(hit&&hit.distance<dist*0.95));});}
-      V.labs.forEach(L=>{if(L.hide&&L.hide()){L.el.style.display='none';return;}const v=L.pos.clone().project(camera);if(v.z>1||v.z<-1){L.el.style.display='none';return;}L.el.style.display='';L.el.style.left=((v.x+1)/2*w)+'px';L.el.style.top=((1-v.y)/2*h)+'px';});};
+      const moved=!lastCam.equals(camera.matrixWorld)||labN!==V.labs.length||V.labsDirty;
+      if(moved){lastCam.copy(camera.matrixWorld);still=0;}else still++;
+      if(t-meshT>1000)meshes=[]; // parts show and hide (models load, covers come off): refresh the list each second
+      // "behind" check: once the camera has been still for a few frames, ~4 ms of ray tests per frame
+      if(still>3&&V.labs.length){if(!meshes.length)visMeshes();const cp=camera.position,t0=performance.now();
+        for(let n=0;n<V.labs.length&&performance.now()-t0<4;n++){labI=(labI+1)%V.labs.length;const L=V.labs[labI];if(L.el.style.display==='none')continue;
+          const b=occluded(L,cp);if(b!==!!L.behind){L.behind=b;L.el.classList.toggle('behind',b);}}}
+      if(!moved&&V.frame%15!==0)return;
+      labN=V.labs.length;V.labsDirty=false;
+      for(const L of V.labs){
+        let show=!(L.hide&&L.hide());
+        if(show){tmpV.copy(L.pos).project(camera);show=tmpV.z<=1&&tmpV.z>=-1;}
+        if(!show){if(L.shown!==false){L.el.style.display='none';L.shown=false;}continue;}
+        if(L.shown!==true){L.el.style.display='';L.shown=true;}
+        const x=Math.round((tmpV.x+1)/2*w),y=Math.round((1-tmpV.y)/2*h);
+        if(x!==L.x||y!==L.y){L.x=x;L.y=y;L.el.style.left=x+'px';L.el.style.top=y+'px';}}};
     loop();return true;
   };
   V.off=()=>V.env==='truck'&&o.spotFrame==='engine'?ENG_IN_TRUCK:[0,0,0];
   V.spotPos=s=>{const f=V.off();return new THREE.Vector3(s.pos[0]+f[0],s.pos[1]+f[1],s.pos[2]+f[2]);};
   V.build=()=>{
     if(!V.inited)return;
+    V.builtAt=performance.now();
     while(V.world.children.length)V.world.remove(V.world.children[0]);
     V.labels.innerHTML='';V.labs=[];
     const g=new THREE.Group();ENVLABS=[];
