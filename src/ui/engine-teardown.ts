@@ -5,13 +5,13 @@
 // half speed, rockers and valves from the valve timing.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { ENGINE_SPEC, cylinderAngle, valveLift, cycleForCylinder, type SimEngine } from '../engine';
 import { TEARDOWN, type TeardownPart } from './teardown-data';
 import { detailHTML, detailFor } from './engine-detail';
 import { loadTier4Engine, HARNESS } from './tier4-model';
 import { CombustionFx, ghostPart, XRAY_SOLID } from './engine-xray';
 import { Induction } from './engine-induction';
+import { contactShadow, shopBackdrop, shopEnvironment, shopFloor, shopLights, shopRenderer } from './shop-look';
 
 type V = [number, number, number];
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -202,38 +202,28 @@ export function mountTeardown(root: HTMLElement) {
   // ----- renderer -----
   let renderer: THREE.WebGLRenderer | null = null;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x050507);
-  scene.add(new THREE.HemisphereLight(0xdde6ff, 0x202026, 0.35));
-  for (const [c, i, p] of [[0xffffff, 1.6, [3, 6, 4]], [0x88aaff, 0.3, [-4, 2, -3]], [0xfff2e0, 0.4, [4, 1, -4]]] as [number, number, V][]) {
-    const d = new THREE.DirectionalLight(c, i);
-    d.position.set(p[0], p[1], p[2]);
-    if (p[1] === 6) {
-      d.castShadow = true;
-      d.shadow.mapSize.set(2048, 2048);
-      const sc = d.shadow.camera as THREE.OrthographicCamera;
-      sc.left = sc.bottom = -3;
-      sc.right = sc.top = 3;
-      sc.near = 1;
-      sc.far = 15;
-      d.shadow.bias = -0.0008;
-      d.shadow.normalBias = 0.01;
-    }
-    scene.add(d);
-  }
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.45 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = FLOOR - 0.001;
-  floor.receiveShadow = true;
-  scene.add(floor);
+  // shop look (src/ui/shop-look.ts): workshop reflections, concrete floor, backdrop gradient, three-point lights
+  scene.background = shopBackdrop();
+  scene.fog = new THREE.Fog(0x08090b, 3.2, 8);
+  const rig = shopLights(3);
+  for (const l of rig) scene.add(l);
   scene.add(world);
-  const grid = new THREE.GridHelper(6, 30, 0x1d1d25, 0x121217);
+  // `grid` is the floor (kept under its old name: inspect mode hides it); the contact shadow rides on it
+  const grid = shopFloor(9, 1.2);
   grid.position.y = FLOOR;
+  {
+    const cs = contactShadow(2.1, 1.25, 0.55);
+    cs.rotation.set(0, 0, 0);
+    cs.position.set(-0.05, 0, 0.003);
+    grid.add(cs);
+  }
   scene.add(grid);
   let stand: THREE.Group | null = null;
   // engine stand: pedestal at the rear bolted to the block, so the engine stays up while everything comes off
   {
     const st = new THREE.Group();
-    const red = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x9e3a2a).convertSRGBToLinear(), metalness: 0.3, roughness: 0.6 });
+    // powder-coated steel: deep red, satin
+    const red = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x7a2418).convertSRGBToLinear(), metalness: 0.35, roughness: 0.42, envMapIntensity: 0.9 });
     const box = (s: V, p: V) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(s[0], s[1], s[2]), red);
       m.position.set(p[0], p[1], p[2]);
@@ -893,6 +883,8 @@ export function mountTeardown(root: HTMLElement) {
       air.setVisible({ turbo: live('turbo'), intakeManifold: live('intakeManifold'), exhaustManifold: true, exhaustOutlet: true }, false);
     }
     if (ready) applyGhost();
+    // glass parts would still throw solid shadows on the floor: switch shadows off while seeing through
+    for (const l of rig) l.castShadow = !on && l === rig[1];
     if (on) {
       if (S.inspect) exitInspect();
       benchView = false;
@@ -946,14 +938,8 @@ export function mountTeardown(root: HTMLElement) {
     const r = renderer;
     r.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
     // shop lighting: a soft room reflection on the metal, filmic tone mapping and a shadow under the engine
-    r.outputEncoding = THREE.sRGBEncoding;
-    r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 0.85;
-    r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFSoftShadowMap;
-    const pm = new THREE.PMREMGenerator(r);
-    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-    pm.dispose();
+    shopRenderer(r, 0.95);
+    scene.environment = shopEnvironment(r);
     box3d.insertBefore(r.domElement, box3d.firstChild);
     controls = new OrbitControls(camera, r.domElement);
     controls.enableDamping = true;
