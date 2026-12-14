@@ -160,3 +160,8 @@ table.egSpec td:first-child{color:var(--muted);width:42%}
 .tdXray .bar button{font-size:11px}
 .tdKey{display:flex;flex-wrap:wrap;gap:4px 14px;font:500 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--k-11)}
 .tdKey span::before{content:'';display:inline-block;width:9px;height:9px;margin-right:6px;background:var(--kc);vertical-align:-1px}
+/* shop look: soft lens vignette over the 3D view (drawn in CSS, so it costs the GPU nothing) */
+#td3d::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.38) 100%)}
+#td3d > canvas{position:relative;z-index:0}
+#td3d .h3labels{z-index:2}
