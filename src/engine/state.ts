@@ -4,6 +4,7 @@ import { initialDrivetrain, type DrivetrainState } from './physics/drivetrain';
 import { initialPower, type PowerState } from './physics/charging';
 import { initialAccessories, type AccessoryState } from './physics/accessories';
 import { initialChassis, type ChassisState } from './physics/chassis';
+import { initialEgr, type EgrState } from './physics/egr';
 
 export type KeyPos = 'off' | 'on' | 'run';
 export type LoadCase = 'bobtail' | 'loaded' | 'grade';
@@ -182,6 +183,8 @@ export interface TruckState {
   accessories: AccessoryState;
   /** Exhaust flow, temperatures, soot and back pressure, shared by the engine and the aftertreatment. */
   exhaust: ExhaustState;
+  /** EGR loop: valve, gas temperatures and pressures from exhaust to intake (physics/egr.ts). */
+  egr: EgrState;
   /** Suspension, steering and undercarriage (physics/chassis.ts). */
   chassis: ChassisState;
 }
@@ -276,6 +279,7 @@ export function createTruckState(init: InitialState = {}): TruckState {
     power: initialPower(init.key ?? 'run'),
     accessories: initialAccessories(),
     exhaust: initialExhaust(conditions.ambientC),
+    egr: initialEgr(conditions.ambientC),
     chassis: initialChassis(),
   };
 }

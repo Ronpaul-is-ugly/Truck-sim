@@ -16,6 +16,7 @@ import { ChassisSystem, chassisInspect, CHASSIS_SPEC } from './physics/chassis';
 import { NoxSensors } from './devices/nox';
 import { AccessorySystem } from './physics/accessories';
 import { AftertreatmentSystem } from './physics/aftertreatment';
+import { EgrSystem, EGR_VALVES } from './physics/egr';
 import { defaultOutputs, type ModuleOutputs } from './modules/outputs';
 import { Ecm } from './modules/ecm';
 import { Tcm } from './modules/tcm';
@@ -62,6 +63,8 @@ export class SimEngine {
   readonly scenario?: Scenario;
   /** The DOC / DPF / DEF / SCR model running inside this truck (also drives the Aftertreatment page). */
   readonly after = new AftertreatmentSystem();
+  /** The EGR loop running inside this truck (also drives the EGR page). */
+  readonly egr: EgrSystem;
   private systems: System[];
   private t = 0;
   private wiggles: Wiggle[] = [];
@@ -81,6 +84,7 @@ export class SimEngine {
       conditions: { ...sc?.initial?.conditions, ...opts.initial?.conditions },
     };
     this.state = createTruckState(init);
+    this.egr = new EgrSystem(this.state);
     this.electrical = new Electrical({ state: () => this.state, faults: () => this.faults, referenceState: () => this.referenceState() });
     const env: ModuleEnv = { electrical: this.electrical, bus: this.bus, state: () => this.state, outputs: this.outputs, rng: this.rng, now: () => this.t };
     this.modules = { ecm: new Ecm(env), tcm: new Tcm(env), abs: new Abs(env), acm: new Acm(env, this.subnet), clu: new Cluster(env) };
@@ -94,6 +98,7 @@ export class SimEngine {
       new ChassisSystem(),
       new DrivetrainSystem(),
       new EngineMechSystem(),
+      this.egr,
       new AirBrakeSystem(),
       this.after,
       { id: 'electrical', order: 300, step: () => this.electricalStep() },
@@ -240,6 +245,9 @@ export class SimEngine {
       case 'setDump':
         s.chassis.dumped = a.on;
         return { ok: true, text: a.on && s.speedMph > 5 ? 'Never dump the air springs while moving: the truck rides on the bump stops and the driveline angles go wild. (Most dump valves are locked out above a few mph.)' : undefined };
+      case 'setEgrValve':
+        this.egr.model.setValve(a.valve);
+        return { ok: true, text: `EGR valve fitted: ${EGR_VALVES[a.valve].name}.` };
       case 'engineCheck':
         return { ok: true, text: engineInspect(s, this.faults, a.check) };
       case 'electricalCheck':

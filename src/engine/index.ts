@@ -49,4 +49,8 @@ export {
   TRUCK_POINTS, TRUCK_CLAMPS, truckMeasure, canCrank,
   type TruckPoint, type TruckClamp, type TruckMeterMode, type TruckMeterOpts, type TruckReading,
 } from './physics/truckmeter';
+export {
+  EgrModel, EGR_VALVES, EGR_SPEC, EGR_FAULTS, EGR_STATIONS, EGR_DUTIES, egrDutyIn,
+  type EgrValveType, type EgrFault, type EgrState, type EgrIn, type EgrDuty, type EgrStationId,
+} from './physics/egr';
 export * as circuits from './circuits';

@@ -21,6 +21,19 @@ intake restriction and exhaust smoke. It runs right after the powertrain, so wha
 The tab (`src/ui/engine.ts`) adds the animated cylinder and pressure chart, the parts explorer and identify drill, live system readings,
 specs with a displacement calculator, the engine shop and the mystery mode.
 
+## EGR
+
+`src/engine/physics/egr.ts` (System id `egr`, order 160) models the high-pressure cooled EGR loop: exhaust manifold, cooler, valve, flow
+venturi and mixer, with temperature and pressure at eight points from the compressor to the turbine outlet. The **EGR** tab (`src/egr/`,
+`src/ui/egr.ts`) shows it in 3D on the same engine. Two valves can be fitted with the `setEgrValve` action:
+
+- `poppet`: two poppet heads on one stem, moved by a geared electric motor. Gas forces nearly cancel; more flow area, more force, slower.
+- `solenoid`: one pintle pulled open by a pulse-width modulated coil against a spring. Faster, but little force in reserve.
+
+It writes `state.egr`, the real valve position the ECM's sensor reads, and the intake manifold temperature. The EGR rate changes engine-out
+NOx and soot in the aftertreatment, and a leaking cooler uses coolant. Position errors reach the ECM (SPN 27 FMI 7); the flow, temperature
+and actuator checks (SPN 2659, 412, 2791) are shown on the EGR page only, not broadcast on the network. `tests/egr.test.ts` covers both valves.
+
 ## Air brakes
 
 `src/engine/physics/airbrakes.ts` is a pressure/flow solver that replaced the old fixed air supply (System id `air`):
