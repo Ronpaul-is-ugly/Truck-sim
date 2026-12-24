@@ -3,6 +3,7 @@ import './three-global';
 import './app';
 import './airbrakes';
 import './drivetrain';
+import './egr';
 import './aftertreatment';
 import './chassis';
 import './engine';

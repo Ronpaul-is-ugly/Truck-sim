@@ -19,7 +19,7 @@ function truck(): EngineIn | null {
   const s = e.state;
   const running = s.running;
   // the engine's own exhaust stream (the powertrain works it out from air flow and fuel)
-  return { running, rpm: running ? s.rpm : 0, load: running ? s.load : 0, mdot: running ? Math.max(0.02, s.exhaust.mdotKgS) : 0, ambientC: s.ambientC, mph: s.speedMph };
+  return { running, rpm: running ? s.rpm : 0, load: running ? s.load : 0, mdot: running ? Math.max(0.02, s.exhaust.mdotKgS) : 0, ambientC: s.ambientC, mph: s.speedMph, noxK: s.egr.noxK, pmK: s.egr.pmK };
 }
 
 /** The aftertreatment faults live on the truck's parts, so the Whole truck page, the scan tool and this page agree. */

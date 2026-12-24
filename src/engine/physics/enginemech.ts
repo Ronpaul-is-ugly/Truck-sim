@@ -279,7 +279,10 @@ export function stepEngineMech(s: TruckState, F: FaultSet, dtMs: number): void {
   const hg = has('mech.headGasket', 'leak');
   if (s.running && hg) m.coolantLevelPct = Math.max(0, m.coolantLevelPct - (5 + 3 * s.load) * dts / 60);
   if (s.running && has('mech.coolant', 'leak')) m.coolantLevelPct = Math.max(40, m.coolantLevelPct - 1.5 * dts / 60);
-  if (!hg && !has('mech.coolant', 'leak')) m.coolantLevelPct = 100; // repaired and topped up
+  // a cracked EGR cooler sends coolant out with the exhaust
+  const egrLeak = has('mech.egrCooler', 'leak');
+  if (s.running && egrLeak) m.coolantLevelPct = Math.max(0, m.coolantLevelPct - 2.5 * dts / 60);
+  if (!hg && !egrLeak && !has('mech.coolant', 'leak')) m.coolantLevelPct = 100; // repaired and topped up
   if (m.coolantLevelPct < 85) s.coolantC += (85 - m.coolantLevelPct) * 1.2;
 
   // blow-by: combustion gas past the rings into the crankcase

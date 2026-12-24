@@ -44,7 +44,7 @@ export function dpfLoading(sootGL: number): DpfLoading {
 
 function engineIn(s: TruckState): EngineIn {
   const run = s.running;
-  return { running: run, rpm: run ? s.rpm : 0, load: run ? s.load : 0, mdot: run ? Math.max(0.02, s.exhaust.mdotKgS) : 0, ambientC: s.ambientC, mph: s.speedMph };
+  return { running: run, rpm: run ? s.rpm : 0, load: run ? s.load : 0, mdot: run ? Math.max(0.02, s.exhaust.mdotKgS) : 0, ambientC: s.ambientC, mph: s.speedMph, noxK: s.egr.noxK, pmK: s.egr.pmK };
 }
 
 export class AftertreatmentSystem implements System {

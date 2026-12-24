@@ -39,6 +39,9 @@ export interface EngineIn {
   /** exhaust mass flow, kg/s (air + fuel) */
   mdot: number;
   ambientC: number;
+  /** engine-out NOx and soot against healthy EGR (physics/egr.ts); 1 when left out */
+  noxK?: number;
+  pmK?: number;
   /** road speed, for the parked regen interlock */
   mph: number;
 }
@@ -155,11 +158,11 @@ export class AftertreatmentModel {
     const L = clamp(e.load, 0, 1), rn = e.rpm / 1800;
     g.T = 105 + 95 * rn + 390 * L + 0.3 * (e.ambientC - 20);
     if (this.regen !== 'none') g.T += this.regen === 'parked' ? 120 : 90 * (1 - L); // intake throttling and late post injection raise exhaust heat
-    g.nox = 150 + 600 * L;
+    g.nox = (150 + 600 * L) * (e.noxK ?? 1);
     g.no2f = 0.08;
     g.co = 120 + 260 * (1 - L) * (1 - L) + 500 * Math.max(0, L - 0.85);
     g.hc = 40 + 140 * (1 - L);
-    g.pm = 6 + 22 * L * L + 10 * (1 - rn) * L;
+    g.pm = (6 + 22 * L * L + 10 * (1 - rn) * L) * (e.pmK ?? 1);
     g.o2 = 18.5 - 11 * L;
     g.co2 = 1.8 + 8.2 * L;
     g.h2o = 2.6 + 7.4 * L;
