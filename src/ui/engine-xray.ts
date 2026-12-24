@@ -91,12 +91,13 @@ export function injectionAt(th: number, fuel: number) {
   return { soi, eoi, pilot, main, burn };
 }
 
+// cold charge is saturated blue and anything hot is red-orange, so the temperature reads at a glance
 const COL = {
-  air: new THREE.Color(0x4ea4ff),
-  hot: new THREE.Color(0xffb020),
+  air: new THREE.Color(0x0a5cff).convertSRGBToLinear(),
+  hot: new THREE.Color(0xff3000).convertSRGBToLinear(),
   flame: new THREE.Color(0xff5a14),
   core: new THREE.Color(0xffa040),
-  exhaust: new THREE.Color(0xa89880),
+  exhaust: new THREE.Color(0xff5a00).convertSRGBToLinear(),
   fuel: new THREE.Color(0xfff2c8),
 };
 
