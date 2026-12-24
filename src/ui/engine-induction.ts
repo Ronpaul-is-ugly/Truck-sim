@@ -24,8 +24,11 @@ const R_INLET: P[] = [[0.45, 0.9, -0.48], [0.45, 0.8, -0.45], [0.38, 0.7, -0.33]
 const R_HOT: P[] = [[0.19, 0.86, -0.12], [0.3, 0.865, -0.12], [0.45, 0.9, -0.14], [0.78, 0.92, -0.3], [0.98, 0.88, -0.47], [CAC_X, 0.74, -CAC_Z - 0.05]];
 const R_COLD: P[] = [[CAC_X, 0.74, CAC_Z + 0.05], [1.04, 0.86, 0.46], [0.86, 0.87, 0.3], [0.72, 0.8, 0.27], [0.63, 0.8, 0.27]];
 
-const COOL = new THREE.Color(0x6fc3ff), HOT = new THREE.Color(0xff7a2a), CHARGE = new THREE.Color(0x3f8cff);
-const GAS = new THREE.Color(0xff4a1c), SPENT = new THREE.Color(0xa08470);
+// Hot vs cold is pushed to the extremes on purpose: every cold stream is saturated blue, every hot one red-orange,
+// with no pale or grey tones that additive glow would wash out to white.
+// (lin(): the hex is the colour you see on screen; without it the sRGB output lifts the small channels and blue turns cyan)
+const COOL = lin(0x1a8cff), HOT = lin(0xff2a00), CHARGE = lin(0x0a3cff);
+const GAS = lin(0xff1800), SPENT = lin(0xff5a00);
 const TX = -0.02, TY = 0.68, TZ = -0.27; // turbo shaft line
 /** Points on a spiral around the turbo shaft at x, from angle a0 to a1 (rad), radius r0 to r1. */
 function spiral(x: number, a0: number, a1: number, r0: number, r1: number, n = 10): P[] {
@@ -285,7 +288,7 @@ export class Induction {
         for (let j = 0; j < TAIL; j++) {
           const uj = Math.max(0, u - (j * TAIL_GAP) / f.len);
           const q = f.curve.getPointAt(uj, p); // CurvePath ignores the target and returns a new vector
-          const b = 0.8 * (1 - j / TAIL); // the tail fades out behind the head; kept under 1 so colors don't wash to white
+          const b = 0.65 * (1 - j / TAIL); // the tail fades out behind the head; kept low so overlapping dots keep their hue instead of washing to white
           pos.setXYZ(i * TAIL + j, q.x, q.y, q.z);
           col.setXYZ(i * TAIL + j, this.c.r * b, this.c.g * b, this.c.b * b);
         }
