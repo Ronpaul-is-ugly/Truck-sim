@@ -5,6 +5,7 @@
 import './drivetrain.css';
 import THREE from './three-global';
 import { mountPtTeardown } from './powertrain-teardown';
+import { mountTransFlow } from './trans-flow';
 import { attachTruckModel, axleGearAngles, loadTruckModel, paintRig, poseRig, selectPart, setGlow, setSeeInside, BRAKE_OF, type TruckRig, type SpinKey, type WheelKey } from './truck-model';
 import {
   DRIVETRAIN_CHECKS, DRIVETRAIN_COMPONENTS, DRIVETRAIN_FAULTS, DRIVETRAIN_SPEC, GEARS, AXLE, REVMI,
@@ -90,6 +91,10 @@ sec.innerHTML = `
   </div>
   <div class="status" id="dtStatus"></div>
 </section>
+<section class="panel" style="--c:var(--blue)" id="dtTransFlow">
+  <h2>Transmission power flow · 10, 13 and 18 speed</h2>
+  <div id="tfHost"></div>
+</section>
 <div class="row r2">
   <section class="panel" style="--c:var(--amber)" id="dtFlowPanel">
     <h2>Follow the power · gears and torque</h2>
@@ -120,6 +125,8 @@ sec.innerHTML = `
     <details style="margin-top:14px"><summary class="small muted">Instructor: put powertrain faults on the truck</summary><div id="dtInstr"></div></details>
   </section>
 </div>`;
+
+mountTransFlow($('tfHost'));
 
 // ---------------- schematic ----------------
 const svg = $('dtSvg') as unknown as SVGSVGElement;

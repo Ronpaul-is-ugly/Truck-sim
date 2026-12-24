@@ -1,0 +1,32 @@
+/* Transmission power flow diagram (Powertrain lab) */
+.tfTop{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.tfScroll{overflow-x:auto;border:1px solid var(--line);background:#000}
+#tfSvg{display:block;width:100%;min-width:720px;height:auto}
+.tfCollar{transition:transform .35s ease}
+.tfFlow{stroke-dasharray:14 10;animation:tfFlow .9s linear infinite}
+@keyframes tfFlow{to{stroke-dashoffset:-24}}
+/* diagram and shift knob side by side, so both can be watched during a shift */
+.tfStage{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:12px;align-items:stretch}
+.tfStage .tfScroll{display:flex;align-items:center}
+.tfKnob{border:1px solid var(--line);background:#000;display:flex;flex-direction:column}
+.tfKnob svg{display:block;width:100%;height:auto}
+#tfSay{margin:0;padding:8px 12px 10px;min-height:74px;color:#e6e6e6;border-top:1px solid #1f1f1f}
+.skStick{transform-origin:160px 440px;transform-box:view-box;transition:transform .35s ease}
+.skRange,.skSplit{transition:transform .25s ease}
+.skGate,.skHit{cursor:pointer}
+.skGate:hover text{text-decoration:underline}
+.skHit:hover rect[stroke]{stroke:#fff}
+@media (max-width:900px){.tfStage{grid-template-columns:1fr}.tfKnob{flex-direction:row;align-items:center}.tfKnob>div{flex:0 0 min(56%,260px)}#tfSay{border-top:0}}
+.tfGears{display:grid;gap:6px;margin-top:12px}
+.tfGears>div{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.tfGears .lab{width:84px}
+.tfGears button{min-width:44px;padding:7px 9px}
+.tfGears button.on,.tfGears button.on:hover{background:var(--k-14);color:var(--k-0)}
+.tfNav{margin-top:10px}
+.tfOut{display:grid;grid-template-columns:3fr 2fr;gap:20px;margin-top:14px}
+.tfSteps{margin:6px 0 0;padding-left:22px}
+.tfSteps li{margin:0 0 5px}
+@media (max-width:800px){.tfOut{grid-template-columns:1fr}}
+@media (max-width:760px){.tfStage::before{content:"Swipe the diagram sideways to see the auxiliary section.";font-size:12.5px;color:var(--muted)}}
+@media (max-width:600px){.tfGears .lab{width:100%}}
+@media (prefers-reduced-motion:reduce){.tfFlow{animation:none}.tfCollar,.skStick,.skRange,.skSplit{transition:none}}
